@@ -1,8 +1,10 @@
 ---
 layout: post
 title: "IRTEX: incident response for agentic attacks, starting from the web logs"
-date: 2026-12-08
+date: 2026-12-09
 author: Mario Krbot
+redirect_from:
+  - /2026/12/08/introducing-irtex.html
 ---
 
 After a few nights of building and testing, I want to share **IRTEX**: an incident response tool

@@ -11,6 +11,8 @@ header_pages:
   - about.md
 plugins:
   - jekyll-feed
+  - jekyll-redirect-from
+future: true
 exclude:
   - Gemfile
   - Gemfile.lock
