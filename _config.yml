@@ -15,3 +15,4 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+cloudflare_analytics: "2a6d30dec1924a4f8dd450342521647a"
