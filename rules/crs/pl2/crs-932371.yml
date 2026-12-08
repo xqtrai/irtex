@@ -1,0 +1,28 @@
+title: 'CRS 932371: Remote Command Execution: Windows Command Injection'
+id: 9c545253-4e96-5cf6-9faf-812e04890566
+status: experimental
+description: Converted from OWASP Core Rule Set rule 932371 (REQUEST-932-APPLICATION-ATTACK-RCE.conf, paranoia level 2). ModSecurity checks each argument after its transformations (none); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-932-APPLICATION-ATTACK-RCE.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b]*[\s\x0b"'\(,@]*(?:["'\.-9A-Z_a-z]+/|(?:["'\x5c\^]*[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|[ "'\.-9A-Z\x5c\^_a-z]*)\x5c)?["\^]*a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
+  sel_1:
+    cs-uri-stem|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b]*[\s\x0b"'\(,@]*(?:["'\.-9A-Z_a-z]+/|(?:["'\x5c\^]*[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|[ "'\.-9A-Z\x5c\^_a-z]*)\x5c)?["\^]*a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-932371
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

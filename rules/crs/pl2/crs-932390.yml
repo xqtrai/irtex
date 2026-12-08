@@ -1,0 +1,32 @@
+title: 'CRS 932390: Remote Command Execution: Shell Fork Bomb'
+id: 21b74feb-cd10-5788-848e-94b4d4ba6ffb
+status: experimental
+description: Converted from OWASP Core Rule Set rule 932390 (REQUEST-932-APPLICATION-ATTACK-RCE.conf, paranoia level 2). ModSecurity checks each argument after its transformations (urlDecodeUni); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-932-APPLICATION-ATTACK-RCE.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-referer|re: '[\.0-:A-Z_a-z]+[\s\x0b]*\([\s\x0b]*\)[\s\x0b]*\{[^\}]+[&\|][^\}]+\}'
+  sel_1:
+    cs-uri-query|re: '[\.0-:A-Z_a-z]+[\s\x0b]*\([\s\x0b]*\)[\s\x0b]*\{[^\}]+[&\|][^\}]+\}'
+  sel_2:
+    cs-uri-stem|re: '[\.0-:A-Z_a-z]+[\s\x0b]*\([\s\x0b]*\)[\s\x0b]*\{[^\}]+[&\|][^\}]+\}'
+  sel_3:
+    cs-user-agent|re: '[\.0-:A-Z_a-z]+[\s\x0b]*\([\s\x0b]*\)[\s\x0b]*\{[^\}]+[&\|][^\}]+\}'
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-932390
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

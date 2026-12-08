@@ -1,0 +1,28 @@
+title: 'CRS 941190: IE XSS Filters - Attack Detected'
+id: 9500ba7b-7b2d-5459-8a4f-ed9ad7810c50
+status: test
+description: Converted from OWASP Core Rule Set rule 941190 (REQUEST-941-APPLICATION-ATTACK-XSS.conf, paranoia level 1). ModSecurity checks each argument after its transformations (utf8toUnicode, urlDecodeUni, htmlEntityDecode, jsDecode, cssDecode, removeNulls); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-xss
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)<style.*?>.*?(?:@[\x5ci]|(?:[:=]|&#x?0*(?:58|3[AD]|61);?).*?(?:[\(\x5c]|&#x?0*(?:40|28|92|5C);?))
+  sel_1:
+    cs-uri-stem|re: (?i)<style.*?>.*?(?:@[\x5ci]|(?:[:=]|&#x?0*(?:58|3[AD]|61);?).*?(?:[\(\x5c]|&#x?0*(?:40|28|92|5C);?))
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-941190
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

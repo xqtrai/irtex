@@ -1,0 +1,22 @@
+title: Attack tool or malware user agent
+id: 8d41b0a2-1401-5662-9d25-f0be052f61ea
+status: stable
+description: Attack tool or malware user agent
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595.002
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|re: (?i)sqlmap|nikto|nmap|masscan|zgrab|nuclei|acunetix|netsparker|invicti|wpscan|dirbuster|gobuster|feroxbuster|ffuf|fuzz faster u fool|wfuzz|\bdirb\b|hydra|w3af|arachni|openvas|nessus|qualys|burp|commix|xsstrike|jaeles|whatweb|wapiti|skipfish|havij|appscan|webinspect|metasploit|dalfox|katana|joomscan|droopescan|cmsmap|recon-ng|project vision|wp2shell|libredtail|antsword
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: TOOL-UA
+  category: recon
+  fixed: true

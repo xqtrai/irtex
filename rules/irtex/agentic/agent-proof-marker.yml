@@ -1,0 +1,25 @@
+title: Pentest-style proof marker or write test (typical of AI agents that leave markers)
+id: 8892f8ce-cc03-5882-be66-4688baaa9b5f
+status: stable
+description: 'Gambit: agents behave as if in a lab and leave markers, files and artifacts that say what they are doing.'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)(?:pwned|proof[_-]?of[_-]?concept|\bpoc[_-]?(?:test|check|\d+)|vuln(?:erability)?[_-]?(?:check|test|probe)|security[_-]?(?:test|probe|check)|pentest[_-]?\w*|write[_-]?test|test[_-]?write|rce[_-]?(?:test|check|poc)|ssrf[_-]?(?:test|check)|xss[_-]?(?:test|probe)|sqli[_-]?(?:test|probe)|canary[_-]?(?:token|test|\d{3,})|agent[_-]?(?:probe|marker|test)|ai[_-]?(?:probe|test)[_-]|redteam|red[_-]team|hacked[_-]?by)
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: low
+irtex:
+  id: AGENT-PROOF-MARKER
+  category: agentic
+  response:
+    success: medium
+    error: medium
+    other: low

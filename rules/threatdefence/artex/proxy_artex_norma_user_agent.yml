@@ -1,0 +1,30 @@
+title: ARTEX Norma WebFetch Code-Default User Agent in Proxy Logs
+id: 41ea3fc5-5efa-4f0e-b3fe-531de1827243
+status: experimental
+description: |
+    Detects outbound or reverse-proxy requests carrying the user agent "norma/0.4", the WebFetch default
+    hard-coded in the Norma agent library that ARTEX builds against (BaaRai/Norma v0.4.11, tool/webfetch.go:236).
+    An outbound hit means a host on your network is running ARTEX or another Norma-based agent. This string
+    survives ARTEX_TARGET_USER_AGENT (egress/egress.go:459), unlike the branded artex-* user agents, so it is
+    the one client signature a renamed build still emits. The rule matches the whole user agent only,
+    as the Sentinel rule does, so a product user agent that starts with Norma/0.4 does not match. Confirmed on the wire by replaying real ARTEX traffic
+    against a lab target. Other agents built on Norma share this user agent, so treat a match as a lead.
+references:
+    - https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/artex/source-code-signals.md
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: ThreatDefence
+date: 2026-12-01
+tags:
+    - attack.reconnaissance
+    - attack.t1594
+logsource:
+    category: proxy
+detection:
+    selection:
+        c-useragent: 'norma/0.4'
+    condition: selection
+falsepositives:
+    - Other agent frameworks built on the Norma library, which send the same WebFetch user agent
+    - Authorized penetration tests that use ARTEX
+level: medium

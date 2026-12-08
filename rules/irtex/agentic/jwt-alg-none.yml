@@ -1,0 +1,26 @@
+title: Unsigned token (JWT alg none) sent to forge a sign-in
+id: 24e6568b-b96d-54b1-a961-6dfc8e85cbae
+status: stable
+description: Unsigned token (JWT alg none) sent to forge a sign-in
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1606
+- attack.initial-access
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)eyjhbgcioijub25li|eyj0exaioijkv1qilcjhbgcioijub25li
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: JWT-ALG-NONE
+  category: exploit
+  response:
+    success: high
+    error: medium
+    other: medium
+  owasp: A07 Auth Failures

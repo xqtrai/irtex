@@ -1,0 +1,6 @@
+"time"|"client_ip"|"method"|"host"|"url"|"status"|"bytes"|"request_length"|"request_time"|"user_agent"|"referer"|"user"|"x_forwarded_for"
+"2026-12-07T10:00:00Z"|"198.51.100.20"|"GET"|"www.example.com"|"/index.html"|"200"|"1534"|"412"|"0.031"|"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"|"https://www.google.com/"|"-"|"-"
+"2026-12-07T10:00:05Z"|"198.51.100.21"|"POST"|"www.example.com"|"/account/login?returnUrl=%2Fhome"|"302"|"1534"|"412"|"0.031"|"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"|"-"|"alice"|"-"
+"2026-12-07T10:00:09Z"|"203.0.113.66"|"GET"|"www.example.com"|"/products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users--"|"500"|"1534"|"412"|"0.031"|"sqlmap/1.8.2#stable (https://sqlmap.org)"|"-"|"-"|"-"
+"2026-12-07T10:00:12Z"|"203.0.113.67"|"POST"|"www.example.com"|"/uploads/cmd.php?c=id"|"200"|"1534"|"412"|"0.031"|"curl/8.5.0"|"-"|"-"|"10.1.2.3"
+"2026-12-07T10:00:15Z"|"203.0.113.68"|"GET"|"www.example.com"|"/.env"|"404"|"0"|"412"|"0.031"|"Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))"|"-"|"-"|"-"

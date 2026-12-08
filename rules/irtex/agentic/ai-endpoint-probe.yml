@@ -1,0 +1,26 @@
+title: Probe for AI, LLM or MCP endpoints
+id: b32a4074-9b9f-5be5-a1f7-326d759c9205
+status: stable
+description: Probe for AI, LLM or MCP endpoints
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595.002
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:llms(?:-full)?\.txt|\.well-known/(?:ai-plugin\.json|mcp(?:\.json)?|agents?\.json|agent-card\.json))$|^/(?:mcp|sse|messages)/?$|/v1/(?:chat/completions|completions|models|embeddings|responses|messages)$|^/api/(?:generate|chat|tags|pull|ps|show)$|^/(?:openai|ollama|lmstudio)(?:/|$)
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: AI-ENDPOINT-PROBE
+  category: recon
+  response:
+    success: medium
+    error: low
+    other: low
+  owasp: A05 Misconfiguration

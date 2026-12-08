@@ -1,0 +1,24 @@
+title: Login form or token endpoint posted to
+id: a4a91e98-a334-51d5-88ac-638145dc817b
+status: stable
+description: Login form or token endpoint posted to
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1110
+- attack.credential-access
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: POST
+    c-uri|re: (?i)/(?:login|logon|signin|sign-in|log-in)\b|/auth(?:enticate)?(?:\.\w+)?(?:/|\?|$)|/account/log|/token(?:/|\?|$)|/oauth2?/token|/owa/auth\.owa|/adfs/ls|/adfs/oauth2/token|/adfs/services/trust/[\d/]+usernamemixed|/wp-login\.php|j_security_check|/api/(?:auth|login|token)|/connect/token
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: informational
+irtex:
+  id: FORM-LOGIN-POST
+  category: creds
+  owasp: A07 Auth Failures
+  role: login

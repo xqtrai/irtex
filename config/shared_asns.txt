@@ -1,0 +1,35 @@
+# Big shared hosting, cloud and CDN networks. Being in the same one as an IOC IP is weak evidence,
+# so such matches are MEDIUM at most (and only for IPs that attacked by themselves).
+16509   Amazon AWS
+14618   Amazon AWS
+8075    Microsoft Azure
+8068    Microsoft
+15169   Google
+396982  Google Cloud
+13335   Cloudflare
+209242  Cloudflare WARP
+20940   Akamai
+16625   Akamai
+54113   Fastly
+14061   DigitalOcean
+16276   OVH
+24940   Hetzner
+213230  Hetzner Cloud
+63949   Akamai Linode
+20473   Vultr (Choopa)
+31898   Oracle Cloud
+45102   Alibaba Cloud
+37963   Alibaba
+132203  Tencent Cloud
+45090   Tencent
+51167   Contabo
+12876   Scaleway
+9009    M247
+60068   Datacamp / CDN77
+212238  Datacamp
+62240   Clouvider
+36352   ColoCrossing (HostPapa)
+53667   FranTech / BuyVM
+40021   Contabo US
+8560    IONOS
+16125   Cherry Servers

@@ -1,0 +1,32 @@
+title: Database told to write a file (log or OUTFILE webshell)
+id: 42ab23ea-3516-5384-ac27-a99f91ed9acd
+status: experimental
+description: >-
+  SQL that points the database log at a file, or writes query output to a file: the database-to-OS
+  pivot Google/Mandiant saw ARTEX use (MySQL general log written to a .jsp under the web root).
+  Also SELECT ... INTO OUTFILE/DUMPFILE, PostgreSQL lo_export and COPY ... TO PROGRAM.
+references:
+- 'Google Threat Intelligence Group / Mandiant, 2026-11: ARTEX and friends'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+- attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)\bgeneral_log(?:_file)?\b|\bslow_query_log_file\b|\binto\s+(?:out|dump)file\b|\blo_export\s*\(|\bcopy\s.{0,120}?\bto\s+program\b|\bsp_makewebtask\b|\bxp_create_?subdir\b
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: DB-FILE-WRITE
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: medium
+  owasp: A03 Injection

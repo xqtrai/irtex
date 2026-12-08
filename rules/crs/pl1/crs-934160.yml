@@ -1,0 +1,28 @@
+title: 'CRS 934160: Node.js DoS attack'
+id: 7f798222-c7d4-5c9d-a2b6-af65170c404e
+status: test
+description: Converted from OWASP Core Rule Set rule 934160 (REQUEST-934-APPLICATION-ATTACK-GENERIC.conf, paranoia level 1). ModSecurity checks each argument after its transformations (urlDecodeUni, jsDecode, base64Decode, urlDecodeUni, jsDecode, replaceComments); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-934-APPLICATION-ATTACK-GENERIC.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: while[\s\x0b]*\([\s\x0b\(]*(?:!+(?:false|null|undefined|NaN|[\+\-]?0|"{2}|'{2}|`{2})|(?:!!)*(?:(?:t(?:rue|his)|[\+\-]?(?:Infinity|[1-9][0-9]*)|new [A-Za-z][0-9A-Z_a-z]*|window|String|(?:Boolea|Functio)n|Object|Array)\b|\{[^\}]*\}|\[[^\]]*\]|"[^"]+"|'[^']+'|`[^`]+`)).*\)
+  sel_1:
+    cs-uri-stem|re: while[\s\x0b]*\([\s\x0b\(]*(?:!+(?:false|null|undefined|NaN|[\+\-]?0|"{2}|'{2}|`{2})|(?:!!)*(?:(?:t(?:rue|his)|[\+\-]?(?:Infinity|[1-9][0-9]*)|new [A-Za-z][0-9A-Z_a-z]*|window|String|(?:Boolea|Functio)n|Object|Array)\b|\{[^\}]*\}|\[[^\]]*\]|"[^"]+"|'[^']+'|`[^`]+`)).*\)
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-934160
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

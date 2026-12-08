@@ -1,0 +1,28 @@
+title: 'CRS 932130: Remote Command Execution: Unix Shell Expression Found'
+id: e1e483d4-7dd2-5471-9983-32b601540c7c
+status: test
+description: Converted from OWASP Core Rule Set rule 932130 (REQUEST-932-APPLICATION-ATTACK-RCE.conf, paranoia level 1). ModSecurity checks each argument after its transformations (cmdLine); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-932-APPLICATION-ATTACK-RCE.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: \$(?:\((?:[^\)]+|\([^\)]+\))\)|\{[^\}]+\}|\[[^\]]*\])|[<>]\([^\)]+\)|/[0-9A-Z_a-z]*\[[^\]]+\]
+  sel_1:
+    cs-uri-stem|re: \$(?:\((?:[^\)]+|\([^\)]+\))\)|\{[^\}]+\}|\[[^\]]*\])|[<>]\([^\)]+\)|/[0-9A-Z_a-z]*\[[^\]]+\]
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-932130
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

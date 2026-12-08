@@ -1,0 +1,7 @@
+/target
+/dist
+__pycache__/
+*.pyc
+# scan and validation outputs
+/irtex-2*/
+/irtex_validation/

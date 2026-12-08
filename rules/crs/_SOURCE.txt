@@ -1,0 +1,1 @@
+OWASP Core Rule Set, https://github.com/coreruleset/coreruleset, Apache License 2.0. Converted rules; libinjection (@detectSQLi, @detectXSS), chained and header/body rules are left out.

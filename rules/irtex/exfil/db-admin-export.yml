@@ -1,0 +1,25 @@
+title: Database export through a web admin tool (phpMyAdmin, Adminer)
+id: 619a7397-02f2-54f8-b545-2cb27fe79970
+status: stable
+description: Database export through a web admin tool (phpMyAdmin, Adminer)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1005
+- attack.exfiltration
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)/(?:phpmyadmin|pma|myadmin|mysql|dbadmin)[^?]*/(?:export|tbl_export|db_export)\.php|/(?:phpmyadmin|pma)/index\.php\?route=/(?:database|table|server)/export|adminer[^/]*\.php\?[^#]*(?:&|^|\?)(?:dump|export)=
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: DB-ADMIN-EXPORT
+  category: exfil
+  response:
+    success: critical
+    error: high
+    other: low

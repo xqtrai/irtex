@@ -1,0 +1,25 @@
+title: 'ARTEX fingerprint: not-found canary, forged OAuth callback or probe marker'
+id: 56b21480-328e-5b06-adc5-f34bca4c1dee
+status: stable
+description: 'ARTEX fingerprint: not-found canary, forged OAuth callback or probe marker'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)zzz-nonexistent|zzz_nonexistent|notexist-xyz|notvalidb64|artex-probe-\d{5}|artexprobe|artex_write_probe|artx_persist_ok|artex_control_marker|artex-i21861|artex-[a-z0-9]{6,}\.invalid|\bart18-|\bartx5v\b
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: ARTEX-PROBE
+  category: agentic
+  response:
+    success: high
+    error: high
+    other: high

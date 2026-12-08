@@ -1,0 +1,26 @@
+title: 'CRS 931100: Possible Remote File Inclusion (RFI) Attack: URL Parameter using IP Address'
+id: 49a1cf60-0105-54e4-95ba-57a3f6047aa1
+status: test
+description: Converted from OWASP Core Rule Set rule 931100 (REQUEST-931-APPLICATION-ATTACK-RFI.conf, paranoia level 1). ModSecurity checks each argument after its transformations (urlDecodeUni); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-931-APPLICATION-ATTACK-RFI.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rfi
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)(?:^|[=&])(f(?:ile|tps?)|https?|ssh)://(?:\[?[0-9a-f]+:[0-:a-f]+\]?|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-931100
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

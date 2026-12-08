@@ -1,0 +1,25 @@
+title: Self-declared tester or hand-written agent user agent
+id: af2bdbdf-5c76-5338-ae42-ead86a690461
+status: experimental
+description: User agents that announce a test (Mozilla/5.0 (compatible; authorized-pentest/bitrise-readonly), ArtExVerify/1.0, pentest-probe-...). Agents write these themselves when the operator tells them the work is authorised; real scanners use their own product names.
+references:
+- https://thelocalh0st.com/posts/artex-detection-forensics/
+- https://www.wiz.io/blog/agentic-offensive-frameworks-intent-ids-artex-cairn
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|re: (?i)authori[sz]ed[-_ ]?(?:pentest|security|scan|test)|pen[-_ ]?test(?:er|ing)?[-_/]|\bpentest\b|red[-_ ]?team|bug[-_ ]?bounty|security[-_ ]?(?:test|scan|audit|research|probe)|vuln(?:erability)?[-_ ]?(?:scan|test|probe)|[a-z]+verify/\d|readonly\)|exploit[-_]?(?:test|check|poc)
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: TESTER-UA
+  category: agentic
+  fixed: true

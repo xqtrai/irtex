@@ -1,0 +1,29 @@
+title: AdaptixC2 Beacon With the Default HTTP Profile User Agent
+id: 81d564a8-f572-53e7-9eac-0f4e0dd3e32d
+status: experimental
+description: |
+    Detects the user agent of AdaptixC2's default HTTP beacon profile, Firefox 20 on Windows 8
+    (Mozilla/5.0 (Windows NT 6.2; rv:20.0) Gecko/20121202 Firefox/20.0). The same profile POSTs to /uri.php
+    and names the beacon in an X-Beacon-Id header. AdaptixC2 is an open-source post-exploitation framework.
+    Censys found it on hosts that also run ARTEX consoles, and the Cloud Security Alliance names Storm-3358 using it
+    alongside ARTEX against financial institutions. An operator can change every value in the profile, so a miss
+    proves nothing; a hit from a managed host is worth a look.
+references:
+    - https://unit42.paloaltonetworks.com/adaptixc2-post-exploitation-framework/
+    - https://censys.com/blog/adaptixc2-open-source-c2-framework/
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+    - https://brandefense.io/odin-research/what-is/adaptixc2/
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.command-and-control
+    - attack.t1071.001
+logsource:
+    category: proxy
+detection:
+    selection:
+        c-useragent: 'Mozilla/5.0 (Windows NT 6.2; rv:20.0) Gecko/20121202 Firefox/20.0'
+    condition: selection
+falsepositives:
+    - Old scanners or test scripts that copied the same Firefox 20 user agent
+level: high

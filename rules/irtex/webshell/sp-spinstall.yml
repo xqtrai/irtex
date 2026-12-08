@@ -1,0 +1,27 @@
+title: SharePoint ToolShell webshell (spinstall*.aspx)
+id: b915fa6e-3b4e-5fab-a09c-9d1772bdd629
+status: stable
+description: SharePoint ToolShell webshell (spinstall*.aspx)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)/_layouts/1[56]/spinstall\d*\.aspx$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: critical
+irtex:
+  id: SP-SPINSTALL
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: low
+  cve:
+  - CVE-2025-53770

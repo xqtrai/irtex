@@ -1,0 +1,32 @@
+# Custom log formats: delimited files that none of the built-in parsers know.
+#
+# A file whose first line names its columns (separated by | ; , or tab, e.g.
+# "time|client_ip|method|url|status|bytes|user_agent") is read without any setting: the unknown
+# columns go to the timeline's Extra column. Use this file for logs without such a header line.
+#
+# Use a format with --format NAME (repeatable), or set auto: true to try it on every file. A one-off
+# format can also be given inline:
+#   irtex scan logs --format "sep=|;fields=time,ip,method,url,status,bytes,user_agent;important=waf_action"
+#
+# Keys
+#   separator    "|", ";", ",", "\t" (tab), "space" or any string
+#   fields       column names in order. Known names (and common spellings): time, date,
+#                time_of_day, ip (client), method, url, query, request ("GET /x HTTP/1.1"), status,
+#                bytes, cs_bytes, user_agent, referer, host, xff, user, time_taken, server_ip.
+#                Any other name is skipped, unless listed in `important`.
+#   important    columns kept in the timeline's Extra column (name=value) and searched by --keyword,
+#                e.g. a WAF action, a session ID, a tenant or a backend name
+#   quote        quote character around fields that may contain the separator, e.g. '"'
+#   time_format  strftime format of the time column, e.g. "%d.%m.%Y %H:%M:%S" (default: ISO 8601,
+#                Apache [07/Dec/2026:10:00:00 +0100] or an epoch)
+#   utc_offset   offset of times written without a zone, e.g. "+01:00" (default UTC)
+#   flexible     true when more columns may follow the listed ones
+#   auto         true to try this format on every file without --format
+
+formats:
+  # 2026-12-01T10:00:00Z|203.0.113.5|GET|/login?x=1|200|5120|Mozilla/5.0|block|sess-81
+  pipe_example:
+    separator: "|"
+    fields: [time, ip, method, url, status, bytes, user_agent, waf_action, session_id]
+    important: [waf_action, session_id]
+    auto: false

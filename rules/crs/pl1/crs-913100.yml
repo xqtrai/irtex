@@ -1,0 +1,27 @@
+title: 'CRS 913100: Found User-Agent associated with security scanner'
+id: c1014a69-8768-566e-be7c-57075cf8555c
+status: test
+description: Converted from OWASP Core Rule Set rule 913100 (REQUEST-913-SCANNER-DETECTION.conf, paranoia level 1). ModSecurity checks each argument after its transformations (none); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-913-SCANNER-DETECTION.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-reputation-scanner
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-user-agent|re: (?i)^(?:UserA|user-a)gent$|a(?:rachni|ppspider|cunetix)|Moz(?:illa/(?:6\.0|5\.(?:g|0 \(compatible; (?:Panoptic|AppScan;))|4\.0 \(Hydra\))|lila)|be(?:tabot|wica-security-scan)|BFAC|c(?:ommix|msmap)|D(?:etectify|otDotPwn)|d(?:irbuster|roopescan)|f(?:imap|(?:uzz fa|eroxbu)ster)|w(?:hatw(?:af|eb)|3af\.org|eb(?:bandit|shag)|fuzz|p(?:reco|sca)n|apiti)|g(?:obuster|raph(?:w00f|ql-cop))|h(?:avij|exometer)|j(?:brofuzz|o(?:rgee|omscan)|SQL)|l(?:ibwhisker|9(?:explore|tcpid))|m(?:asscan|orfeus)|n(?:e(?:ssus|t(?:lab360|(?:spar|tac)ker))|ikto|map|uclei|(?:-stal|oseypar)ker)|(?:openva|Kadimu)s|php2shell|s(?:ecurityagent|itelockspider|ql(?:map|ninja)|(?:ys|hort)scan|kipfish)|T(?:sunamiSecurityScanner|ruffleHog|InjA)|vega/|(?:ironwas|(?:SSTIM|tplm)a)p|qualysguard|xss(?:trike|er)|z(?:grab|meu)|Ghauri|WPProbe|LFI(?:Suite|map)|YesWeHack-Hunter
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-913100
+  category: recon
+  owasp: A05 Misconfiguration
+  priority: 10
+  fixed: true

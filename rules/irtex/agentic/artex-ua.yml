@@ -1,0 +1,22 @@
+title: ARTEX agentic attack framework user agent
+id: 8959bc57-dd3a-5425-8469-e242ebee3cee
+status: stable
+description: ARTEX agentic attack framework user agent
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|re: (?i)\bartex|scopeweaver|spa-api-recon
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: ARTEX-UA
+  category: agentic
+  fixed: true

@@ -1,0 +1,5 @@
+www.example.com 198.51.100.20 - 2026-12-07 10:00:00.000 +0000 GET HTTP/1.1 200 1534 + 0 31000 "/index.html" "https://www.google.com/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+www.example.com 198.51.100.21 alice 2026-12-07 10:00:05.000 +0000 POST HTTP/1.1 302 1534 + 0 31000 "/account/login?returnUrl=%2Fhome" "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+www.example.com 203.0.113.66 - 2026-12-07 10:00:09.000 +0000 GET HTTP/1.1 500 1534 + 0 31000 "/products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users--" "-" "sqlmap/1.8.2#stable (https://sqlmap.org)"
+www.example.com 203.0.113.67 - 2026-12-07 10:00:12.000 +0000 POST HTTP/1.1 200 1534 + 0 31000 "/uploads/cmd.php?c=id" "-" "curl/8.5.0"
+www.example.com 203.0.113.68 - 2026-12-07 10:00:15.000 +0000 GET HTTP/1.1 404 0 + 0 31000 "/.env" "-" "Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))"

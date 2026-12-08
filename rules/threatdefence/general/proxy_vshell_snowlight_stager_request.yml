@@ -1,0 +1,33 @@
+title: SNOWLIGHT Stager Fetching a VShell Payload
+id: b8d16ef8-563a-5f64-aca0-9fe9bbeb6e18
+status: experimental
+description: |
+    Detects the request the SNOWLIGHT stager sends to a VShell server for its second stage:
+    GET /?a=<arch>&h=<host>&t=<transport>&p=<port>, for example /?a=l64&h=vs.example.com&t=ws_&p=8443. SNOWLIGHT
+    is VShell's default stager. It loads the payload into memory and runs it disguised as a kernel worker.
+    VShell ran on the staging server of the Hermes operator against Thailand's Ministry of Finance (Hunt.io) and on
+    hosts that also run ARTEX consoles (Censys), and the Cloud Security Alliance names Storm-3358 using it alongside ARTEX.
+references:
+    - https://www.sysdig.com/blog/unc5174-chinese-threat-actor-vshell
+    - https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: proxy
+detection:
+    selection:
+        c-uri|contains|all:
+            - '/?a='
+            - '&h='
+            - '&t='
+            - '&p='
+    selection_order:
+        c-uri|re: '/\?a=[A-Za-z0-9_]+&h=[^&]+&t=[A-Za-z0-9_]+&p=\d+'
+    condition: all of selection*
+falsepositives:
+    - Web applications that happen to use the parameters a, h, t and p in this order. Check the response is a binary
+level: high

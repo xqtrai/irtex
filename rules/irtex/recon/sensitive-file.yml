@@ -1,0 +1,26 @@
+title: Config, credential or debug file requested
+id: 3836d625-9f1d-541c-836c-992d1b3db6af
+status: stable
+description: Config, credential or debug file requested
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1552.001
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:\.(?:env(?:\.\w+)?|ds_store|htaccess|htpasswd|npmrc|dockercfg)|web\.config(?:\.\w+)?|appsettings(?:\.\w+)?\.json|global\.asax|connectionstrings\.config|machine\.config|applicationhost\.config|wp-config\.php(?:\.\w+)?|config\.php|database\.yml|id_[rd]sa|docker-compose\.ya?ml|phpinfo\.php|info\.php|server-status|elmah\.axd|trace\.axd|packages\.config)$|(?:^|/)(?:\.git|\.svn|\.hg|\.aws|\.ssh|_vti_pvt)(?:/|$)
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: SENSITIVE-FILE
+  category: recon
+  response:
+    success: high
+    error: low
+    other: low
+  owasp: A05 Misconfiguration

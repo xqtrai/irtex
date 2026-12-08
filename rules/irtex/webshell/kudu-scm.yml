@@ -1,0 +1,38 @@
+title: Azure App Service Kudu (SCM) console or deployment API
+id: aa2c2e31-0187-5f1c-b72b-56e8e6b3d39d
+status: experimental
+description: >-
+  Requests to the Kudu Site Control Manager: command API, file system (VFS), zip/war deploy,
+  settings and process lists. Google/Mandiant (2026-11) describe agents that, given publishing
+  credentials, use Kudu to run commands, read files and remove staged artifacts. Expected only
+  from your own deployment pipeline.
+references:
+- 'Google Threat Intelligence Group / Mandiant, 2026-11: ARTEX and friends'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.t1059
+- attack.t1552
+logsource:
+  category: webserver
+detection:
+  selection_host:
+    cs-host|re: (?i)\.scm\.(?:azurewebsites\.net|[a-z0-9-]+\.appserviceenvironment\.net)
+  selection_path:
+    cs-uri-stem|re: (?i)^/(?:debugconsole|webssh/host|api/vfs/(?:site|home|systemdrive|localsiteroot|data|logfiles)\b|api/(?:zip|war)deploy\b|api/zip/site\b|api/publish\b|api/settings$|api/processes\b|api/dump\b|api/logstream\b|basicauth\b)
+  selection_cmd:
+    cs-uri-stem|re: (?i)^/api/command$
+    cs-method: POST
+  condition: selection_host or selection_path or selection_cmd
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: KUDU-SCM
+  category: webshell
+  response:
+    success: high
+    error: medium
+    other: low
+  owasp: A05 Misconfiguration

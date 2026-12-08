@@ -1,0 +1,30 @@
+title: 'CRS 944200: Magic bytes Detected, probable java serialization in use'
+id: f9490b7e-2f03-5f7b-85cb-9fb2c45ca79c
+status: experimental
+description: Converted from OWASP Core Rule Set rule 944200 (REQUEST-944-APPLICATION-ATTACK-JAVA.conf, paranoia level 2). ModSecurity checks each argument after its transformations (none); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-referer|re: \xac\xed\x00\x05
+  sel_1:
+    cs-uri-query|re: \xac\xed\x00\x05
+  sel_2:
+    cs-user-agent|re: \xac\xed\x00\x05
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-944200
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

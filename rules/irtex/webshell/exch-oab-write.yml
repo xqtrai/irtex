@@ -1,0 +1,27 @@
+title: Exchange virtual directory change through ECP (ProxyLogon file write)
+id: 7e34acf7-82f0-5905-8b55-2cc395ad9081
+status: stable
+description: Exchange virtual directory change through ECP (ProxyLogon file write)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)/ecp/ddi/ddiservice\.svc/(?:set|get)object\?.*(?:oab|reset\w*)virtualdirectory
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: critical
+irtex:
+  id: EXCH-OAB-WRITE
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: medium
+  cve:
+  - CVE-2021-27065

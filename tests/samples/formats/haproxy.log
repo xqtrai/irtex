@@ -1,0 +1,5 @@
+Dec  7 10:00:00 lb01 haproxy[2211]: 198.51.100.20:40001 [07/Dec/2026:10:00:00.000] https-in~ web/s1 0/0/1/30/31 200 1534 - - ---- 3/3/0/0/0 0/0 "GET /index.html HTTP/1.1"
+Dec  7 10:00:05 lb01 haproxy[2211]: 198.51.100.21:40002 [07/Dec/2026:10:00:05.000] https-in~ web/s1 0/0/1/30/31 302 1534 - - ---- 3/3/0/0/0 0/0 "POST /account/login?returnUrl=%2Fhome HTTP/1.1"
+Dec  7 10:00:09 lb01 haproxy[2211]: 203.0.113.66:40003 [07/Dec/2026:10:00:09.000] https-in~ web/s1 0/0/1/30/31 500 1534 - - ---- 3/3/0/0/0 0/0 "GET /products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users-- HTTP/1.1"
+Dec  7 10:00:12 lb01 haproxy[2211]: 203.0.113.67:40004 [07/Dec/2026:10:00:12.000] https-in~ web/s1 0/0/1/30/31 200 1534 - - ---- 3/3/0/0/0 0/0 "POST /uploads/cmd.php?c=id HTTP/1.1"
+Dec  7 10:00:15 lb01 haproxy[2211]: 203.0.113.68:40005 [07/Dec/2026:10:00:15.000] https-in~ web/s1 0/0/1/30/31 404 0 - - ---- 3/3/0/0/0 0/0 "GET /.env HTTP/1.1"

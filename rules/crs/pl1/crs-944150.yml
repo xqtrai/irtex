@@ -1,0 +1,32 @@
+title: 'CRS 944150: Potential Remote Command Execution: Log4j / Log4shell'
+id: fe43eb81-51d9-51ca-8d11-8049b544caed
+status: test
+description: Converted from OWASP Core Rule Set rule 944150 (REQUEST-944-APPLICATION-ATTACK-JAVA.conf, paranoia level 1). ModSecurity checks each argument after its transformations (urlDecodeUni, jsDecode, htmlEntityDecode); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    c-uri|re: (?i)(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)(?:[^\}]{0,15}(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)|jndi|ctx)
+  sel_1:
+    cs-referer|re: (?i)(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)(?:[^\}]{0,15}(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)|jndi|ctx)
+  sel_2:
+    cs-uri-query|re: (?i)(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)(?:[^\}]{0,15}(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)|jndi|ctx)
+  sel_3:
+    cs-user-agent|re: (?i)(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)(?:[^\}]{0,15}(?:\$|&dollar;?)(?:\{|&l(?:brace|cub);?)|jndi|ctx)
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-944150
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

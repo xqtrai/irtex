@@ -1,0 +1,20 @@
+# Scan profiles in addition to (or replacing) the built-in ones:
+#   essential the most important only: core rules MEDIUM+, short output (brief: true)
+#   core      IRTEX, ThreatDefence and SigmaHQ web rules (recommended)
+#   coreplus  core plus OWASP CRS paranoia level 1
+#   all       every rule, CRS paranoia level 2, proxy rules and noisy rules
+#   agentic   agentic, exfil, collection, webshell, creds, c2 and ioc categories
+#   exfil     exfil, collection, webshell, ioc
+#   owasp     rules mapped to the OWASP Top 10, with CRS paranoia level 1
+#   kev       exploits for CVEs in the CISA KEV catalog
+#
+# Keys: description, rulesets [IRTEX, threatdefence, sigmahq, crs, local ...], categories
+# [ioc webshell exfil collection exploit creds agentic c2 recon info other], statuses
+# [stable test experimental], logsources [webserver proxy], min_rule_level, crs_paranoia (0-2),
+# owasp_only, kev_only, noisy, brief (only the essential outputs).
+#
+# Example:
+# irtex-only:
+#   description: only the IRTEX rules, medium and above
+#   rulesets: [IRTEX]
+#   min_rule_level: medium

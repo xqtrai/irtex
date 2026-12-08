@@ -1,0 +1,1 @@
+SigmaHQ rules, https://github.com/SigmaHQ/sigma, Detection Rule License 1.1 (keep the author attribution).

@@ -1,0 +1,13 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	http
+#open	2026-12-07-00-00-00
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+#types	time	string	addr	port	addr	port	count	string	string	string	string	string	string	string	count	count	count	string	count	string	set[enum]	string	string	set[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]	vector[string]
+1796637600.000000	Cv000000000000001	198.51.100.20	40001	10.0.0.5	80	1	GET	www.example.com	/index.html	https://www.google.com/	1.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36	-	412	1534	200	OK	-	-	(empty)	-	-	-	-	-	-	F000000000000001	-	text/html
+1796637605.000000	Cv000000000000002	198.51.100.21	40002	10.0.0.5	80	1	POST	www.example.com	/account/login?returnUrl=%2Fhome	-	1.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36	-	412	1534	302	OK	-	-	(empty)	alice	-	-	-	-	-	F000000000000002	-	text/html
+1796637609.000000	Cv000000000000003	203.0.113.66	40003	10.0.0.5	80	1	GET	www.example.com	/products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users--	-	1.1	sqlmap/1.8.2#stable (https://sqlmap.org)	-	412	1534	500	OK	-	-	(empty)	-	-	-	-	-	-	F000000000000003	-	text/html
+1796637612.000000	Cv000000000000004	203.0.113.67	40004	10.0.0.5	80	1	POST	www.example.com	/uploads/cmd.php?c=id	-	1.1	curl/8.5.0	-	412	1534	200	OK	-	-	(empty)	-	-	-	-	-	-	F000000000000004	-	text/html
+1796637615.000000	Cv000000000000005	203.0.113.68	40005	10.0.0.5	80	1	GET	www.example.com	/.env	-	1.1	Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))	-	412	0	404	OK	-	-	(empty)	-	-	-	-	-	-	F000000000000005	-	text/html

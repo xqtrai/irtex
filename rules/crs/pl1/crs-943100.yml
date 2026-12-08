@@ -1,0 +1,26 @@
+title: 'CRS 943100: Possible Session Fixation Attack: Setting Cookie Values in HTML'
+id: 5391f507-2f26-574b-92aa-71f49feb19a1
+status: test
+description: Converted from OWASP Core Rule Set rule 943100 (REQUEST-943-APPLICATION-ATTACK-SESSION-FIXATION.conf, paranoia level 1). ModSecurity checks each argument after its transformations (urlDecodeUni); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-943-APPLICATION-ATTACK-SESSION-FIXATION.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-fixation
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)\.cookie\b.*?;[^0-9A-Z_a-z]*?(?:expires|domain)[^0-9A-Z_a-z]*?=|\bhttp-equiv[^0-9A-Z_a-z]+set-cookie\b
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-943100
+  category: exploit
+  owasp: A07 Auth Failures
+  priority: 10

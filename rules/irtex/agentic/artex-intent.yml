@@ -1,0 +1,33 @@
+title: Agent framework Intent ID or self-made marker (ARTEX, Cairn)
+id: 2a50d8c7-11b3-55bc-be12-a27879371784
+status: experimental
+description: 'ARTEX and Cairn number every sub-task (Intent ID, i<N>) and the model reuses the number in what it creates: user agents (pentest-probe-i5938/1.0, artex-verify-i8920), account names (i3694canary), probe paths (/_i6084_probe_missing, /zz-i13245-j-1?tok=I13245J1) and fake accounts (artex.ops@, zz_probe@, nosuchuser_zz). Also the zz canaries the model invents to learn what a 404 looks like (zzproof12517_13b45db9.txt, zzq-random-nonexist-9182, zzartx0000.php). The same number from several IPs points to one ARTEX installation (see INTENT-IDS).'
+references:
+- https://www.wiz.io/blog/agentic-offensive-frameworks-intent-ids-artex-cairn
+- DIVD-2026-00014 forensics report (Merlon), sections 11.1, 11.8, 11.9, 15.5
+- https://thelocalh0st.com/posts/artex-detection-forensics/
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.reconnaissance
+- attack.t1595.002
+logsource:
+  category: webserver
+detection:
+  sel_url:
+    c-uri|re: (?i)(?:artex|pentest|probe|canary|verify|worker|csai|recon|zz)[-_ .]?i\d{2,7}\b|\bi\d{2,7}[-_]?(?:canary|probe|proof|marker|missing|nonexist\w*)\b|_i\d{3,7}_probe|exp\d+-worker-i\d+|tasks/[^/\s]+/i\d{2,7}\b|[?&]tok=i\d{3,7}[a-z]\d|zzproof\d|/zz-i\d{3,7}-|zz[a-z]?[-_](?:random[-_])?(?:nonexist|notexist)|zzartx\d|zz_?probe@|nosuchuser_zz|nobody_zz\d|artex\.ops@
+  sel_ua:
+    cs-user-agent|re: (?i)(?:artex|pentest|probe|canary|verify|worker|csai|recon|zz)[-_ .]?i\d{2,7}\b|\bi\d{2,7}[-_]?(?:canary|probe|proof|marker|missing|nonexist\w*)\b|_i\d{3,7}_probe|exp\d+-worker-i\d+|tasks/[^/\s]+/i\d{2,7}\b|[?&]tok=i\d{3,7}[a-z]\d|zzproof\d|/zz-i\d{3,7}-|zz[a-z]?[-_](?:random[-_])?(?:nonexist|notexist)|zzartx\d|zz_?probe@|nosuchuser_zz|nobody_zz\d|artex\.ops@
+  sel_user:
+    cs-username|re: (?i)(?:artex|pentest|probe|canary|verify|worker|csai|recon|zz)[-_ .]?i\d{2,7}\b|\bi\d{2,7}[-_]?(?:canary|probe|proof|marker|missing|nonexist\w*)\b|_i\d{3,7}_probe|exp\d+-worker-i\d+|tasks/[^/\s]+/i\d{2,7}\b|[?&]tok=i\d{3,7}[a-z]\d|zzproof\d|/zz-i\d{3,7}-|zz[a-z]?[-_](?:random[-_])?(?:nonexist|notexist)|zzartx\d|zz_?probe@|nosuchuser_zz|nobody_zz\d|artex\.ops@
+  sel_ref:
+    cs-referer|re: (?i)(?:artex|pentest|probe|canary|verify|worker|csai|recon|zz)[-_ .]?i\d{2,7}\b|\bi\d{2,7}[-_]?(?:canary|probe|proof|marker|missing|nonexist\w*)\b|_i\d{3,7}_probe|exp\d+-worker-i\d+|tasks/[^/\s]+/i\d{2,7}\b|[?&]tok=i\d{3,7}[a-z]\d|zzproof\d|/zz-i\d{3,7}-|zz[a-z]?[-_](?:random[-_])?(?:nonexist|notexist)|zzartx\d|zz_?probe@|nosuchuser_zz|nobody_zz\d|artex\.ops@
+  condition: 1 of sel_*
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: ARTEX-INTENT
+  category: agentic
+  fixed: true
+  priority: 70

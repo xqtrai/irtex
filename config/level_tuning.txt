@@ -1,0 +1,2 @@
+# Change the level of a rule: rule ID (or Sigma uuid), new level. Example:
+# HOST-IS-IP, informational

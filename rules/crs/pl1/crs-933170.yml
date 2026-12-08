@@ -1,0 +1,30 @@
+title: 'CRS 933170: PHP Injection Attack: Serialized Object Injection'
+id: 699b41c4-5c62-5d20-a2bd-4a0c345e0ea0
+status: test
+description: Converted from OWASP Core Rule Set rule 933170 (REQUEST-933-APPLICATION-ATTACK-PHP.conf, paranoia level 1). ModSecurity checks each argument after its transformations (none); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-933-APPLICATION-ATTACK-PHP.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-injection-php
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-referer|re: '[oOcC]:\d+:".+?":\d+:\{.*}'
+  sel_1:
+    cs-uri-query|re: '[oOcC]:\d+:".+?":\d+:\{.*}'
+  sel_2:
+    cs-user-agent|re: '[oOcC]:\d+:".+?":\d+:\{.*}'
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-933170
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

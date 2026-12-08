@@ -1,0 +1,40 @@
+[package]
+name = "irtex"
+version = "0.1.0-alpha"
+authors = ["Mario Krbot"]
+edition = "2021"
+description = "Incident response triage for web access logs: fast rule-based enrichment, agentic attack and data-exfiltration analytics"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+regex = "1"
+regex-syntax = "0.8"
+fancy-regex = "0.14"
+aho-corasick = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = { version = "1", features = ["preserve_order"] }
+flate2 = "1"
+bzip2 = "0.4"
+xz2 = { version = "0.1", features = ["static"] }
+zip = { version = "9", default-features = false, features = ["deflate", "bzip2"] }
+zstd = "0.13"
+csv = "1"
+dialoguer = { version = "0.11", default-features = false }
+walkdir = "2"
+lasso = { version = "0.7", features = ["multi-threaded"] }
+ahash = "0.8"
+memchr = "2"
+percent-encoding = "2"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+num_cpus = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

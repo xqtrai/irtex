@@ -1,0 +1,70 @@
+# IRTEX settings. Every value is optional; the defaults are shown.
+thresholds:
+  # soft 404 / catch-all page: one 2xx answer size for this many different paths in this many top folders
+  softpage_paths: 20
+  softpage_dirs: 5
+  # RECON-404: distinct not-found paths for LOW / MEDIUM
+  recon404_low: 20
+  recon404_med: 100
+  # AUTH-FAIL
+  authfail_total_high: 100
+  authfail_hour_high: 50
+  authfail_hour_med: 10
+  authfail_users_med: 5
+  # HIGH-RATE: requests in one minute for LOW / MEDIUM
+  rate_low: 60
+  rate_med: 300
+  # UA-ROTATION: distinct user agents from one IP
+  ua_rotation: 10
+  # EXFIL-VOLUME: bytes of real 2xx answers (catch-all pages left out)
+  exfil_bytes: 100000000
+  # BIG-RESPONSE: one answer of this size
+  big_response: 10000000
+  # LARGE-ANSWER: this many times the usual size of the path, and at least large_min bytes
+  large_factor: 20.0
+  large_min: 1000000
+  # BULK-DOWNLOAD: distinct documents / archives / data files answered 2xx
+  bulk_files: 200
+  # API-HARVEST: distinct API URLs answered 2xx
+  api_urls: 500
+  # SEQ-ENUM: distinct numeric IDs on one route
+  seq_ids: 50
+  # PAGINATION-SCRAPE: distinct pages of one list
+  pages: 50
+  # AGENTIC-PATTERN
+  agent_attacks: 15
+  agent_families: 3
+  agent_refine: 5
+  # SCAN-BURST: in one minute, distinct paths and 4xx answers (Microsoft's ARTEX hunting query)
+  burst_paths: 100
+  burst_4xx: 50
+  # SHELL-SERIES: scripts whose names differ only by a number (shell1.php, shell2.php ...)
+  series_files: 3
+  # ADAPTIVE-RETRY: paths where a 4xx/5xx was fixed (changed parameter or method) into a 2xx,
+  # and the seconds allowed between the failure and the fix
+  retry_paths: 3
+  retry_secs: 120
+  # MULTI-STAGE: not-found answers in one 10-minute window, next to an attack and a logon
+  stage_misses: 10
+  # JS-HARVEST: distinct .js files answered 2xx with few images or style sheets
+  js_files: 30
+  # MASS-SEND: successful POSTs to send/notify/mail/message URLs in one hour
+  mass_send: 20
+  # REFUSED-SWEEP: distinct paths answered 401/403/405/429 within 5 minutes
+  refused_paths: 20
+  # METHOD-SWEEP: distinct HTTP methods on one path within 10 seconds
+  method_sweep: 5
+  # XFF-ROTATION: distinct X-Forwarded-For values from one address (client-IP header spoofing)
+  xff_values: 20
+  # SECRET-HUNT: distinct searches for passwords, keys or secrets
+  secret_searches: 5
+  # IOCs with first/last seen dates (offensive.agency): activity more than this many days before
+  # the first or after the last sighting counts one level less
+  ioc_window_days: 30
+  # an IOC host seen for this many days or more is long-running infrastructure (rather a regular
+  # scanner than a fresh agent console): one level less
+  ioc_long_lived_days: 30
+  # related IPs: a user agent used by at most this many IPs is "rare"
+  rare_ua_ips: 10
+  # IPs that get their own report and timeline (worst first, MEDIUM or above)
+  top_ips: 25

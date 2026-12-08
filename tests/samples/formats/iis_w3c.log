@@ -1,0 +1,9 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Date: 2026-12-07 00:00:00
+#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) cs-host sc-status sc-substatus sc-win32-status sc-bytes cs-bytes time-taken X-Forwarded-For
+2026-12-07 10:00:00 10.0.0.5 GET /index.html - 443 - 198.51.100.20 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/131.0.0.0+Safari/537.36 https://www.google.com/ www.example.com 200 0 0 1534 412 31 -
+2026-12-07 10:00:05 10.0.0.5 POST /account/login returnUrl=%2Fhome 443 alice 198.51.100.21 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/131.0.0.0+Safari/537.36 - www.example.com 302 0 0 1534 412 31 -
+2026-12-07 10:00:09 10.0.0.5 GET /products.php id=1%27%20UNION%20SELECT%20username,password%20FROM%20users-- 443 - 203.0.113.66 sqlmap/1.8.2#stable+(https://sqlmap.org) - www.example.com 500 0 0 1534 412 31 -
+2026-12-07 10:00:12 10.0.0.5 POST /uploads/cmd.php c=id 443 - 203.0.113.67 curl/8.5.0 - www.example.com 200 0 0 1534 412 31 10.1.2.3
+2026-12-07 10:00:15 10.0.0.5 GET /.env - 443 - 203.0.113.68 Mozilla/5.0+(compatible;+Nuclei+-+Open-source+project+(github.com/projectdiscovery/nuclei)) - www.example.com 404 0 0 0 412 31 -

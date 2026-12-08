@@ -1,0 +1,100 @@
+title: 'CRS 944130: Suspicious Java class detected'
+id: 9d43400d-06dc-53d3-95a0-3054a8d5ee2a
+status: test
+description: Converted from OWASP Core Rule Set rule 944130 (REQUEST-944-APPLICATION-ATTACK-JAVA.conf, paranoia level 1). ModSecurity checks each argument after its transformations (none); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-referer|contains: &id001
+    - com.opensymphony.xwork2
+    - com.sun.org.apache
+    - classLoader
+    - declaredClass
+    - freemarker.core
+    - freemarker.template
+    - freemarker.ext.rhino
+    - java.io.BufferedInputStream
+    - java.io.BufferedReader
+    - java.io.ByteArrayInputStream
+    - java.io.ByteArrayOutputStream
+    - java.io.CharArrayReader
+    - java.io.DataInputStream
+    - java.io.File
+    - java.io.FileOutputStream
+    - java.io.FilePermission
+    - java.io.FileWriter
+    - java.io.FilterInputStream
+    - java.io.FilterOutputStream
+    - java.io.FilterReader
+    - java.io.InputStream
+    - java.io.IOException
+    - java.io.LineNumberReader
+    - java.io.ObjectInputStream
+    - java.io.ObjectOutputStream
+    - java.io.OutputStream
+    - java.io.PipedOutputStream
+    - java.io.PipedReader
+    - java.io.PrintStream
+    - java.io.PushbackInputStream
+    - java.io.Reader
+    - java.io.StringReader
+    - java.lang.Class
+    - java.lang.Enum
+    - java.lang.Integer
+    - java.lang.Number
+    - java.lang.Object
+    - java.lang.Process
+    - java.lang.ProcessBuilder
+    - java.lang.reflect
+    - java.lang.Runtime
+    - java.lang.String
+    - java.lang.System
+    - java.net.HttpURLConnection
+    - java.net.JarURLConnection
+    - java.net.DatagramSocket
+    - java.net.MulticastSocket
+    - java.net.ServerSocket
+    - java.net.Socket
+    - java.net.URL
+    - javassist
+    - javax.naming.InitialContext
+    - javax.script.ScriptEngineManager
+    - javax.xml.parsers
+    - javax.xml.stream
+    - OgnlContext
+    - OgnlUtil
+    - org.apache.commons
+    - org.apache.struts
+    - org.apache.struts2
+    - org.dom4j.io.SAXReader
+    - org.jdom2.input.SAXBuilder
+    - org.omg.CORBA
+    - org.xml.sax
+    - PropertyUtilsBean
+    - java.beans.XMLDecode
+    - java.nio.file
+    - sun.reflect
+  sel_1:
+    cs-uri-query|contains: *id001
+  sel_2:
+    cs-uri-stem|contains: *id001
+  sel_3:
+    cs-user-agent|contains: *id001
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-944130
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

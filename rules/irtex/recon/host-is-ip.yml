@@ -1,0 +1,23 @@
+title: Host header is a bare IP address (scanner, or a way around the CDN and WAF to the origin)
+id: 89d29798-c8f7-5797-bf5f-36efb8481738
+status: stable
+description: Gambit saw agents reach origin servers directly to get around WAFs and bot protection. Requests to the bare IP skip the CDN; check them together with the IP's other activity.
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-host|re: ^(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?$|^\[?[0-9a-f:]+\]?(?::\d+)?$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: informational
+irtex:
+  id: HOST-IS-IP
+  category: recon
+  fixed: true
+  owasp: A05 Misconfiguration

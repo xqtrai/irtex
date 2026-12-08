@@ -1,0 +1,32 @@
+title: 'CRS 930110: Path Traversal Attack (/../) or (/.../)'
+id: 759054d0-163f-5f8f-839a-183c415bcb1a
+status: test
+description: Converted from OWASP Core Rule Set rule 930110 (REQUEST-930-APPLICATION-ATTACK-LFI.conf, paranoia level 1). ModSecurity checks each argument after its transformations (utf8toUnicode, urlDecodeUni, removeNulls, cmdLine); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-930-APPLICATION-ATTACK-LFI.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-lfi
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    c-uri|re: (?:^|[/;\x5c])\.{2,3}[/;\x5c]
+  sel_1:
+    cs-referer|re: (?:^|[/;\x5c])\.{2,3}[/;\x5c]
+  sel_2:
+    cs-uri-query|re: (?:^|[/;\x5c])\.{2,3}[/;\x5c]
+  sel_3:
+    cs-user-agent|re: (?:^|[/;\x5c])\.{2,3}[/;\x5c]
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-930110
+  category: exploit
+  owasp: A01 Broken Access Control
+  priority: 10

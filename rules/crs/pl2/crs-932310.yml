@@ -1,0 +1,28 @@
+title: 'CRS 932310: Remote Command Execution: IMAP Command Execution'
+id: 28202bff-4e3c-58a7-8e04-bb5431cf47e4
+status: experimental
+description: Converted from OWASP Core Rule Set rule 932310 (REQUEST-932-APPLICATION-ATTACK-RCE.conf, paranoia level 2). ModSecurity checks each argument after its transformations (escapeSeqDecode); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-932-APPLICATION-ATTACK-RCE.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-rce
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: '(?is)\r\n[0-9A-Z_a-z]{1,50}\b (?:A(?:PPEND (?:["#%&\*\--9A-Z\x5c_a-z]+)?(?: \([ \x5ca-z]+\))?(?: "?[0-9]{1,2}-[0-9A-Z_a-z]{3}-[0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} [\+\-][0-9]{4}"?)? \{[0-9]{1,20}\+?\}|UTHENTICATE [\-0-9_a-z]{1,20}\r\n)|L(?:SUB (?:["#\*\.-9A-Z_a-z~]+)? (?:["%&\*\.-9A-Z\x5c_a-z]+)?|ISTRIGHTS (?:["%&\*\--9A-Z\x5c_a-z]+)?)|S(?:TATUS (?:["%&\*\--9A-Z\x5c_a-z]+)? \((?:U(?:NSEEN|IDNEXT)|MESSAGES|UIDVALIDITY|RECENT| )+\)|ETACL (?:["%&\*\--9A-Z\x5c_a-z]+)? [\+\-][ac-eiklpr-twx]+?)|UID (?:COPY|FETCH|STORE) (?:[\*,0-:]+)?|(?:(?:DELETE|GET)ACL|MYRIGHTS) (?:["%&\*\--9A-Z\x5c_a-z]+)?)'
+  sel_1:
+    cs-uri-stem|re: '(?is)\r\n[0-9A-Z_a-z]{1,50}\b (?:A(?:PPEND (?:["#%&\*\--9A-Z\x5c_a-z]+)?(?: \([ \x5ca-z]+\))?(?: "?[0-9]{1,2}-[0-9A-Z_a-z]{3}-[0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} [\+\-][0-9]{4}"?)? \{[0-9]{1,20}\+?\}|UTHENTICATE [\-0-9_a-z]{1,20}\r\n)|L(?:SUB (?:["#\*\.-9A-Z_a-z~]+)? (?:["%&\*\.-9A-Z\x5c_a-z]+)?|ISTRIGHTS (?:["%&\*\--9A-Z\x5c_a-z]+)?)|S(?:TATUS (?:["%&\*\--9A-Z\x5c_a-z]+)? \((?:U(?:NSEEN|IDNEXT)|MESSAGES|UIDVALIDITY|RECENT| )+\)|ETACL (?:["%&\*\--9A-Z\x5c_a-z]+)? [\+\-][ac-eiklpr-twx]+?)|UID (?:COPY|FETCH|STORE) (?:[\*,0-:]+)?|(?:(?:DELETE|GET)ACL|MYRIGHTS) (?:["%&\*\--9A-Z\x5c_a-z]+)?)'
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-932310
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

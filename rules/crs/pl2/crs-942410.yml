@@ -1,0 +1,26 @@
+title: 'CRS 942410: SQL Injection Attack'
+id: cac88afe-e3bc-5651-a92e-a3b8217c324e
+status: experimental
+description: Converted from OWASP Core Rule Set rule 942410 (REQUEST-942-APPLICATION-ATTACK-SQLI.conf, paranoia level 2). ModSecurity checks each argument after its transformations (urlDecodeUni); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-942-APPLICATION-ATTACK-SQLI.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-sqli
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)\b(?:a(?:(?:b|co)s|vg)|bin|c(?:(?:as|o(?:nver|un))t|h(?:ar(?:set)?|r))|d(?:a(?:te|y)|e(?:fault|grees))|elt|f(?:ield|loor|ormat)|(?:hou|quarte|yea)r|i[fns]|l(?:ast|e(?:ft|ngth)|n|ikelihood|o(?:cal|g|wer))|m(?:ax|in(?:ute)?|o(?:d|nth))|now|p(?:assword|i|o(?:sition|wer))|r(?:awtonhex(?:toraw)?|e(?:p(?:eat|lace)|verse)|ight|ound)|s(?:econd|ign|leep|pace|tddev|um)|t(?:an|ime|o_(?:n?char|(?:day|second)s))|u(?:nlikely|(?:pp|s)er)|v(?:alues|ersion)|week)[^0-9A-Z_a-z]*?\(
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-942410
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

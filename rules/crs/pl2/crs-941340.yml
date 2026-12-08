@@ -1,0 +1,28 @@
+title: 'CRS 941340: IE XSS Filters - Attack Detected'
+id: a33a9a5b-f636-5a2f-8462-e2157b10d6d1
+status: experimental
+description: Converted from OWASP Core Rule Set rule 941340 (REQUEST-941-APPLICATION-ATTACK-XSS.conf, paranoia level 2). ModSecurity checks each argument after its transformations (htmlEntityDecode, compressWhitespace); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-xss
+- crs.pl2
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)["\'][ ]*(?:[^a-z0-9~_:\' ]|in).+?[.].+?=
+  sel_1:
+    cs-uri-stem|re: (?i)["\'][ ]*(?:[^a-z0-9~_:\' ]|in).+?[.].+?=
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: low
+irtex:
+  id: CRS-941340
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

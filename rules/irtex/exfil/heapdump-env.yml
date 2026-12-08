@@ -1,0 +1,26 @@
+title: Heap dump, environment or configuration endpoint of the application (Spring Actuator, Jolokia, Go pprof)
+id: 69b9006a-f5e2-50b9-bf42-2fc4216f0f31
+status: stable
+description: A heap dump or environment dump holds credentials, keys and session tokens. Answered 2xx with real content, assume every secret in the process is exposed.
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1552.001
+- attack.exfiltration
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)/(?:actuator/)?(?:heapdump|threaddump|env|configprops|logfile|mappings|beans|jolokia(?:/list)?|gateway/routes)/?$|/debug/pprof(?:/|$)|/actuator/env/
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: HEAPDUMP-ENV
+  category: exfil
+  response:
+    success: critical
+    error: high
+    other: low
+  owasp: A05 Misconfiguration

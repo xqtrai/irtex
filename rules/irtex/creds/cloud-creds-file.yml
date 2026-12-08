@@ -1,0 +1,26 @@
+title: Cloud, container or package registry credential file requested
+id: 1a3b5c86-50f5-5666-ba59-b067345a05a8
+status: stable
+description: Cloud, container or package registry credential file requested
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1552.001
+- attack.credential-access
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:\.aws/(?:credentials|config)|\.docker/config\.json|\.kube/config|\.git-credentials|\.npmrc|\.pypirc|\.netrc|\.boto|\.s3cfg|\.terraformrc|credentials\.json|service[-_]?account(?:[-_]key)?\.json|serviceaccountkey\.json|firebase(?:-adminsdk)?[^/]*\.json|secrets?\.(?:json|ya?ml|env)|terraform\.tfstate(?:\.backup)?|\.vault-token|config/master\.key|config/credentials\.yml\.enc|wp-config\.php\.(?:bak|old|save|swp|orig|txt))$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: CLOUD-CREDS-FILE
+  category: creds
+  response:
+    success: critical
+    error: high
+    other: low
+  owasp: A05 Misconfiguration

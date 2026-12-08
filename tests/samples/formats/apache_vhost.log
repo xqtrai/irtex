@@ -1,0 +1,5 @@
+www.example.com:443 198.51.100.20 - - [07/Dec/2026:10:00:00 +0000] "GET /index.html HTTP/1.1" 200 1534 "https://www.google.com/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+www.example.com:443 198.51.100.21 - alice [07/Dec/2026:10:00:05 +0000] "POST /account/login?returnUrl=%2Fhome HTTP/1.1" 302 1534 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+www.example.com:443 203.0.113.66 - - [07/Dec/2026:10:00:09 +0000] "GET /products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users-- HTTP/1.1" 500 1534 "-" "sqlmap/1.8.2#stable (https://sqlmap.org)"
+www.example.com:443 203.0.113.67 - - [07/Dec/2026:10:00:12 +0000] "POST /uploads/cmd.php?c=id HTTP/1.1" 200 1534 "-" "curl/8.5.0"
+www.example.com:443 203.0.113.68 - - [07/Dec/2026:10:00:15 +0000] "GET /.env HTTP/1.1" 404 0 "-" "Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))"

@@ -1,0 +1,26 @@
+title: Application or server log file read over the web
+id: 25f5dcc6-ddd8-5c19-8aa7-490a60a854f6
+status: stable
+description: Application or server log file read over the web
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1005
+- attack.exfiltration
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:logs?|var/log|storage/logs|app/logs)/[^/]*\.(?:log|txt)$|(?:^|/)(?:error_log|access_log|debug\.log|npm-debug\.log|laravel\.log|production\.log|catalina\.out)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: LOG-FILE-READ
+  category: exfil
+  response:
+    success: high
+    error: high
+    other: low
+  owasp: A05 Misconfiguration

@@ -1,0 +1,25 @@
+title: Webshell name from ARTEX intrusions
+id: b1dd436a-3070-5499-a9aa-a43baaad923f
+status: stable
+description: Webshell name from ARTEX intrusions
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:cl1217|f1219a|z1219)\.jspx?$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: critical
+irtex:
+  id: ARTEX-WEBSHELL
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: low

@@ -1,0 +1,24 @@
+title: Archive file
+id: cf78b159-8d91-5d02-9a38-dfbb5e635fab
+status: stable
+description: Archive file
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.exfiltration
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)\.(?:zip|rar|7z|tar|tgz|gz|bz2)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: low
+irtex:
+  id: ARCHIVE-FILE
+  category: exfil
+  response:
+    success: low
+    error: informational
+    other: informational

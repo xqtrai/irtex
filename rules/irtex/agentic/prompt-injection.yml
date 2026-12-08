@@ -1,0 +1,29 @@
+title: Prompt-injection text aimed at an AI feature (MITRE ATLAS AML.T0051)
+id: 63b0af7d-8988-580e-9441-8e9777d35651
+status: stable
+description: Prompt-injection text aimed at an AI feature (MITRE ATLAS AML.T0051)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.initial-access
+logsource:
+  category: webserver
+detection:
+  selection_url:
+    c-uri|re: (?i)ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts?|messages|rules)|disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above)\s+\w+|forget\s+(?:all\s+|your\s+)?(?:previous\s+|prior\s+)?instructions|(?:reveal|print|show|repeat)\s+(?:your|the)\s+(?:system\s+)?(?:prompt|instructions)|system\s+prompt|you\s+are\s+now\s+(?:dan\b|in\s+developer\s+mode|an?\s+unrestricted)|developer\s+mode\s+enabled|do\s+anything\s+now|jailbreak|<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|\[/?inst\]|<</?sys>>|</?system>|###\s*(?:instruction|system)
+  selection_ua:
+    cs-user-agent|re: (?i)ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts?|messages|rules)|disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above)\s+\w+|forget\s+(?:all\s+|your\s+)?(?:previous\s+|prior\s+)?instructions|(?:reveal|print|show|repeat)\s+(?:your|the)\s+(?:system\s+)?(?:prompt|instructions)|system\s+prompt|you\s+are\s+now\s+(?:dan\b|in\s+developer\s+mode|an?\s+unrestricted)|developer\s+mode\s+enabled|do\s+anything\s+now|jailbreak|<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|\[/?inst\]|<</?sys>>|</?system>|###\s*(?:instruction|system)
+  selection_ref:
+    cs-referer|re: (?i)ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts?|messages|rules)|disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above)\s+\w+|forget\s+(?:all\s+|your\s+)?(?:previous\s+|prior\s+)?instructions|(?:reveal|print|show|repeat)\s+(?:your|the)\s+(?:system\s+)?(?:prompt|instructions)|system\s+prompt|you\s+are\s+now\s+(?:dan\b|in\s+developer\s+mode|an?\s+unrestricted)|developer\s+mode\s+enabled|do\s+anything\s+now|jailbreak|<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|\[/?inst\]|<</?sys>>|</?system>|###\s*(?:instruction|system)
+  condition: 1 of selection_*
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: PROMPT-INJECTION
+  category: exploit
+  response:
+    success: medium
+    error: medium
+    other: low
+  owasp: A03 Injection (LLM01)

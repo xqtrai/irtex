@@ -1,0 +1,30 @@
+title: Agent output file named after an Intent ID requested from the web root
+id: ba7ef701-6731-5881-9c7d-baac5bfe619c
+status: experimental
+description: 'Files named like ARTEX intents (i13129_users.jsonl, i93_d042982338b5.out, i13840_site.zip, z35out.txt, rbo_i13821_32f1aca530.txt). In the DIVD intrusion the agent wrote its loot (user tables, tokens, Confluence exports) into the application''s public folder and downloaded it over HTTP: every exfiltrated file shows in the access log. A 2xx answer means the file existed and was read.'
+references:
+- DIVD-2026-00014 forensics report (Merlon), sections 11.1, 11.8, 11.9, 15.5
+- https://www.wiz.io/blog/agentic-offensive-frameworks-intent-ids-artex-cairn
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.exfiltration
+- attack.t1048
+- attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)/[iz]\d{2,7}(?:[a-z]{2,9}\d*)?_[0-9a-z_-]{2,60}\.(?:out|txt|jsonl|json|log|zip|tgz|gz|tar|sql|csv|sh|py|rb|bin)$|/[iz]\d{2,7}(?:cmd|out|run|sched|loop|agent|recon|scan|mitm|sniff|pcap|replay|inj|pwn|win|probe|canary|bodies|dump|users|tokens)\.(?:out|txt|jsonl|json|log|zip|tgz|gz|tar|sql|csv|sh|py|rb|bin)$|/(?:rb[a-z]?|rbc|rbo)_i\d{3,7}_[0-9a-f]{6,}\.txt$|/zz[a-z0-9]{0,8}(?:loop|rstat|erb_test|proof\d+_[0-9a-f]+)\.(?:sh|txt)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: ARTEX-INTENT-FILE
+  category: exfil
+  response:
+    success: critical
+    notfound: medium
+    other: medium
+  priority: 75

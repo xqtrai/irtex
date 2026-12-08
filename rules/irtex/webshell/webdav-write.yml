@@ -1,0 +1,25 @@
+title: WebDAV write method (PUT, MOVE, COPY...)
+id: f414b49a-ee20-5d01-8f27-e3a6ffa4fa2a
+status: stable
+description: WebDAV write method (PUT, MOVE, COPY...)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method|re: (?i)^(?:PUT|MOVE|COPY|MKCOL|PROPPATCH|LOCK)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: high
+irtex:
+  id: WEBDAV-WRITE
+  category: webshell
+  response:
+    success: high
+    error: medium
+    other: low

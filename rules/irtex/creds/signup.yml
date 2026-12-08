@@ -1,0 +1,24 @@
+title: Account registration endpoint posted to
+id: 8604697a-a615-53df-bf88-a4d46a36ec3d
+status: stable
+description: 'Gambit: operators and agents register with disposable addresses, then test the application from inside. See ATTACKER-SIGNUP for a registration from an IP that also attacked.'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1136
+- attack.credential-access
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)/(?:register|registration|signup|sign-up|sign_up|join|create[-_]?account|account/create|users/sign_up|user/register|auth/register|api/(?:v\d+/)?(?:auth/|users/)?(?:register|signup))(?:\.\w+)?(?:/|\?|$)|wp-login\.php\?action=register
+    cs-method: POST
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: informational
+irtex:
+  id: SIGNUP
+  category: creds
+  owasp: A07 Auth Failures
+  role: signup

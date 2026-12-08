@@ -1,0 +1,26 @@
+title: 'CRS 942350: Detects MySQL UDF injection and other data/structure manipulation attempts'
+id: fa3db9a5-06db-5762-ac7d-aaa7074b5d51
+status: test
+description: Converted from OWASP Core Rule Set rule 942350 (REQUEST-942-APPLICATION-ATTACK-SQLI.conf, paranoia level 1). ModSecurity checks each argument after its transformations (urlDecodeUni, replaceComments); here the logged query string is checked as logged and URL-decoded, so treat it as a lead.
+author: OWASP CRS project (converted by IRTEX)
+references:
+- https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-942-APPLICATION-ATTACK-SQLI.conf
+tags:
+- attack.t1190
+- attack.initial-access
+- crs.attack-sqli
+- crs.pl1
+logsource:
+  category: webserver
+detection:
+  sel_0:
+    cs-uri-query|re: (?i)create[\s\x0b]+function[\s\x0b].+[\s\x0b]returns|;[\s\x0b]*?(?:alter|(?:(?:cre|trunc|upd)at|re(?:nam|plac))e|d(?:e(?:lete|sc)|rop)|(?:inser|selec)t|load)\b[\s\x0b]*?[\(\[]?[0-9A-Z_a-z]{2,}
+  condition: 1 of sel_*
+falsepositives:
+- Applications that legitimately pass code, markup or SQL-like text in parameters
+level: medium
+irtex:
+  id: CRS-942350
+  category: exploit
+  owasp: A03 Injection
+  priority: 10

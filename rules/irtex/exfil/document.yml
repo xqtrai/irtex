@@ -1,0 +1,24 @@
+title: Document or spreadsheet
+id: ef48b29c-c576-5273-b5e5-dec9330bc7f6
+status: stable
+description: Document or spreadsheet
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.exfiltration
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)\.(?:xlsx?|xlsm|xlsb|csv|docx?|docm|pptx?|pdf|mdb|accdb|rtf|odt|ods)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: low
+irtex:
+  id: DOCUMENT
+  category: exfil
+  response:
+    success: low
+    error: informational
+    other: informational

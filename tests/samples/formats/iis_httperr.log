@@ -1,0 +1,9 @@
+#Software: Microsoft HTTP API 2.0
+#Version: 1.0
+#Date: 2026-12-07 00:00:00
+#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri streamid sc-status s-siteid s-reason s-queuename
+2026-12-07 10:00:00 198.51.100.20 50123 10.0.0.5 443 HTTP/1.1 GET /index.html - 200 - BadRequest -
+2026-12-07 10:00:05 198.51.100.21 50123 10.0.0.5 443 HTTP/1.1 POST /account/login?returnUrl=%2Fhome - 302 - BadRequest -
+2026-12-07 10:00:09 203.0.113.66 50123 10.0.0.5 443 HTTP/1.1 GET /products.php?id=1%27%20UNION%20SELECT%20username,password%20FROM%20users-- - 500 - BadRequest -
+2026-12-07 10:00:12 203.0.113.67 50123 10.0.0.5 443 HTTP/1.1 POST /uploads/cmd.php?c=id - 200 - BadRequest -
+2026-12-07 10:00:15 203.0.113.68 50123 10.0.0.5 443 HTTP/1.1 GET /.env - 404 - BadRequest -

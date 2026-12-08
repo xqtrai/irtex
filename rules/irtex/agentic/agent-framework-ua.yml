@@ -1,0 +1,22 @@
+title: Agentic attack framework user agent (ARTEX-related, HexStrike, CyberStrikeAI)
+id: 0b6e1f33-e67c-5014-b1e8-6fc443459f13
+status: stable
+description: Agentic attack framework user agent (ARTEX-related, HexStrike, CyberStrikeAI)
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|re: (?i)reconprobe/|^norma/|azure-toolkit/|hexstrike|cyberstrikeai
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: AGENT-FRAMEWORK-UA
+  category: agentic
+  fixed: true

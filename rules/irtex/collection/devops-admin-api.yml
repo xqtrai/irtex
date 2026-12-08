@@ -1,0 +1,26 @@
+title: DevOps platform admin API harvesting (Artifactory, Jenkins, GitLab, Nexus, Kubernetes, Docker registry, Vault, Consul, Grafana, Elasticsearch)
+id: bc14914a-8f8c-5fd1-bf95-f2af7c2718ce
+status: stable
+description: 'Gambit (December 2026): an agent with stolen admin tokens audited Artifactory instances of 12 companies (users, groups, tokens, permissions, builds). These API reads collect the data an agent uses next.'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1213.003
+- attack.collection
+logsource:
+  category: webserver
+detection:
+  selection:
+    c-uri|re: (?i)/artifactory/api/(?:security/(?:users|groups|permissions|token|apikey|encryptedpassword)|repositories|system/configuration|storageinfo|search/aql|access/api/v1/tokens)|/(?:jenkins/)?(?:script(?:text)?|computer/[^/]+/script|credentials/store|manage/credentials|asynchpeople)(?:/|$|\?)|/api/v4/(?:users|projects\?.*(?:per_page|simple)|runners|admin|keys|deploy_tokens|personal_access_tokens)|/service/rest/(?:v1|beta)/(?:security|repositories|assets\?)|/api/v2\.0/(?:users|projects|registries|robots)|/api/v1/(?:namespaces/[^/]+/)?(?:secrets|configmaps|serviceaccounts)|/v2/_catalog|/v2/keys/|/v1/kv/|/v1/sys/(?:mounts|auth|policy)|/v1/secret/|/api/(?:admin/users|users/search|datasources|org/users)|/_cat/indices|/_all/_search|/_search\?.*size=\d{3,}|/api/saved_objects/_find
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: DEVOPS-ADMIN-API
+  category: collection
+  response:
+    success: high
+    error: medium
+    other: low
+  owasp: A01 Broken Access Control

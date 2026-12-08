@@ -1,0 +1,28 @@
+title: 'Bulk read: very large page size or export in one request'
+id: 958dea78-df78-551d-a526-4969775bb7ef
+status: stable
+description: A request for thousands of records at once, or an export in a data format. Normal for some admin tools; from an IP that also attacked, it is collection.
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1119
+- attack.collection
+logsource:
+  category: webserver
+detection:
+  size:
+    cs-uri-query|re: (?i)(?:^|&)(?:limit|per_?page|page_?size|pagesize|size|count|max(?:results|_results|rows)?|rows|take|top|\$top|first|length|num)=(?:\d{4,}|-1)(?:&|$)
+  export:
+    c-uri|re: (?i)/(?:export|exports|download|dump|extract|bulk)(?:[/._-]|$).*(?:format|type|output|fmt)=(?:csv|xlsx?|json|xml|sql|ndjson|tsv)
+  condition: size or export
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: low
+irtex:
+  id: BULK-PAGE-SIZE
+  category: collection
+  response:
+    success: medium
+    error: low
+    other: informational
+  owasp: A01 Broken Access Control

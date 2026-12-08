@@ -1,0 +1,34 @@
+title: App Service or managed identity token endpoint
+id: 3250a933-3a8a-5c87-ae7e-a6ad9b97bd40
+status: experimental
+description: >-
+  The App Service authentication token store (/.auth/me, /.auth/refresh) or a managed identity
+  token endpoint (/msi/token, /metadata/identity/oauth2/token, IDENTITY_ENDPOINT) asked from
+  outside, or named in a parameter (SSRF). Microsoft (2026-11-05) saw ARTEX-linked infrastructure
+  try to obtain App Service authentication tokens.
+references:
+- 'Microsoft Threat Intelligence, 2026-11-05: Threat actors use agentic AI tooling to find and abuse exposed secrets'
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1552.005
+- attack.credential-access
+logsource:
+  category: webserver
+detection:
+  selection_store:
+    cs-uri-stem|re: (?i)^/\.auth/(?:me|refresh)\b
+  selection_msi:
+    c-uri|re: (?i)/msi/token\b|/metadata/identity/oauth2/token|identity_endpoint|x-identity-header|identity_header|msi_endpoint|msi_secret
+  condition: 1 of selection_*
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: medium
+irtex:
+  id: APPSVC-TOKEN
+  category: creds
+  response:
+    success: high
+    error: medium
+    other: low
+  owasp: A07 Auth Failures

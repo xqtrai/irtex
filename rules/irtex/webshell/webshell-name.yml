@@ -1,0 +1,25 @@
+title: Known webshell or tunnel file name
+id: cfcc5e5c-c7ad-5714-a7c0-a4e35985ce18
+status: stable
+description: Known webshell or tunnel file name
+author: IRTEX
+date: '2026-12-07'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:cmd|cmdasp|shell\d*|webshell|aspxspy|aspxshell|spy|wso|c99|r57|b374k|alfa(?:shell)?|antsword|godzilla|behinder|chopper|backdoor|tunnel|regeorg|neoreg\w*|suo5|tunna|abptts|exploit|cmd\d+)\.(?:aspx|asp|ashx|asmx|asa|cer|cdx|php\d?|phtml|jspx?)$
+  condition: selection
+falsepositives:
+- Legitimate requests that happen to look like this; check the answer and the rest of the activity
+level: critical
+irtex:
+  id: WEBSHELL-NAME
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: low

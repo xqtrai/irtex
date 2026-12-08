@@ -1,0 +1,32 @@
+title: ARTEX Norma WebFetch Code-Default User Agent in Web Logs
+id: 351508db-04ef-4ce9-bbc4-0034eac43ddb
+status: experimental
+description: |
+    Detects requests carrying the user agent "norma/0.4", the WebFetch default hard-coded in the Norma agent
+    library that ARTEX builds against (BaaRai/Norma v0.4.11, tool/webfetch.go:236). Unlike the branded artex-*
+    user agents, this string survives ARTEX_TARGET_USER_AGENT (egress/egress.go:459), so it is the client
+    signature that reaches a target when an operator renames everything else. Confirmed on the wire by replaying
+    real ARTEX traffic against a lab target. The Norma WebFetch tool sends GET only and never fetches static
+    assets; the Suricata form of this detection restricts to GET, but web-log method field mapping is
+    inconsistent across backends, so this rule matches on the user agent alone, and on the whole value only:
+    a product that merely starts with Norma/0.4 does not match. Other agents built on Norma
+    share this user agent, so treat a match as a lead rather than proof of ARTEX.
+references:
+    - https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/artex/source-code-signals.md
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: ThreatDefence
+date: 2026-12-01
+tags:
+    - attack.reconnaissance
+    - attack.t1594
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-user-agent: 'norma/0.4'
+    condition: selection
+falsepositives:
+    - Other agent frameworks built on the Norma library, which send the same WebFetch user agent
+    - Authorized penetration tests that use ARTEX
+level: medium
