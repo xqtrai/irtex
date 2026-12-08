@@ -1,0 +1,17 @@
+title: IRTEX
+description: Incident response for agentic offensive frameworks, starting from the web logs
+author: Mario Krbot
+theme: minima
+baseurl: "/irtex"
+url: "https://xqtrai.github.io"
+minima:
+  social_links:
+    github: xqtrai
+header_pages:
+  - about.md
+plugins:
+  - jekyll-feed
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
