@@ -13,6 +13,10 @@ Intelligence calls them) usually start: the web access logs.
 
 It is an early release, but I already find it useful, so I'm sharing it.
 
+**Update, 9 December:** IRTEX 0.1.1-alpha adds detection for NemesIIS (CVE-2026-142748), the
+pre-authentication RCE in ASP.NET on IIS. Scan both the IIS logs and the HTTPERR folder; the
+details are in the [release notes](https://github.com/xqtrai/irtex/releases/tag/v0.1.1-alpha).
+
 ## Who it is for
 
 If you are going through millions of web access log lines connected to an ARTEX intrusion right
