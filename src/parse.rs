@@ -174,13 +174,15 @@ fn split_request(req: &str) -> (Cow<'_, str>, Cow<'_, str>) {
 /// "https://host:443/path?q" -> ("/path?q", Some("host"))
 fn split_abs_url(u: &str) -> (Cow<'_, str>, Option<&str>) {
     let l = u.as_bytes();
-    let scheme_end = if l.len() > 8 && (u[..7].eq_ignore_ascii_case("http://")) {
+    // compare bytes: slicing the str at a fixed index panics inside a multi-byte character
+    let pre = |n: usize, p: &[u8]| l.len() > n + 1 && l[..n].eq_ignore_ascii_case(p);
+    let scheme_end = if pre(7, b"http://") {
         7
-    } else if l.len() > 9 && u[..8].eq_ignore_ascii_case("https://") {
+    } else if pre(8, b"https://") {
         8
-    } else if l.len() > 6 && (u[..5].eq_ignore_ascii_case("ws://")) {
+    } else if pre(5, b"ws://") {
         5
-    } else if l.len() > 7 && (u[..6].eq_ignore_ascii_case("wss://")) {
+    } else if pre(6, b"wss://") {
         6
     } else {
         return (Cow::Borrowed(u), None);
@@ -1298,5 +1300,22 @@ mod tests {
         assert_eq!(r.ip, "203.0.113.5");
         assert_eq!(r.tt_ms, 3);
         assert_eq!(r.url, "/index.html");
+    }
+}
+
+#[cfg(test)]
+mod multibyte_tests {
+    use super::*;
+
+    #[test]
+    fn short_url_with_multibyte_characters_does_not_panic() {
+        // a typographic quote straddles byte 7 (NemesIIS probes); this used to panic
+        for u in ["/t03_\u{201c},1) .txt", "/ab\u{2028}", "h\u{e9}llo/x", "/\u{ff02}\u{ff0c}1\u{ff09}"] {
+            let (p, h) = split_abs_url(u);
+            assert_eq!(p, u);
+            assert!(h.is_none());
+        }
+        let (p, h) = split_abs_url("http://www.example.com/\u{201c}x");
+        assert_eq!((p.as_ref(), h), ("/\u{201c}x", Some("www.example.com")));
     }
 }

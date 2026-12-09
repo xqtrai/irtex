@@ -1,2 +1,2 @@
-offensive.agency public data (https://www.offensive.agency/api/v1/hosts, https://www.offensive.agency/api/domains.txt), downloaded 2026-12-08. Data by ONYPHE, published by offensive.agency;
+offensive.agency public data (https://www.offensive.agency/api/v1/hosts, https://www.offensive.agency/api/domains.txt), downloaded 2026-12-09. Data by ONYPHE, published by offensive.agency;
 free to use, please credit both. Subject to offensive.agency's terms.

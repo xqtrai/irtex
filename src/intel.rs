@@ -295,11 +295,11 @@ impl IocDb {
                 }
             }
             let day = crate::util::fmt_day(last);
-            if !o.valid_from.is_empty() && day.as_str() < &o.valid_from[..o.valid_from.len().min(10)] {
+            if !o.valid_from.is_empty() && day.as_str() < o.valid_from.get(..10).unwrap_or(&o.valid_from) {
                 lv = lv.down(1);
                 why.push(format!("activity ended {day}, before the indicator was reported ({})", o.valid_from));
             }
-            if !o.valid_until.is_empty() && o.valid_until.len() >= 10 && day.as_str() > &o.valid_until[..10] {
+            if !o.valid_until.is_empty() && o.valid_until.len() >= 10 && day.as_str() > o.valid_until.get(..10).unwrap_or(&o.valid_until) {
                 lv = lv.down(1);
                 why.push(format!("activity {day}, after the indicator's validity ({})", o.valid_until));
             }

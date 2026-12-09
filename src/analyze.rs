@@ -91,7 +91,7 @@ pub fn behavior_rules() -> Vec<Rule> {
             ruleset: "behavior".into(),
             framework: String::new(),
             path: "(built in)".into(),
-            author: "irtex".into(),
+            author: "IRTEX".into(),
             tags: vec![],
             category: b.category.into(),
             owasp: b.owasp.into(),

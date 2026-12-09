@@ -45,3 +45,15 @@ says what IRTEX took from each.
 | Gabriel Abdelgawad | What my SIEM missed when I ran ARTEX | https://www.gabrielabdelgawad.com/p/what-my-siem-missed-when-i-ran-artex |
 | Palo Alto Networks Unit 42 | Autonomous AI agent threat campaigns | https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns/ |
 | InfraWatch | The autonomy of the autonomous intrusions | https://infrawatch.com/blog/the-autonomy-of-the-autonomous-intrusions |
+
+## 3. New vulnerabilities
+
+| Vulnerability | Publisher | Title or topic | Link |
+|---|---|---|---|
+| NemesIIS, CVE-2026-142748 | Searchlight Cyber | Disclosure (Adam Kues), 2026-12-08 | https://www.slcyber.io/research/nemesiis |
+| NemesIIS, CVE-2026-142748 | Microsoft | Security update guide | https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748 |
+| NemesIIS, CVE-2026-142748 | Microsoft (Azure Network Security) | Upgrade guidance and Azure WAF mitigations, with the WAF rules | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359 |
+| NemesIIS, CVE-2026-142748 | VulnCheck | Root cause, public proof of concept, Snort and Suricata rules | https://www.vulncheck.com/blog/cve-2026-142748-nemesiis |
+| NemesIIS, CVE-2026-142748 | OffSeq | nemesiis-check: host check, exposure scan, IIS and HTTPERR log hunt, lab log captures | https://github.com/offseq/nemesiis-check |
+| NemesIIS, CVE-2026-142748 | HoneyLabs | Honeypot timeline, log hunts, 500 answers on vulnerable servers | https://honeylabs.net/blog/nemesiis-cve-2026-142748-iis-aspnet |
+

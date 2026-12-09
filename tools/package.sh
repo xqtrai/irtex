@@ -16,7 +16,8 @@ bundle() {   # name binary archive-command
   cp tools/irtex_update.py "$d/tools/"
   cp tests/gen_logs.py "$d/tests/"
   cp -r tests/samples "$d/tests/"
-  cp README.md NOTICE.md LICENSE CHANGELOG.md "$d/"
+  cp README.md NOTICE.md LICENSE CHANGELOG.md THIRD-PARTY-LICENSES.txt "$d/"
+  cp -r LICENSES "$d/"
   cp -r docs "$d/"
   find "$d" -name '__pycache__' -prune -exec rm -rf {} +
 }

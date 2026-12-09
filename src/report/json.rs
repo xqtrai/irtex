@@ -150,7 +150,7 @@ impl<'a> Out<'a> {
     }
 
     fn rule_fields(&self, j: &mut J, r: &Rule) {
-        j.s("rule.id", &r.id).s("rule.uuid", &r.uuid).s("rule.name", &r.title).s("rule.category", &r.category).s("rule.ruleset", &r.ruleset);
+        j.s("rule.id", &r.id).s("rule.uuid", &r.uuid).s("rule.name", &r.title).s("rule.category", &r.category).s("rule.ruleset", &r.ruleset).s("rule.author", &r.author);
         j.v("vulnerability.id", json!(r.cves));
         if let Some(k) = &r.kev {
             j.b("irtex.kev", true).b("irtex.kev_ransomware", k.ransomware);

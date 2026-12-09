@@ -468,7 +468,7 @@ impl<'a> Out<'a> {
         let mut w = self.table("detections_by_rule.csv")?;
         let mut head = vec!["RuleID", "Title", "Ruleset", "Category", "MaxLevel", "Requests", "IPs", "IPFindings"];
         head.extend(RESP_LABEL.iter());
-        head.extend(["First", "Last", "TopIPs", "OWASP", "CVE", "KEV", "ATT&CK", "RuleFile"]);
+        head.extend(["First", "Last", "TopIPs", "OWASP", "CVE", "KEV", "ATT&CK", "Author", "RuleFile"]);
         w.write_record(&head)?;
         let mut nd = self.jtable("rules.ndjson")?;
         for s in &st {
@@ -494,6 +494,7 @@ impl<'a> Out<'a> {
             rec.push(r.cves.join(" "));
             rec.push(r.kev.as_ref().map(|k| format!("{} {}{}", k.date_added, k.product, if k.ransomware { " (ransomware)" } else { "" })).unwrap_or_default());
             rec.push(r.attack.join(" "));
+            rec.push(r.author.clone());
             rec.push(r.path.clone());
             w.write_record(&rec)?;
         }
@@ -1711,7 +1712,7 @@ pub fn write_summary(o: &Out, path: &Path, head: &str, ranked: &[usize], top: &[
         s += "  (brief output: run without --brief / profile essential for the rule, answer, default page,\n  cluster and stacking tables)\n";
     }
     s += NOTES;
-    s += "\nATTRIBUTION\n-----------\n  Rules: SigmaHQ (Detection Rule License 1.1), ThreatDefence agentic-attack-detections (MIT),\n  OWASP CRS (Apache 2.0, converted). KEV: CISA. IP to ASN data by DB-IP.com (CC BY 4.0).\n";
+    s += "\nATTRIBUTION\n-----------\n  Rules: SigmaHQ (Detection Rule License 1.1), ThreatDefence agentic-attack-detections (MIT),\n  OWASP CRS (Apache 2.0, converted); rule authors are in detections_by_rule.csv.\n  KEV: CISA. IP to ASN data by DB-IP.com (CC BY 4.0). offensive.agency lists: data by ONYPHE,\n  published by offensive.agency. Licence texts: LICENSES/ and NOTICE.md.\n";
     std::fs::write(path, s)?;
     Ok(())
 }

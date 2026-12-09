@@ -2,12 +2,12 @@
 
 **Incident response triage for web access logs, built for AI agent attacks.**
 
-![version](https://img.shields.io/badge/version-0.1.0--alpha-orange)
+![version](https://img.shields.io/badge/version-0.1.1--alpha-orange)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 ![language](https://img.shields.io/badge/built%20with-Rust-b7410e)
 
-> **0.1.0-alpha.** This is the first public release. Formats, rules and outputs work and are
+> **0.1.1-alpha.** An early release. Formats, rules and outputs work and are
 > tested (`irtex validate`), but option names and output columns can still change before 1.0.
 > Confirm findings on the affected hosts. Issues and rule contributions are welcome.
 
@@ -148,7 +148,7 @@ JSON consumers.
 | `summary.txt` | Overview, top IPs, watched IPs (`--ip`), affected domains and endpoints, activity over time (hour or day bars), key events of the worst IPs, data exfiltration, AI agent activity, rules across IPs, webshells, clusters, default pages, stacking highlights |
 | `timeline.csv` | Flagged requests (level ≥ `--min-level`), every request of IOC-matched IPs, and IP findings (`Kind` = `ip-finding`), in time order. UTF-8 with BOM, so timeline viewers and spreadsheets read it right. `--full-timeline` writes every request. |
 | `ip_summary.csv` | One row per flagged IP: level, score, cluster, IOC, ASN, findings, top rules, answers by class, real data bytes, URLs, user agents, accounts |
-| `detections_by_rule.csv` | Each rule with requests per answer class (did it work?), IPs, KEV, OWASP, ATT&CK |
+| `detections_by_rule.csv` | Each rule with requests per answer class (did it work?), IPs, KEV, OWASP, ATT&CK, author |
 | `response_stats.csv` | Answers by status code, soft 404s apart |
 | `default_pages.csv` | Catch-all page sizes per host |
 | `clusters.csv` | Groups of related IPs |
@@ -206,7 +206,7 @@ out, numbers are numbers, and times are ISO 8601 UTC.
 |---|---|---|
 | `json/events.ndjson` | flagged request (`event.kind: request`) or IP finding (`event.kind: finding`), in time order | `timeline.csv` |
 | `json/ips.ndjson` | IP: level, score, IOC, ASN, findings with details, rules with hits, answers, data bytes, user agents, methods, hosts, accounts | `ip_summary.csv` |
-| `json/rules.ndjson` | rule that fired: requests per answer class, IPs, KEV, OWASP, ATT&CK, references | `detections_by_rule.csv` |
+| `json/rules.ndjson` | rule that fired: requests per answer class, IPs, KEV, OWASP, ATT&CK, author, references | `detections_by_rule.csv` |
 | `json/affected.ndjson` | host or endpoint hit at MEDIUM or above | `affected.csv` |
 | `json/activity.ndjson` | hour: requests, flagged by level, attacking IPs, top rules | `activity.csv` |
 | `json/clusters.ndjson` | cluster of related IPs | `clusters.csv` |
@@ -322,6 +322,12 @@ Add your own profiles in `config/profiles.yaml`. You can change rule levels
 | thelocalh0st, Manifold, Gabriel Abdelgawad, ThreatDefence article | TESTER-UA (authorized-pentest/..., ArtExVerify/1.0), REFUSED-SWEEP, METHOD-SWEEP, XFF-ROTATION (Eye Security case), rate-limit hopping |
 | Unit 42, CERT Polska, FBI FLASH 261113, Okta, InfraWatch, Aikido, Andrew Baker | IOC IPs (Unit 42), user agents already covered (Mozilla/5.0 (ARTEX), CyberStrikeAI-WebShell), context for levels |
 
+### New vulnerabilities
+
+| Vulnerability | Rules | What they look for |
+|---|---|---|
+| NemesIIS, CVE-2026-142748: pre-auth RCE in ASP.NET on .NET Framework (IIS), disclosed 2026-12-08 | NEMESIIS-BREAKOUT, NEMESIIS-VB-CODE, NEMESIIS-PATH | A quote, comma, line number, `)` and a line break in the URL (the `#ExternalSource` breakout, as in Microsoft's Azure WAF rule), a typographic quote with a later U+2028 (VulnCheck), VB.NET code in the URL, and the path tricks: a long padded path with `/..%20/` or `/.../`, a cookieless `/(S(...))/` segment ending in `/..` before the query, WinSxS. A 500 or 200 answer is CRITICAL (the request reached the compiler); a 404, 403 or an HTTP.sys 400 is MEDIUM. Read both the W3C logs and `C:\Windows\System32\LogFiles\HTTPERR`: HTTP.sys refuses most attempts before IIS logs them. |
+
 ### Updating rules and intelligence
 
 ```
@@ -360,6 +366,8 @@ names the vulnerable path), and run `irtex validate`.
 
 ## offensive.agency
 
+offensive.agency publishes data by [ONYPHE](https://www.onyphe.io); both ask to be credited.
+
 **Public lists (recommended, nothing is sent).** `tools/irtex_update.py` downloads offensive.agency's
 public lists of hosts that run an attack agent, like any other source:
 
@@ -375,7 +383,7 @@ python3 tools/irtex_update.py offensiveagency     # also part of a plain `irtex_
 The download sends nothing about your logs; the scan matches locally.
 
 **Bundled snapshot.** Each IRTEX release ships a snapshot of these lists (`iocs/offensive_agency.csv`
-and `rules/offensiveagency/oa-domain.yml`; the 0.1.0-alpha snapshot is from 2026-12-08), so a scan
+and `rules/offensiveagency/oa-domain.yml`; the 0.1.1-alpha snapshot is from 2026-12-09), so a scan
 matches known agent hosts even if you never run the updater. The lists change daily, so run
 `irtex_update.py offensiveagency` before a case for the newest entries. Offline: put the `api/v1/hosts`
 pages (`hosts1.json`, `hosts2.json`, ...; follow `meta.next`), or `ips.txt`, and `domains.txt` in `DIR/offensive-agency/` and run
@@ -541,7 +549,7 @@ that:
 
 ## Roadmap
 
-0.1.0-alpha is the first release. The next releases will focus on:
+0.1.1-alpha is an early release. The next releases will focus on:
 
 | Area | Plan |
 |---|---|
@@ -572,7 +580,9 @@ appreciated.
 
 Third-party rules and data in `rules/`, `iocs/` and `kev/` keep their own licences (Detection
 Rule License 1.1, MIT, Apache 2.0, CC BY 4.0, CC0, and offensive.agency's terms); see
-[NOTICE.md](NOTICE.md).
+[NOTICE.md](NOTICE.md) and the full texts in [LICENSES/](LICENSES). The Rust libraries compiled
+into the binaries are listed with their licences in
+[THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
 ## Author
 
