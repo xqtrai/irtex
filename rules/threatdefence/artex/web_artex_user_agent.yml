@@ -10,6 +10,7 @@ references:
     - https://www.extrahop.com/blog/artext-inside-an-agentic-attack-framework
     - https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks
     - https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/
+    - https://www.ic3.gov/PSA/2026/PSA261205
 author: ThreatDefence
 date: 2026-11-20
 tags:
@@ -30,8 +31,10 @@ detection:
         - 'ARTEX-worker/'
         - 'artex-enrich/'
         - 'artex-i21861-canary'
+        - 'artex-canary-'
         - 'artex-agent'
         - 'artex-judge-'
+        - 'artex-auth-pentest'
         - 'ARTeX-authorized-pentest'
         - 'Mozilla/5.0 ARTeX'
         - 'Mozilla/5.0 (ARTEX)'

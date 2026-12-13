@@ -109,7 +109,7 @@ pub fn write_audit_log(dir: &Path, started: i64, settings: &[(String, String)], 
     let now = chrono::Utc::now().timestamp();
     let _ = writeln!(s, "Started      {} UTC", fmt_ts(started));
     let _ = writeln!(s, "Finished     {} UTC ({} s)", fmt_ts(now), now - started);
-    let _ = writeln!(s, "Version      IRTEX {}", env!("CARGO_PKG_VERSION"));
+    let _ = writeln!(s, "Version      IRTEX {} (build {})", env!("CARGO_PKG_VERSION"), env!("IRTEX_BUILD"));
     let _ = writeln!(s, "Command      {}", std::env::args().map(|a| if a.contains(' ') { format!("\"{a}\"") } else { a }).collect::<Vec<_>>().join(" "));
     let _ = writeln!(s, "Working dir  {}", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default());
     let user = std::env::var("USER").or_else(|_| std::env::var("USERNAME")).ok().filter(|u| !u.is_empty()).unwrap_or_else(|| "-".into());
@@ -142,6 +142,24 @@ pub fn write_audit_log(dir: &Path, started: i64, settings: &[(String, String)], 
             if formats_of(f).is_empty() { String::new() } else { format!("\n    formats: {}", formats_of(f)) },
             f.error.as_ref().map(|e| format!("\n    ERROR: {e}")).unwrap_or_default(),
         );
+        if f.joined > 0 {
+            let _ = writeln!(s, "    {} requests spanned several lines (line breaks in the URL) and were read whole", f.joined);
+        }
+        for n in &f.notes {
+            let _ = writeln!(s, "    NOTE: {n}");
+        }
+        if !f.members.is_empty() {
+            let _ = writeln!(s, "    zip members (size and SHA-256 of the content, as unzipping writes it):");
+            for m in &f.members {
+                let _ = writeln!(s, "      {}  size {}  sha256 {}", m.name, m.size, m.sha256);
+            }
+        }
+        if !f.unreadable.is_empty() {
+            let _ = writeln!(s, "    lines not readable (first {}; line numbers count from the start of the file, or of the zip):", f.unreadable.len());
+            for (n, t) in &f.unreadable {
+                let _ = writeln!(s, "      {n}: {t}");
+            }
+        }
     }
     let _ = writeln!(s, "\nFILES FOUND BUT NOT READ ({}; not log files by name: add --glob to read them)\n-----------------------", skipped.len());
     for p in skipped.iter().take(500) {

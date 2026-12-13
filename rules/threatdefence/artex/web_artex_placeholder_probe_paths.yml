@@ -19,8 +19,8 @@ logsource:
 detection:
     selection:
         cs-uri-stem|contains:
-            - '/zzz-nonexistent-xyz123'
-            - 'zzz_nonexistent_abc.txt'
+            - 'zzz-nonexistent'
+            - 'zzz_nonexistent'
             - 'Notexist-xyz'
     condition: selection
 falsepositives:

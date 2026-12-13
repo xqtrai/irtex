@@ -9,7 +9,9 @@
 | `kev/` | CISA Known Exploited Vulnerabilities catalog | public domain (CC0) |
 | `iocs/asn/` | DB-IP IP to ASN Lite, via https://github.com/sapics/ip-location-db | CC BY 4.0. "IP to ASN data by DB-IP.com" (https://db-ip.com), [LICENSES/CC-BY-4.0-DB-IP.txt](LICENSES/CC-BY-4.0-DB-IP.txt) |
 | `iocs/offensive_agency.csv`, `rules/offensiveagency/` | snapshot generated from https://www.offensive.agency/ public lists (api/v1/hosts, api/ips.txt, api/domains.txt), refreshed with each IRTEX release | Data by ONYPHE (https://www.onyphe.io), published by offensive.agency; free to use with credit to both; subject to offensive.agency's terms |
-| `iocs/irtex_builtin.csv` | addresses published by Microsoft, Wiz, Datadog, CrowdStrike, FBI, Cisco Talos, ReversingLabs and ThreatDefence | facts from public reports |
+| `rules/irtex/campaigns/tdgate-*.yml`, `rules/irtex/agentic/recon-ua.yml` | adapted from Cyfar's cyfar-detections, https://github.com/boredchilada/cyfar-detections (Copyright 2026 Cyfar, https://cyfar.ca). Modified: Suricata and Sigma logic rewritten as IRTEX rules for web server and proxy logs; author and reference metadata kept | Apache License 2.0 with Cyfar's NOTICE, [LICENSES/Apache-2.0-Cyfar.txt](LICENSES/Apache-2.0-Cyfar.txt) |
+| `rules/irtex/agentic/ai-pentest-signatures.yml` | tier T1 signatures of ai-agent-attack-signatures, https://github.com/Raven-Gt/ai-agent-attack-signatures (MIT part only, nothing from its `signatures/agpl/` folder) | MIT, Copyright (c) 2026 ai-agent-attack-signatures contributors, [LICENSES/MIT-ai-agent-attack-signatures.txt](LICENSES/MIT-ai-agent-attack-signatures.txt) |
+| `iocs/irtex_builtin.csv` | addresses published by Microsoft, Wiz, Datadog, CrowdStrike, FBI, Cisco Talos, ReversingLabs, ThreatDefence, Bitdefender, Elastic and Cyfar | facts from public reports |
 
 offensive.agency lists and answers (downloaded by you, by `irtex_update.py offensiveagency` or by
 `--lookup-offensive-agency`) are subject to that service's terms.

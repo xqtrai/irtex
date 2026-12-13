@@ -21,6 +21,9 @@ detection:
     - /api/does-not-exist-raptor
     - /api/public/v2/prompts/cyber/system/
     - /bs-nonexistent-
+    - /clpz-probe
+    - /clpz-probe-x
+    - /clpz-r1046-ws
     - /cyber.rpc.
     - /get_llm_agent_action
     - /manifests/darkmoon-proof-
@@ -32,11 +35,19 @@ detection:
     - /this-path-does-not-exist-raptor-probe
     - /zzz-nonexistent-xyz123
     - Notexist-xyz
+    - cachebust=clpztest1
     - callback?code=AAAA&state=notvalidb64!!
+    - clpz-http
+    - clpz-mtls
+    - clpz-waf-probe
+    - clpzPlainChallenge123456789
+    - clpzcloak=
+    - clpzhost=
     - eyJhbGciOiJub25lIn0.eyJlbWFpbCI6InRlc3RAdGVzdC5jb20ifQ.
     - hexstrikeXSSTest123
     - ptai-ssrf-control-404
     - raptornosuchparam=raptorparam1
+    - zzz-nonexistent
     - zzz_nonexistent_abc.txt
   condition: selection
 falsepositives:

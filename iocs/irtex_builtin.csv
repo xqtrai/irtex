@@ -163,3 +163,15 @@ indicator,kind,confidence,source,context,valid_from,valid_until,framework
 206.123.152.217,ip,high,Unit 42,Unit 42 (2026-11): reverse shell C2 in AI-agent web shell campaigns,2026-09-01,,agentic
 38.253.224.12,ip,high,Unit 42,Unit 42 (2026-11): GSocket and SSH tunnel relay in AI-agent campaigns,2026-09-01,,agentic
 98.98.124.175,ip,high,DIVD,"DIVD-2026-00014: primary ARTEX attacker host (recon, OAuth admin login, SSRF) in the Zammad/Jira/Confluence intrusion",2026-09-01,,ARTEX
+149.71.98.81,ip,high,Bitdefender,"Bitdefender (2026-12-10): scanner sending NemesIIS (CVE-2026-142748) check requests",2026-12-09,,NemesIIS
+177.72.161.228,ip,high,Bitdefender,"Bitdefender (2026-12-10): hands-on follow-on activity after the NemesIIS scan",2026-12-09,,NemesIIS
+38.33.137.0/24,network,medium,Bitdefender,"Bitdefender (2026-12-10): NemesIIS mass-campaign stager and Cobalt Strike range (rotating hosts and ports)",2026-12-09,,NemesIIS
+149.104.111.71,ip,medium,"Bitdefender, Elastic, Cyfar","NemesIIS stager host (/x, nw.exe, TDGate loader); a request from it is the operator's own host",2026-12-09,,TDGate
+149.104.111.81,ip,high,Cyfar,"Cyfar (2026-12-12): TDGate Docker API delivery source on 2026-12-11, same /24 as the NemesIIS stager",2026-12-11,,TDGate
+130.94.37.220,ip,high,Cyfar,"Cyfar (2026-12-12): TDGate operator server; cPanel, NetScaler CVE-2026-88771 and Docker API exploit source",2026-11-17,,TDGate
+211.167.38.218,ip,high,Cyfar,"Cyfar / Blackpoint Cyber: TDGate Docker API source, listed among NemesIIS exploitation sources",2026-11-26,,TDGate
+211.167.38.226,ip,high,Cyfar,"Cyfar / Blackpoint Cyber: TDGate Docker API and Ivanti Sentry source, listed among NemesIIS exploitation sources",2026-11-26,,TDGate
+211.167.49.80,ip,high,Cyfar,"Cyfar / Blackpoint Cyber: TDGate Docker API and Ivanti Sentry CVE-2026-10520 source, listed among NemesIIS exploitation sources",2026-11-26,,TDGate
+211.167.32.0/19,network,medium,Cyfar,"Cyfar (2026-12-12): AS134823 Sky Digital range of TDGate and NemesIIS sources",2026-11-26,,TDGate
+123.115.146.22,ip,medium,Cyfar,"Cyfar: TDGate wave 1, Ivanti Sentry CVE-2026-10520 commands (October 2026)",2026-10-22,,TDGate
+223.104.43.1,ip,medium,Cyfar,"Cyfar: TDGate wave 1, Ivanti Sentry Base64 command (October 2026)",2026-10-23,,TDGate

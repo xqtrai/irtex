@@ -1,6 +1,14 @@
-Web-facing KEV entries added since 2026-06-12 with no IRTEX rule yet (newest first).
+Web-facing KEV entries added since 2026-06-16 with no IRTEX rule yet (newest first).
 Write a rule for those your sites run (see README, Rules), then run irtex validate.
 
+2026-12-11  CVE-2026-140097 Vite Vite: Vite Improper Encoding or Escaping of Output Vulnerability
+2026-12-10  CVE-2026-136858 JetBrains TeamCity: JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability
+2026-12-10  CVE-2026-147577 Fortinet FortiAnalyzer and FortiManager: Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability
+2026-12-10  CVE-2026-0342 Palo Alto Networks PAN-OS: Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability
+2026-12-09  CVE-2026-23871 Meta Platforms WhatsApp: Meta Platforms WhatsApp Improper Input Validation Vulnerability
+2026-12-09  CVE-2026-145717 F5 BIG-IP APM: F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') Vulnerability
+2026-12-09  CVE-2026-144435 F5 AI Guardrails and Red Team: F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability
+2026-12-09  CVE-2026-131530 Cisco Secure Email Gateway: Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability
 2026-12-07  CVE-2026-145693 Microsoft Exchange Server: Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability
 2026-12-04  CVE-2026-139934 Microsoft Azure API Management (APIM): Microsoft Azure API Management Incorrect Authorization Vulnerability
 2026-12-03  CVE-2026-87887 Acronis Acronis Backup: Acronis Acronis Backup Incorrect Authorization Vulnerability
@@ -156,6 +164,3 @@ Write a rule for those your sites run (see README, Rules), then run irtex valida
 2026-06-23  CVE-2026-34908 Ubiquiti UniFi OS: Ubiquiti UniFi OS Improper Access Control Vulnerability
 2026-06-18  CVE-2026-20253 Splunk Enterprise: Splunk Enterprise Missing Authentication for Critical Function Vulnerability
 2026-06-16  CVE-2026-48907 Widget Factory Joomla Content Editor: Widget Factory Joomla Content Editor Improper Access Control Vulnerability
-2026-06-15  CVE-2026-54420 LiteSpeed cPanel Plugin: LiteSpeed cPanel Plugin UNIX Symbolic Link (Symlink) Following Vulnerability
-2026-06-15  CVE-2026-20262 Cisco Catalyst SD-WAN Manager: Cisco Catalyst SD-WAN Manager Directory or Path Traversal Vulnerability
-2026-06-12  CVE-2026-35273 Oracle PeopleSoft Enterprise PeopleTools: Oracle PeopleSoft Enterprise PeopleTools Missing Authentication for Critical Function Vulnerability  [ransomware]

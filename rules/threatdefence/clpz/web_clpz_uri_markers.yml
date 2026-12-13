@@ -1,0 +1,28 @@
+title: CLPZ Kit URI Markers in Web Server Logs
+id: a2846ee1-3d62-5d12-a476-624ef4e4428e
+status: experimental
+description: |
+    Detects the URI markers of the CLPZ kit: the clpzhost= query parameter its login automation appends, and any
+    /clpz- path. The paths include its calibration probes (/clpz-probe, /clpz-probe-x) and the routes it planted
+    on an API gateway by importing a declarative config into the exposed admin API (clpz-r1046-ws, clpz-http,
+    clpz-mtls, clpz-waf-probe and others), which relayed to internal services. A match means the kit is testing
+    or already using a path it created. These strings come from the telemetry of one intrusion against a
+    Brazilian government agency.
+references:
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-09
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection_query:
+        cs-uri-query|contains: 'clpzhost='
+    selection_stem:
+        cs-uri-stem|contains: '/clpz-'
+    condition: 1 of selection_*
+falsepositives:
+    - None known. The marker strings are the kit's own naming
+level: high

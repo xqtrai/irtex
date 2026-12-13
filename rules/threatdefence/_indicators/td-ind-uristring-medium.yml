@@ -20,6 +20,7 @@ detection:
     - /api/v1/auth/add-ip
     - /api/v1/auth/pairings/redeem
     - /api/v1/automation-processes/
+    - /art_test.txt
     - /auth/registration-status
     - /chainreactors/cyber-harness/releases/
     - /files/nps/npc_linux_amd64

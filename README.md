@@ -2,12 +2,12 @@
 
 **Incident response triage for web access logs, built for AI agent attacks.**
 
-![version](https://img.shields.io/badge/version-0.1.1--alpha-orange)
+![version](https://img.shields.io/badge/version-0.2.0--alpha-orange)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 ![language](https://img.shields.io/badge/built%20with-Rust-b7410e)
 
-> **0.1.1-alpha.** An early release. Formats, rules and outputs work and are
+> **0.2.0-alpha "Battlefield Tested".** An early release, tested against the December 2026 NemesIIS wave. Formats, rules and outputs work and are
 > tested (`irtex validate`), but option names and output columns can still change before 1.0.
 > Confirm findings on the affected hosts. Issues and rule contributions are welcome.
 
@@ -18,7 +18,7 @@ exploitation, account abuse and, above all, the data they take.
 - **Fast.** Rules run once per distinct value and files are read in parallel: millions of
   requests in seconds.
 - **One clear label per request**, rated by what the server answered, not only by what was asked.
-- **Behaviour per IP.** 37 checks for exfiltration, scraping, enumeration, agent patterns, password
+- **Behaviour per IP.** 38 checks for exfiltration, scraping, enumeration, agent patterns, password
   spraying and scanning.
 - **Threat intelligence.** IOC IPs, networks and ASNs, including offensive.agency's lists of hosts
   that run attack agents.
@@ -61,7 +61,8 @@ scan. The updater (`tools/irtex_update.py`) needs Python 3.8+ and PyYAML.
 ## What it does
 
 1. **Reads every log.** It finds log files under the folders you give, reads `.gz .bz2 .xz .zst .zip`
-   by their magic bytes, and detects the format per line. Supported formats:
+   by their magic bytes (zips from Windows Explorer and 7-Zip, compressed logs inside a zip, zips
+   inside a zip), and detects the format per line. Supported formats:
    - IIS W3C, IIS HTTPERR
    - Apache/Nginx common, combined and vhost_combined (also with a syslog prefix, XFF and request time)
    - Apache custom ISO-time format
@@ -85,7 +86,7 @@ scan. The updater (`tools/irtex_update.py`) needs Python 3.8+ and PyYAML.
    page, login page. The same applies to pages whose size grows with the URL they echo back. These
    answers are marked SOFT-404, are not counted as success, and are left out of data volumes
    (`default_pages.csv`).
-5. **Checks behaviour per IP.** Each IP gets the checks below (37 in all, with KEYWORD for `--keyword`;
+5. **Checks behaviour per IP.** Each IP gets the checks below (38 in all, with KEYWORD for `--keyword`;
    thresholds in `config/irtex.yaml`):
 
    | Group | Checks |
@@ -94,7 +95,7 @@ scan. The updater (`tools/irtex_update.py`) needs Python 3.8+ and PyYAML.
    | Collection | SEQ-ENUM (IDOR walking), PAGINATION-SCRAPE, SECRET-HUNT (5+ searches for passwords or keys through the app's own search) |
    | Agents | AGENTIC-PATTERN, UA-FAMILIES, AI-AGENT-ATTACK, APP-RECON, ADAPTIVE-RETRY (a 4xx fixed into a 2xx by changing a parameter, such as `api-version`), MULTI-STAGE (enumeration, attack and logon in one 10-minute window), JS-HARVEST (every JS chunk pulled to extract API routes), MASS-SEND (a notification or mail function driven in bulk), INTENT-IDS (ARTEX/Cairn task numbers i<N> in URLs, user agents or user names; shared IDs link rotating IPs into one cluster), REFUSED-SWEEP (20+ URLs refused 401/403/405/429 in 5 minutes), METHOD-SWEEP (5+ HTTP methods on one URL in 10 seconds), XFF-ROTATION (forged X-Forwarded-For on almost every request, with `--client c-ip`) |
    | Accounts | ATTACKER-SIGNUP, ACCOUNT-ABUSE, LOGIN-AFTER-FAIL, AUTH-FAIL, SPRAY-RHYTHM |
-   | Exploitation and webshells | SQLI-TIME (the answer took as long as the payload asked), ATTACKER-ONLY (a script answered 2xx to no other IP), SHELL-SERIES (new scripts whose names differ only by a number: one short-lived shell per command) |
+   | Exploitation and webshells | SQLI-TIME (the answer took as long as the payload asked), ATTACKER-ONLY (a script answered 2xx to no other IP), SHELL-SERIES (new scripts whose names differ only by a number: one short-lived shell per command), IIS2BLEED-SEQ (an 8.3 short-name request, then a 206 answer to the same IP: CVE-2026-145705) |
    | Scanning | RECON-404, HIGH-RATE, UA-ROTATION, SCAN-BURST (100+ paths and 50+ 4xx in one minute, Microsoft's ARTEX threshold) |
 6. **Matches threat intelligence.** IPs are checked against IOC lists (`iocs/`, `--ioc-file`)
    and an ASN database. Only an exact IP match can be HIGH or CRITICAL; a network, a neighbour or
@@ -156,7 +157,7 @@ JSON consumers.
 | `ips/NNN_<ip>/` | `report.txt` and `timeline.csv` for each top IP |
 | `affected.csv` | Every host and endpoint that got MEDIUM+ requests: worst level, alerts, how many were answered 2xx, IPs, top IPs and rules, first and last time |
 | `activity.csv` | One row per hour: requests, flagged requests by level, attacking IPs, top IPs and rules |
-| `audit.log` | What was checked and how: command, settings, rule and config digests, IOC files, every log file read (size, time, SHA-256, lines, formats), files found but not read, and every output with its SHA-256 |
+| `audit.log` | What was checked and how: IRTEX version and build, command, settings, rule and config digests, IOC files, every log file read (size, time, SHA-256, lines, formats; for a zip, every member with its size and SHA-256 as unzipping writes it), the first lines that could not be read, files found but not read, and every output with its SHA-256 |
 | `files.csv` | The log files read, one row each, for a spreadsheet |
 
 With `--json` IRTEX also writes `json/` (see [JSON output](#json-output)).
@@ -256,7 +257,8 @@ Any log shipper or SIEM input that reads newline-delimited JSON can take the fil
 ```
 rules/
   irtex/          irtex rules: attacks and CVEs, exfiltration and collection,
-                  OWASP gaps, AI agent patterns (Gambit, ThreatDefence hunts), CISA KEV web CVEs
+                  OWASP gaps, AI agent patterns (Gambit, ThreatDefence hunts), CISA KEV web CVEs,
+                  campaigns/ (operations that reuse one payload across many exploits: TDGate)
   threatdefence/  github.com/ThreatDefence/agentic-attack-detections (Sigma web/proxy rules, plus
                   rules generated from its indicators)
   sigmahq/        SigmaHQ web rules (web, emerging threats, threat hunting)
@@ -271,7 +273,10 @@ config/           irtex.yaml, profiles.yaml, level_tuning.txt, exclude_rules.txt
 Rules are Sigma YAML (`logsource: category: webserver` or `proxy`). The supported modifiers are
 `contains`, `startswith`, `endswith`, `all`, `re`, `cidr`, `cased`, `exists`, `gt/gte/lt/lte`,
 `base64`, `base64offset` and `windash`. Conditions support `and`, `or`, `not`, parentheses, and
-`1 of`, `all of`, `N of`, `them` and wildcards.
+`1 of`, `all of`, `N of`, `them` and wildcards. Fields: the URL (`c-uri`, `cs-uri-stem`,
+`cs-uri-query`), user agent, referrer, host, method, status, `sc-substatus`, `sc-win32-status`,
+user, client IP, X-Forwarded-For, bytes and time taken (Sigma, ECS and common log names are
+accepted for each).
 
 An optional `irtex:` block adds what Sigma lacks:
 
@@ -321,12 +326,18 @@ Add your own profiles in `config/profiles.yaml`. You can change rule levels
 | Wiz, Intent IDs (2026-12) and Agentic attacks in the wild | ARTEX-INTENT and INTENT-IDS (i<N> with an anchor word; linking rotating IPs), 74 IOC IPs with their role and dates |
 | thelocalh0st, Manifold, Gabriel Abdelgawad, ThreatDefence article | TESTER-UA (authorized-pentest/..., ArtExVerify/1.0), REFUSED-SWEEP, METHOD-SWEEP, XFF-ROTATION (Eye Security case), rate-limit hopping |
 | Unit 42, CERT Polska, FBI FLASH 261113, Okta, InfraWatch, Aikido, Andrew Baker | IOC IPs (Unit 42), user agents already covered (Mozilla/5.0 (ARTEX), CyberStrikeAI-WebShell), context for levels |
+| Raven-Gt ai-agent-attack-signatures (MIT part), Cyfar | AI-PENTEST-SIGNATURE (RedAmon, Zen-AI-Pentest user agents, Cybermes not-found canary), RECON-WORD-UA |
+| Bitdefender, Microsoft, Elastic Security Labs, responder.training (NemesIIS, 2026-12) | NemesIIS rules above; ARTEX and other agentic frameworks drove part of the wave (Bitdefender: about one in seven victims, the first ARTEX-style deployment 4 h 25 min after the first exploit) |
 
 ### New vulnerabilities
 
 | Vulnerability | Rules | What they look for |
 |---|---|---|
-| NemesIIS, CVE-2026-142748: pre-auth RCE in ASP.NET on .NET Framework (IIS), disclosed 2026-12-08 | NEMESIIS-BREAKOUT, NEMESIIS-VB-CODE, NEMESIIS-PATH | A quote, comma, line number, `)` and a line break in the URL (the `#ExternalSource` breakout, as in Microsoft's Azure WAF rule), a typographic quote with a later U+2028 (VulnCheck), VB.NET code in the URL, and the path tricks: a long padded path with `/..%20/` or `/.../`, a cookieless `/(S(...))/` segment ending in `/..` before the query, WinSxS. A 500 or 200 answer is CRITICAL (the request reached the compiler); a 404, 403 or an HTTP.sys 400 is MEDIUM. Read both the W3C logs and `C:\Windows\System32\LogFiles\HTTPERR`: HTTP.sys refuses most attempts before IIS logs them. |
+| NemesIIS, CVE-2026-142748: pre-auth RCE in ASP.NET on .NET Framework (IIS), disclosed 2026-12-08, in CISA KEV | NEMESIIS-BREAKOUT, NEMESIIS-VB-CODE, NEMESIIS-PATH, NEMESIIS-CARRIER, NEMESIIS-MARKER, NEMESIIS-STAGER, NEMESIIS-READBACK | The `#ExternalSource` breakout in the URL (the logic of Microsoft's Azure WAF rule v4.0: ASCII, typographic and full-width quotes, Unicode white space, ` _` line continuation, `&H` line numbers, a `'` or `REM` comment before the line break), a typographic quote with a later U+2028 (VulnCheck), VB.NET code in the URL, the path tricks (padded `/..%20/` or `/.../` paths, a cookieless segment ending in `/..` before the query), the WinSxS `aspnet_webadmin` carrier page, scanner markers and the GuardRepair block, stager hosts and payloads reported by Bitdefender, Elastic and Velociraptor, and the read-back of `o_xxxxxx.txt` command output. A 500 or 200 answer is CRITICAL (the request reached the compiler); a 404, 403 or an HTTP.sys 400 is MEDIUM. Read both the W3C logs and `C:\Windows\System32\LogFiles\HTTPERR`: HTTP.sys refuses most attempts before IIS logs them. |
+| CVE-2026-105519: IIS access-restriction bypass, out-of-band update 2026-12-10, exploited, in CISA KEV | IIS-COOKIELESS-BYPASS | A cookieless `/(X(A))/` token with a `..` segment that ends where the query starts (`/..?\..\`), as in Microsoft's interim Azure WAF rule and Sentinel hunt. A 200 answer is CRITICAL: the protected page answered. The exploit leaves nothing on disk. |
+| IIS2Bleed, CVE-2026-145705: HTTP.sys over-read on multi-range requests (HTTP/2, HTTP/3) that leaks web.config and its machine key | IIS2BLEED-SHORTNAME, IIS2BLEED-NOACCESS, behaviour IIS2BLEED-SEQ | A request for the 8.3 short name of a config file (`WEB~1.CON`), a 206 answer with Win32 status 998, and the same IP getting a 206 within 5 minutes of a short-name request. Needs `sc-win32-status` for the 998 check (logged by default). |
+| Machine-key theft after any of the above | MACHINEKEY-ACCESS | Code in the URL that reads `machineKey`, `validationKey`, `AutoGenKeys` or web.config through `GetSection`, `WebConfigurationManager`, `ReadAllText` or reflection (Elastic's access-log hunt). A stolen key keeps working after the patch: rotate it. |
+| TDGate (one operator, many exploits: cPanel, NetScaler, Ivanti Sentry, Docker APIs, NemesIIS and more) | TDGATE-DELIVERY, TDGATE-BEACON (proxy logs, profile `all`) | The delivery command whatever the exploit: the `/Q1fc8a9OCb7AsC6f/dl/<uuid>` path token piped into a shell, `TD_PROJ=... sh`, the operator server's loader URLs, the token in a Base64 blob, the runner's `echo TD...$((a+b))` proof, and the C2 hosts; in proxy logs, the agent's gate, stage and hit beacons (Cyfar). |
 
 ### Updating rules and intelligence
 
@@ -383,7 +394,7 @@ python3 tools/irtex_update.py offensiveagency     # also part of a plain `irtex_
 The download sends nothing about your logs; the scan matches locally.
 
 **Bundled snapshot.** Each IRTEX release ships a snapshot of these lists (`iocs/offensive_agency.csv`
-and `rules/offensiveagency/oa-domain.yml`; the 0.1.1-alpha snapshot is from 2026-12-09), so a scan
+and `rules/offensiveagency/oa-domain.yml`; the 0.2.0-alpha snapshot is from 2026-12-13), so a scan
 matches known agent hosts even if you never run the updater. The lists change daily, so run
 `irtex_update.py offensiveagency` before a case for the newest entries. Offline: put the `api/v1/hosts`
 pages (`hosts1.json`, `hosts2.json`, ...; follow `meta.next`), or `ips.txt`, and `domains.txt` in `DIR/offensive-agency/` and run
@@ -522,9 +533,11 @@ that:
   a `'`. Remove that first character to get the logged value. Control characters are written as
   `\xNN`, so terminal escape codes in a user agent or URL cannot act when you print a report.
   Per-IP folder names keep only letters, digits, `.` and `-`.
-- **Bounded memory on hostile files.** Compressed files and zip members are streamed. A run of more
-  than 16 MB without a line break (a decompression bomb, or a file that is not a log) is skipped
-  with a warning.
+- **Bounded memory on hostile files.** Compressed files and zip members are streamed (a zip inside
+  a zip goes to a temporary file, which is deleted after). A run of more than 16 MB without a line
+  break (a decompression bomb, or a file that is not a log) is skipped with a warning. A zip member
+  that cannot be read (password, unknown method) is named on the console and in audit.log; the
+  other members are read.
 - **Safe updates.** The updater extracts only plain files from downloaded archives, never links or
   paths outside its work folder. It checks the offensive.agency lists (valid IPs and domain names
   only, no HTML or truncated answers) before using them.
@@ -546,10 +559,21 @@ that:
   cases.
 - IIS writes a space in the user agent as `+`, so a real `+` in a user agent cannot be told apart.
   Rules that look for a `+` in the user agent also try it as a space.
+- Password-protected zips and members packed with a method other than Deflate, Deflate64, bzip2,
+  LZMA, xz, zstd or PPMd are not read; the warning names them. Unpack them first.
+- A zip can hold several files of one name (logs of several IIS sites zipped without their
+  folders). IRTEX reads them all, but they share one name in the timeline's LogFile column: the
+  `s-sitename` field, when logged, tells the sites apart. Unzipping such a file yourself gives only
+  one of them.
+- A raw line break (LF or CR LF) inside a URL splits a request over several log lines. IRTEX joins
+  such lines back onto the request (up to 256 lines or 1 MB) and counts them in summary.txt. A
+  record that never completes, for example a log cut mid-request, stays unreadable.
+- An IIS W3C log needs its `#Fields:` line. A file cut out of the middle of a log, without the
+  header lines, is not read: put the header line of the original file back on top.
 
 ## Roadmap
 
-0.1.1-alpha is an early release. The next releases will focus on:
+0.2.0-alpha is an early release. The next releases will focus on:
 
 | Area | Plan |
 |---|---|
@@ -579,7 +603,7 @@ helps a report, talk, product or publication, a mention such as "IRTEX by Mario 
 appreciated.
 
 Third-party rules and data in `rules/`, `iocs/` and `kev/` keep their own licences (Detection
-Rule License 1.1, MIT, Apache 2.0, CC BY 4.0, CC0, and offensive.agency's terms); see
+Rule License 1.1, MIT, Apache 2.0, CC BY 4.0, CC0, and offensive.agency's terms; Cyfar's Apache 2.0 NOTICE for the TDGate rules); see
 [NOTICE.md](NOTICE.md) and the full texts in [LICENSES/](LICENSES). The Rust libraries compiled
 into the binaries are listed with their licences in
 [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

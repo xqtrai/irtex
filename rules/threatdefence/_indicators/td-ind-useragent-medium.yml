@@ -11,6 +11,7 @@ detection:
   selection:
     cs-user-agent|contains:
     - 0security
+    - ARTEX-Assessment/1.0
     - ArtEx/1.0
     - AutoPT/1.0
     - Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)

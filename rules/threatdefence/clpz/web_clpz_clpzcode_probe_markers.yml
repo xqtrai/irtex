@@ -1,0 +1,33 @@
+title: clpzcode Probe Markers in Web Server Logs
+id: d3b09873-eeaa-524c-b7e6-45d10fd26971
+status: experimental
+description: |
+    Detects the fixed markers that clpzcode, the public AI pentest agent behind CLPZ, puts in the query strings of
+    its built-in probes: cache-poisoning tests (cachebust=clpztest1, clpzcloak=), client-side prototype-pollution
+    tests (clpzPP9x) and an OAuth PKCE downgrade test (clpzPlainChallenge123456789). The agent's prompt also
+    gives clpzXX7k as its example reflection marker. Strings are from the clpzcode source at commit 5721e23.
+references:
+    - https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L298-L309
+    - https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/PrototypePollutionTool/PrototypePollutionTool.ts#L52-L66
+    - https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/OAuthTool/OAuthTool.ts#L269
+    - https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/constants/cyberRiskInstruction.ts#L115
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-09
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-query|contains:
+            - 'cachebust=clpztest1'
+            - 'clpzcloak='
+            - 'clpzPP9x'
+            - 'clpzPlainChallenge123456789'
+            - 'clpzXX7k'
+    condition: selection
+falsepositives:
+    - Authorized testing with clpzcode
+level: high

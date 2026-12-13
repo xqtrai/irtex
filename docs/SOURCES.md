@@ -52,8 +52,24 @@ says what IRTEX took from each.
 |---|---|---|---|
 | NemesIIS, CVE-2026-142748 | Searchlight Cyber | Disclosure (Adam Kues), 2026-12-08 | https://www.slcyber.io/research/nemesiis |
 | NemesIIS, CVE-2026-142748 | Microsoft | Security update guide | https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748 |
-| NemesIIS, CVE-2026-142748 | Microsoft (Azure Network Security) | Upgrade guidance and Azure WAF mitigations, with the WAF rules | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359 |
+| NemesIIS, CVE-2026-142748 | Microsoft (Azure Network Security) | Upgrade guidance and Azure WAF mitigations, with the WAF rules | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359 |
 | NemesIIS, CVE-2026-142748 | VulnCheck | Root cause, public proof of concept, Snort and Suricata rules | https://www.vulncheck.com/blog/cve-2026-142748-nemesiis |
 | NemesIIS, CVE-2026-142748 | OffSeq | nemesiis-check: host check, exposure scan, IIS and HTTPERR log hunt, lab log captures | https://github.com/offseq/nemesiis-check |
 | NemesIIS, CVE-2026-142748 | HoneyLabs | Honeypot timeline, log hunts, 500 answers on vulnerable servers | https://honeylabs.net/blog/nemesiis-cve-2026-142748-iis-aspnet |
+| NemesIIS, CVE-2026-142748 | Microsoft (Azure Network Security) | NemesIIS Azure WAF rule v4.0 (Unicode white space, line continuation, `&H` numbers, comments) | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359 |
+| NemesIIS and CVE-2026-105519 | Microsoft Security | Exploitation, mitigation and Defender guidance, ARTEX post-breach activity, request-shape hunts | https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/ |
+| NemesIIS | Bitdefender | Technical advisory: campaign stages, 38.33.137.0/24 stagers, hunting guidance and IOC file | https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748 , https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv |
+| NemesIIS | Bitdefender | AI agents joined the edge exploitation playbook in four hours | https://businessinsights.bitdefender.com/nemesiis-ai-agents-join-edge-exploitation-playbook-in-four-hours |
+| NemesIIS and IIS2Bleed | Elastic Security Labs | Detecting NemesIIS and iis2bleed (404 short name, 206 with Win32 998) | https://www.elastic.co/security-labs/threat-command/nemesiis-iis2bleed-detection |
+| NemesIIS | Elastic Security Labs | Post-exploitation hunting on IIS: machine-key access-log hunt, markers, IOCs | https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis |
+| NemesIIS | responder.training | Case study: custom detections, WinSxS aspnet_webadmin carrier, HTTPERR, event 1309 | https://responder.training/blog/case-study-nemesiis-custom-detections/ |
+| NemesIIS, IIS2Bleed, CVE-2026-105519 | Velociraptor | Windows.Detection.NemesIIS artifact: request indicators, payload actions, short-name and 206 pairing | https://docs.velociraptor.app/exchange/artifacts/pages/nemesiis/ |
+| NemesIIS, IIS2Bleed | Yamato Security | Juntei 1.3.0 IIS rules (ideas only; Juntei is RPL 1.5, nothing copied) | https://github.com/Yamato-Security/juntei/releases/tag/v1.3.0 |
+| CVE-2026-105519 | Microsoft (MSRC) | Out-of-band IIS update, customer guidance | https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519 |
+| CVE-2026-105519 | Microsoft (Azure Network Security) | Interim Azure WAF rule (cookieless `/(x(` ... `/..?`) | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-cve-2026-105519-upgrade-guidance-and-azure-waf-mitigations/4581166 |
+| TDGate, NemesIIS overlap | Cyfar | TDGate's operator server, C2 rotations and shared NemesIIS sources; rules (Apache 2.0) | https://cyfar.ca/engagements/tdgates-operator-server-c2-rotations-and-shared-nemesiis-sources , https://github.com/boredchilada/cyfar-detections |
+| AI pentest frameworks | Raven-Gt | ai-agent-attack-signatures: signatures from 65 framework codebases, tiered by attributability (MIT part used) | https://github.com/Raven-Gt/ai-agent-attack-signatures |
+| ARTEX | ShanHolo | ARTEX detection engineering (IIS backup reads, POST volume, handlers under uploads; already covered) | https://github.com/ShanHolo/artex-detection-engineering |
+| Agentic attacks | Elastic Security Labs | Agentic attack endpoint telemetry (intent IDs, echo banners; endpoint side) | https://www.elastic.co/security-labs/threat-command/agentic-attack-endpoint-telemetry-detection |
+| Agentic frameworks | ThreatDefence | agentic-attack-detections 2.16.0 (CLPZ framework, new web rules) | https://github.com/ThreatDefence/agentic-attack-detections/releases/tag/v2.16.0 |
 

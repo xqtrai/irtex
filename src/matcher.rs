@@ -21,6 +21,8 @@ pub enum Src {
     Bytes,
     CsBytes,
     TimeTaken,
+    SubStatus,
+    Win32,
 }
 pub const STRING_SRCS: [Src; 9] = [Src::Url, Src::Ua, Src::Ref, Src::Host, Src::User, Src::Method, Src::Status, Src::Ip, Src::Xff];
 

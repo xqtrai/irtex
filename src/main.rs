@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 #[derive(Parser)]
-#[command(name = "irtex", version, about = "IRTEX: incident response tool for web access logs (AI agent attacks, exfiltration, OWASP, KEV)", long_about = None)]
+#[command(name = "irtex", version = concat!(env!("CARGO_PKG_VERSION"), " (build ", env!("IRTEX_BUILD"), ")"), about = "IRTEX: incident response tool for web access logs (AI agent attacks, exfiltration, OWASP, KEV)", long_about = None)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -449,7 +449,8 @@ fn scan(a: ScanArgs) -> Result<()> {
         if outside > 0 {
             bail!("all {outside} requests are outside the time window --from/--to");
         }
-        bail!("no request could be read from these files (formats: {})", event::FORMAT_NAMES.join(", "));
+        let errs: Vec<String> = loaded.files.iter().flat_map(|f| f.error.iter().chain(f.notes.iter()).map(move |e| format!("\n  {}: {e}", f.path.display()))).take(10).collect();
+        bail!("no request could be read from these files (formats: {}){}", event::FORMAT_NAMES.join(", "), errs.concat());
     }
     if outside > 0 {
         say(&format!("{outside} requests outside the time window left out"));
@@ -566,8 +567,15 @@ fn scan(a: ScanArgs) -> Result<()> {
         }
         let _ = writeln!(head, "Formats    {}", (0..event::NFMT).filter(|k| fm[*k] > 0).map(|k| format!("{} {}", event::FORMAT_NAMES[k], fm[k])).collect::<Vec<_>>().join("; "));
         let _ = writeln!(head, "Files      {} ({} lines, {} read as requests, {} not readable; audit.log and files.csv list them)", loaded.files.len(), lines, parsed, lines.saturating_sub(parsed));
+        let joined: u64 = loaded.files.iter().map(|f| f.joined).sum();
+        if joined > 0 {
+            let _ = writeln!(head, "           {joined} requests spanned several log lines (line breaks in the URL) and were read whole");
+        }
         for f in loaded.files.iter().filter(|f| f.error.is_some()).take(10) {
             let _ = writeln!(head, "           error: {}: {}", f.path.display(), f.error.as_deref().unwrap_or(""));
+        }
+        for (f, n) in loaded.files.iter().flat_map(|f| f.notes.iter().map(move |n| (f, n))).take(10) {
+            let _ = writeln!(head, "           note: {}: {n}", f.path.display());
         }
         if !window.is_empty() {
             let _ = writeln!(head, "Window     {window}: {} requests kept, {} outside left out", events.len(), outside);
@@ -765,6 +773,7 @@ fn scan_json(m: &ScanMeta, o: &report::Out, settings: &[(String, String)], files
     json!({
         "tool": "irtex",
         "version": env!("CARGO_PKG_VERSION"),
+        "build": env!("IRTEX_BUILD"),
         "started": report::iso(m.started),
         "finished": report::iso(chrono::Utc::now().timestamp()),
         "logs": paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),

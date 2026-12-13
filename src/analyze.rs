@@ -68,6 +68,7 @@ beh! {
     MassSend = "MASS-SEND", "Messaging or notification function driven in bulk", "agentic", Medium, 50, "T1534", "", "20+ successful POSTs in one hour to send, notify, mail, message, broadcast or invite URLs from an IP that attacked or used a tool user agent. Google/Mandiant (2026-11) saw ARTEX make an application mail 1,300 internal users. HIGH when the IP attacked.";
     RefusedSweep = "REFUSED-SWEEP", "Many different URLs refused in a few minutes", "agentic", Medium, 40, "T1595.003", "A01 Broken Access Control", "20+ distinct paths answered 401/403/405/429 within 5 minutes: an agent calling every route without a session, or moving to the next endpoint after each refusal (Manifold, thelocalh0st, ThreatDefence).";
     MethodSweep = "METHOD-SWEEP", "Many HTTP methods tried on one URL", "agentic", Low, 35, "T1190", "", "5+ HTTP methods on the same path within 10 seconds (an agent tried 7 in one second in Gabriel Abdelgawad's test). MEDIUM with a tool user agent or when the IP attacked.";
+    Iis2Bleed = "IIS2BLEED-SEQ", "8.3 short-name request, then a partial-content (206) answer (iis2bleed)", "exploit", High, 80, "T1190", "A06 Vulnerable Components", "IIS2Bleed (CVE-2026-145705), HTTP.sys over-read: the same IP asked for an 8.3 short name (WEB~1.CON) and got a 206 answer up to 5 minutes later (or 30 seconds before). CRITICAL when a 206 carries Win32 status 998 (ERROR_NOACCESS) or the short name is a config file. The over-read itself is not logged (Elastic Security Labs, Equixly, Velociraptor).";
     XffRotation = "XFF-ROTATION", "Client-IP header changed on almost every request", "agentic", Medium, 50, "T1090", "", "20+ different X-Forwarded-For values from one address with at most 3 user agents: a forged client-IP header to get past rate limits and IP blocks (Eye Security case). HIGH when the IP attacked. Only visible with --client c-ip.";
     SecretHunt = "SECRET-HUNT", "Searching the application for passwords and keys", "collection", High, 65, "T1552.001", "A01 Broken Access Control", "5+ different searches for passwords, private keys, API keys or deploy keys through the application's own search (DIVD: Zammad ticket search, then Jira and Confluence). MEDIUM when none was answered 2xx.";
     IntentIds = "INTENT-IDS", "Agent framework Intent IDs (ARTEX/Cairn task numbers)", "agentic", High, 70, "T1595.002", "", "Intent IDs found in this IP's URLs, user agents or user names, with their range. The same ID from several IPs links them to one ARTEX installation (cluster); IDs far apart in a short time mean the installation works on other targets in parallel (Wiz).";
@@ -395,6 +396,37 @@ fn delay_asked(u: &str) -> i64 {
 }
 
 #[inline]
+/// An 8.3 short name in a path (WEB~1.CON, ASPNET~1): Some(true) when it names a config file.
+fn short_name(p: &str) -> Option<bool> {
+    let b = p.as_bytes();
+    let mut i = 1;
+    while i + 1 < b.len() {
+        if b[i] == b'~' && b[i + 1].is_ascii_digit() {
+            let seg = p[..i].rfind(['/', '\\']).map(|x| x + 1).unwrap_or(0);
+            let pre = i - seg;
+            let mut j = i + 1;
+            while j < b.len() && b[j].is_ascii_digit() {
+                j += 1;
+            }
+            if (1..=6).contains(&pre) && b[seg..i].iter().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'$' | b'!' | b'#')) {
+                if j == b.len() || b[j] == b'/' || b[j] == b'\\' {
+                    return Some(false);
+                }
+                if b[j] == b'.' {
+                    let ext: String = p[j + 1..].chars().take_while(|c| *c != '/' && *c != '\\').collect();
+                    if ext.len() <= 3 {
+                        return Some(ext.eq_ignore_ascii_case("con") || ext.eq_ignore_ascii_case("cfg"));
+                    }
+                }
+            }
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    None
+}
+
 fn is_fail(e: &Event, flags: u32) -> bool {
     (e.status == 401 && e.substatus != 2) || e.win32 == 1326 || flags & F_OWAFAIL != 0
 }
@@ -1196,6 +1228,7 @@ fn analyze_ip(ctx: &Ctx, sh: &IpShared, idx: &[u32], start: usize) -> (IpInfo, V
     let mut fails_so_far = 0u32;
     let mut after_fail = 0;
     let mut only_scripts: AHashSet<u32> = AHashSet::new();
+    let mut iis2bleed: Option<(Level, String, i64, i64, u64)> = None;
     for &i in idx {
         let iu = i as usize;
         let e = &ev[iu];
@@ -1266,6 +1299,49 @@ fn analyze_ip(ctx: &Ctx, sh: &IpShared, idx: &[u32], start: usize) -> (IpInfo, V
             extra.push((*i, ctx.b(B::AdaptiveRetry), lv as u8));
             let e = &ev[*i as usize];
             notes.push((*i, format!("{fs} then {} after changing {}", e.status, url_change(strings.get(*fu), strings.get(e.url), strings.get(e.method)))));
+        }
+    }
+
+    // IIS2BLEED-SEQ: an 8.3 short-name request and a 206 answer close together
+    {
+        let mut sn: Vec<(u32, i64, bool)> = Vec::new();
+        let mut pc: Vec<(u32, i64, bool)> = Vec::new();
+        for &i in idx {
+            let e = &ev[i as usize];
+            let path = &sh.paths[sh.path_of[i as usize] as usize].path;
+            if let Some(cfg) = short_name(path) {
+                sn.push((i, e.ts, cfg));
+            }
+            if e.status == 206 {
+                pc.push((i, e.ts, e.win32 == 998));
+            }
+        }
+        if !sn.is_empty() && !pc.is_empty() {
+            let mut used: AHashSet<u32> = AHashSet::new();
+            let (mut crit, mut n, mut f, mut l) = (false, 0u64, i64::MAX, i64::MIN);
+            for &(pi, pt, noacc) in &pc {
+                let near: Vec<&(u32, i64, bool)> = sn.iter().filter(|(_, st, _)| pt - *st <= 300 && *st - pt <= 30).collect();
+                if near.is_empty() {
+                    continue;
+                }
+                let cfg = near.iter().any(|x| x.2);
+                let lv = if noacc || cfg { Level::Critical } else { Level::High };
+                crit |= lv == Level::Critical;
+                n += 1;
+                for &&(si, st, _) in &near {
+                    if used.insert(si) {
+                        extra.push((si, ctx.b(B::Iis2Bleed), lv as u8));
+                        f = f.min(st);
+                    }
+                }
+                extra.push((pi, ctx.b(B::Iis2Bleed), lv as u8));
+                notes.push((pi, format!("206{} after {} from this IP", if noacc { " with Win32 998" } else { "" }, util::plural(near.len(), "short-name request"))));
+                f = f.min(pt);
+                l = l.max(pt);
+            }
+            if n > 0 {
+                iis2bleed = Some((if crit { Level::Critical } else { Level::High }, format!("{} 206 answers near {} 8.3 short-name requests", n, used.len()), f, l, n));
+            }
         }
     }
 
@@ -1502,6 +1578,9 @@ fn analyze_ip(ctx: &Ctx, sh: &IpShared, idx: &[u32], start: usize) -> (IpInfo, V
         let span = if ids.len() > 1 { format!("; from i{} to i{} ({} numbers apart)", ids[0], ids.last().unwrap(), ids.last().unwrap() - ids[0]) } else { String::new() };
         find(B::IntentIds, Level::High, format!("{}: {}{}{}", util::plural(ids.len(), "Intent ID"), shown.join(", "), if ids.len() > 12 { ", ..." } else { "" }, span), f, l, intents.values().map(|x| x.1 as u64).sum());
         info.intents = ids;
+    }
+    if let Some((lv, d, f, l, c)) = iis2bleed.take() {
+        find(B::Iis2Bleed, lv, d, f, l, c);
     }
     if git.len() >= 20 {
         find(B::GitDump, Level::High, format!("{} paths under /.git/ answered 2xx", git.len()), info.first, info.last, git.len() as u64);
@@ -1753,5 +1832,18 @@ mod tests {
         assert_eq!(intent_numbers("pentest-probe-i5938/1.0"), vec![5938]);
         assert_eq!(intent_numbers("/i13129_users.jsonl"), vec![13129]);
         assert!(intent_numbers("/i18n/en.json").is_empty());
+    }
+
+    #[test]
+    fn short_names() {
+        assert_eq!(short_name("/WEB~1.CON"), Some(true));
+        assert_eq!(short_name("/app/web~12.config"), None); // extension longer than 3
+        assert_eq!(short_name("/app/WEB~2.CON/"), Some(true));
+        assert_eq!(short_name("/ASPNET~1/"), Some(false));
+        assert_eq!(short_name("/PROGRA~1"), Some(false));
+        assert_eq!(short_name("/IMAGESX~1.JPG"), None); // 7 characters before ~ is not a short name
+        assert_eq!(short_name("/img/a~b.png"), None);
+        assert_eq!(short_name("/~user/index.html"), None);
+        assert_eq!(short_name("/docs/a~1.txt"), Some(false));
     }
 }

@@ -1,0 +1,28 @@
+title: User agent that is the word recon (credential-hunter operator, ARTEX tooling)
+id: 2cf5626e-a012-5ea3-8334-829d653a3c6f
+status: test
+description: >-
+  A User-Agent that contains recon as a word of its own (recon, recon/1.0, "x; recon)"). Cyfar saw
+  the AI-agent credential-hunter operator send it from its scanning hosts. A self-chosen string:
+  use it to find related activity, not as proof. Raised when the same IP also attacked.
+references:
+- https://github.com/boredchilada/cyfar-detections/blob/main/sigma/ai-agent-credential-hunter-useragents.yml
+author: IRTEX, after Cyfar (cyfar-detections, Apache-2.0)
+date: '2026-12-13'
+tags:
+- attack.t1595
+- attack.reconnaissance
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|re: '(?i)(?:^|[\s;(])recon(?:$|[\s;)/])'
+  condition: selection
+falsepositives:
+- Software whose user agent contains the word recon
+level: low
+irtex:
+  id: RECON-WORD-UA
+  category: agentic
+  priority: 20
+  fixed: true

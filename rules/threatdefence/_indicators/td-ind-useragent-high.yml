@@ -16,6 +16,10 @@ detection:
     - ARIA-X/0.2.1 (authorized security research)
     - ARIA-X/0.3.0 (authorized security research)
     - ARTEX-worker/1.0
+    - CLPZ-ESC2/1.0
+    - CLPZ-IDOR/1.0
+    - CLPZ-PROF/1.0
+    - Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)
     - CyberStrikeAI/1.0
     - CyberStrikeAI/1.7.4
     - Cybermes-AIGateway-Auditor/1.0
@@ -85,6 +89,8 @@ detection:
     - antifox-selfupdate
     - artex-agent
     - artex-audit/1.0
+    - artex-auth-pentest
+    - artex-canary-
     - artex-enrich/1.0
     - artex-i21861-canary
     - artex-judge-r121
@@ -98,6 +104,9 @@ detection:
     - clearwing (aiohttp openai fallback)
     - clearwing-asm/0.5
     - clearwing-asm/0.5 (+https://github.com/Lazarus-AI/clearwing)
+    - clpz-diag/1
+    - clpz-estado/1.0
+    - clpz-limpeza/1.0
     - codex_cli_rs/0.0.0 (clearwing)
     - cyber
     - cybermes-mcp-updater/
@@ -105,6 +114,8 @@ detection:
     - decepticon-roe/1
     - decepticon-telemetry/1.0
     - lazyown-depconfuse/1.0
+    - mergen
+    - mergen/
     - numasec-appsec-probe/1.2
     - numasec-knowledge-broker/1.2
     - pensar-apex

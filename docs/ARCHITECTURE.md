@@ -126,7 +126,7 @@ A rule can set its own level per answer class in its `irtex.response` block, and
 ```mermaid
 flowchart LR
     RQ["Rated requests"] --> AGG["Per IP: highest level,<br/>rules hit, answers, data volume,<br/>user agents, accounts"]
-    BH["Behaviour checks<br/>37 checks over the IP's requests"] --> AGG
+    BH["Behaviour checks<br/>38 checks over the IP's requests"] --> AGG
     IOC["IOC match<br/>EXACT can reach CRITICAL,<br/>RANGE, NEIGHBOR, ASN are context"] --> AGG
     AGG --> SC["Level and score"]
     SC --> CL["Clusters<br/>same attack request, rare UA,<br/>same 2xx script, same /24, intent IDs"]

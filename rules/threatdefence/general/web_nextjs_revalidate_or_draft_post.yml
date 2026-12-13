@@ -1,0 +1,29 @@
+title: Next.js Revalidate or Draft API Called From Outside
+id: ddedefcd-de57-50e3-85d7-7c3d37d76a70
+status: experimental
+description: |
+    Detects POST requests to the Next.js on-demand revalidation and draft or preview routes. These are meant for the
+    CMS webhook only; called by anyone else they rebuild or expose unpublished pages. In a real intrusion an attacker
+    sent dozens of revalidate POSTs straight to the web app's origin, most answered 200, on a site that had never had
+    one before.
+references:
+    - https://nextjs.org/docs/app/building-your-application/data-fetching/incremental-static-regeneration
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-method: 'POST'
+        cs-uri-stem|startswith:
+            - '/api/revalidate'
+            - '/api/draft'
+            - '/api/preview'
+            - '/api/exit-draft'
+    condition: selection
+falsepositives:
+    - CMS webhooks that trigger revalidation. Allow the webhook source address
+level: medium

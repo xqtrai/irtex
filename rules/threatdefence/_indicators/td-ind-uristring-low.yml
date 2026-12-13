@@ -29,6 +29,7 @@ detection:
     - /openapi/v1/challenges/submit
     - /products/1/users/profile
     - /redis_test.php
+    - /shell/env
     - /vgl-
     - next=https://attacker.site
   condition: selection

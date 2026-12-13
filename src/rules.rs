@@ -276,6 +276,8 @@ fn field_of(name: &str) -> Option<(Src, View)> {
         "sc-bytes" | "bytes" | "response_size" | "http.response.body.bytes" => (Src::Bytes, View::Full),
         "cs-bytes" | "request_size" => (Src::CsBytes, View::Full),
         "time-taken" | "duration_ms" | "time_taken" => (Src::TimeTaken, View::Full),
+        "sc-substatus" | "substatus" => (Src::SubStatus, View::Full),
+        "sc-win32-status" | "win32-status" | "win32_status" => (Src::Win32, View::Full),
         _ => return None,
     })
 }

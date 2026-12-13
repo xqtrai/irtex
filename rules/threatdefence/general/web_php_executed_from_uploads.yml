@@ -1,0 +1,24 @@
+title: PHP File Executed From an Uploads Folder
+id: b35adb1f-942d-5f58-9285-b6e6338ba7bd
+status: experimental
+description: |
+    Detects successful requests for PHP, PHTML or PHAR files under an uploads folder. Upload folders
+    should never execute code; a 200 there is almost always a web shell. Seen in a real intrusion: web
+    shells hidden in subfolders of an uploads folder.
+references:
+    - https://attack.mitre.org/techniques/T1505/003/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1505.003
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|re|i: '/uploads/.*\.(?:php[0-9]?|phtml|phar)$'
+        sc-status: 200
+    condition: selection
+falsepositives:
+    - Applications that keep code under a folder named uploads. Rare
+level: high

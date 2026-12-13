@@ -33,6 +33,8 @@ pub struct Req {
     pub bytes: i64,
     pub cs_bytes: i64,
     pub tt_ms: i32,
+    pub substatus: i16,
+    pub win32: i32,
     pub ua: String,
     pub referer: String,
     pub host: String,
@@ -53,6 +55,8 @@ impl Req {
             bytes: 1534,
             cs_bytes: 412,
             tt_ms: 31,
+            substatus: 0,
+            win32: 0,
             ua: BROWSER.into(),
             referer: "-".into(),
             host: "www.example.com".into(),
@@ -105,9 +109,10 @@ impl Out {
     }
     fn carries(self, s: Src) -> bool {
         match self {
-            Out::Combined => !matches!(s, Src::Host | Src::CsBytes),
-            Out::Zeek => !matches!(s, Src::Xff | Src::TimeTaken),
-            _ => true,
+            Out::Combined => !matches!(s, Src::Host | Src::CsBytes | Src::SubStatus | Src::Win32),
+            Out::Zeek => !matches!(s, Src::Xff | Src::TimeTaken | Src::SubStatus | Src::Win32),
+            Out::Iis => true,
+            _ => !matches!(s, Src::SubStatus | Src::Win32),
         }
     }
     fn header(self) -> String {
@@ -196,7 +201,7 @@ fn w3c_line(r: &Req) -> String {
     let u = url_safe(&r.url);
     let (stem, q) = split_url(&u);
     format!(
-        "{d} {t} 10.0.0.5 {} {} {} 443 {} {} {} {} {} {} 0 0 {} {} {} {}\n",
+        "{d} {t} 10.0.0.5 {} {} {} 443 {} {} {} {} {} {} {} {} {} {} {} {}\n",
         w3c_field(&r.method, false),
         stem,
         dash(q),
@@ -206,6 +211,8 @@ fn w3c_line(r: &Req) -> String {
         w3c_field(&r.referer, false),
         w3c_field(&r.host, false),
         r.status,
+        r.substatus,
+        r.win32,
         r.bytes,
         r.cs_bytes,
         r.tt_ms,
@@ -969,6 +976,20 @@ fn synth(rule: &Rule, atoms: &[AtomDef], seed: u64, ts: i64, ip: String) -> Opti
     for w in text(Src::TimeTaken, &mut by) {
         if let Want::Num(c, v) = w {
             r.tt_ms = num_for(&c, v) as i32;
+        }
+    }
+    for w in text(Src::SubStatus, &mut by) {
+        match w {
+            Want::Num(c, v) => r.substatus = num_for(&c, v) as i16,
+            Want::Lit(Op::Equals, v) => r.substatus = v.parse().unwrap_or(r.substatus),
+            _ => {}
+        }
+    }
+    for w in text(Src::Win32, &mut by) {
+        match w {
+            Want::Num(c, v) => r.win32 = num_for(&c, v) as i32,
+            Want::Lit(Op::Equals, v) => r.win32 = v.parse().unwrap_or(r.win32),
+            _ => {}
         }
     }
     // a test that must be false: move a default value out of its way

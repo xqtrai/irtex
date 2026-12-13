@@ -55,7 +55,7 @@ impl Engine {
                         per[src_pos(s).unwrap()].push((i, View::Full, &a.matcher));
                     }
                 }
-                Src::Bytes | Src::CsBytes | Src::TimeTaken => match &a.matcher {
+                Src::Bytes | Src::CsBytes | Src::TimeTaken | Src::SubStatus | Src::Win32 => match &a.matcher {
                     Matcher::Num(c, v) => num_atoms.push((i, a.src, c.clone(), *v)),
                     Matcher::Lit { values, .. } => {
                         for v in values {
@@ -80,7 +80,7 @@ impl Engine {
         // inverted index: a rule is a candidate when one of its "selective" atoms is true. Atoms on
         // the method or status alone are true for most requests, so they only index a rule that
         // can match without any other atom.
-        let selective: Vec<bool> = atoms.iter().map(|a| !matches!(a.src, Src::Method | Src::Status | Src::Bytes | Src::CsBytes | Src::TimeTaken)).collect();
+        let selective: Vec<bool> = atoms.iter().map(|a| !matches!(a.src, Src::Method | Src::Status | Src::Bytes | Src::CsBytes | Src::TimeTaken | Src::SubStatus | Src::Win32)).collect();
         let mut index: Vec<Vec<u32>> = vec![Vec::new(); n_atoms];
         let mut always = Vec::new();
         for (ri, r) in rules.iter().enumerate() {
@@ -217,6 +217,8 @@ impl Engine {
                             Src::CsBytes => e.cs_bytes as f64,
                             Src::TimeTaken => e.tt_ms as f64,
                             Src::Status => e.status as f64,
+                            Src::SubStatus => e.substatus as f64,
+                            Src::Win32 => e.win32 as f64,
                             _ => continue,
                         };
                         if x < 0.0 {

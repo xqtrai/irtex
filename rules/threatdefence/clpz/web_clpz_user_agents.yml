@@ -1,0 +1,32 @@
+title: CLPZ Kit User Agents in Web Server Logs
+id: 102e5bea-e1f6-5239-a5b5-6fb2c6a2c680
+status: experimental
+description: |
+    Detects the user agents the CLPZ kit names its tools with: CLPZ-PROF/1.0, CLPZ-ESC2/1.0 and CLPZ-IDOR/1.0
+    (profiling, escalation and IDOR testing) and the lowercase clpz-diag/1, clpz-limpeza/1.0 and clpz-estado/1.0
+    (diagnostics, cleanup and state; limpeza and estado are Portuguese). The kit also sends a target-named
+    CLPZ-<target>-WEB/2.0 user agent, which the prefix matches. These strings come from the telemetry of one
+    intrusion against a Brazilian government agency. Also matches the WebFetch user agent of clpzcode, the public
+    agent behind CLPZ: Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode). Its bare "medicao"
+    (Portuguese for measurement) and python-requests user agents are too common to alert on and are not covered.
+references:
+    - https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/utils/http.ts#L57-L63
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-09
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+logsource:
+    category: webserver
+detection:
+    selection_upper:
+        cs-user-agent|startswith: 'CLPZ-'
+    selection_lower:
+        cs-user-agent|startswith: 'clpz-'
+    selection_webfetch:
+        cs-user-agent|contains: 'github.com/clpzbug/clpzcode'
+    condition: 1 of selection_*
+falsepositives:
+    - None known. The prefix is the kit's own naming
+level: high

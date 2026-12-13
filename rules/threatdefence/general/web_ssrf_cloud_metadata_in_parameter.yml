@@ -1,0 +1,43 @@
+title: Cloud Metadata or Loopback Address in a Request Parameter
+id: 83ea3921-fe34-58ae-b87a-c4a5773627c2
+status: experimental
+description: |
+    Detects a request whose query string carries a cloud instance metadata address or a loopback URL, the shape of a
+    server-side request forgery probe. In a real intrusion an attacker sent the Next.js image optimiser
+    (/_next/image?url=) to the Azure and AWS metadata services and to 127.0.0.1, then relayed the same payload through
+    one of the victim's own APIs.
+references:
+    - https://attack.mitre.org/techniques/T1552/005/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1552.005
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection_metadata:
+        cs-uri-query|contains:
+            - '169.254.169.254'
+            - '169.254.170.2'
+            - 'metadata.google.internal'
+            - '100.100.100.200'
+            - 'metadata%2Fidentity%2Foauth2'
+            - 'metadata%2fidentity%2foauth2'
+            - 'metadata/identity/oauth2'
+    selection_loopback_url:
+        cs-uri-query|contains:
+            - '=http%3A%2F%2F127.0.0.1'
+            - '=http%3a%2f%2f127.0.0.1'
+            - '=http%3A%2F%2Flocalhost'
+            - '=http%3a%2f%2flocalhost'
+            - '=http://127.0.0.1'
+            - '=http://localhost'
+            - '=%2F%2F127.0.0.1'
+            - '=%2f%2f127.0.0.1'
+    condition: 1 of selection_*
+falsepositives:
+    - External attack surface scanners, which send the same payloads. Their hits answer 4xx; a 200 is worth a look whoever sent it
+level: high

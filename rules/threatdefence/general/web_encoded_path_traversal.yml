@@ -1,0 +1,54 @@
+title: Double-Encoded or Backslash Path Traversal in a Request
+id: ab9714e8-5e93-5834-aab2-cda9b16d810e
+status: experimental
+description: |
+    Detects path traversal written to slip past a WAF or URL normaliser: double-encoded dots and slashes, encoded
+    backslashes, IIS %u encoding and overlong UTF-8, in upper and lower case hex (Elasticsearch keywords are
+    case sensitive). In a real intrusion an attacker sent ..%5C and %u005c traversal to
+    a web app's origin, and later double-encoded ../ in a document id that named the victim's storage containers.
+references:
+    - https://attack.mitre.org/techniques/T1083/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.discovery
+    - attack.t1083
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection_stem:
+        cs-uri-stem|contains:
+            - '%252e%252e'
+            - '%252E%252E'
+            - '%252f'
+            - '%252F'
+            - '..%5c'
+            - '..%5C'
+            - '%5c..'
+            - '%5C..'
+            - '%u005c'
+            - '%u005C'
+            - '%c0%ae'
+            - '%C0%AE'
+            - '%c0%af'
+            - '%C0%AF'
+    selection_query:
+        cs-uri-query|contains:
+            - '%252e%252e'
+            - '%252E%252E'
+            - '..%252f'
+            - '..%252F'
+            - '..%5c'
+            - '..%5C'
+            - '%5c..'
+            - '%5C..'
+            - '%u005c'
+            - '%u005C'
+            - '%c0%ae'
+            - '%C0%AE'
+    condition: 1 of selection_*
+falsepositives:
+    - Vulnerability scanners
+level: medium

@@ -3,7 +3,7 @@
 
 use anyhow::{Context, Result};
 use std::fs::File;
-use std::io::{BufReader, Read};
+use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
@@ -101,22 +101,39 @@ fn magic(path: &Path) -> Result<Vec<u8>> {
     Ok(m[..n].to_vec())
 }
 
+const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
+
+/// What the first bytes say the data is compressed with, if anything.
+fn packed_as(m: &[u8]) -> Option<&'static str> {
+    if m.starts_with(&[0x1f, 0x8b]) {
+        Some("gzip")
+    } else if m.starts_with(b"BZh") {
+        Some("bzip2")
+    } else if m.starts_with(&[0xfd, b'7', b'z', b'X', b'Z', 0]) {
+        Some("xz")
+    } else if m.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]) {
+        Some("zstd")
+    } else {
+        None
+    }
+}
+
+/// Wraps `r` in the decompressor its first bytes `m` call for (none for plain text).
+fn decoder<'a, R: Read + 'a>(m: &[u8], r: R) -> std::io::Result<Box<dyn Read + 'a>> {
+    Ok(match packed_as(m) {
+        Some("gzip") => Box::new(flate2::read::MultiGzDecoder::new(r)),
+        Some("bzip2") => Box::new(bzip2::read::MultiBzDecoder::new(r)),
+        Some("xz") => Box::new(xz2::read::XzDecoder::new_multi_decoder(r)),
+        Some(_) => Box::new(zstd::stream::read::Decoder::new(r)?),
+        None => Box::new(r),
+    })
+}
+
 /// A reader that decompresses by the file's magic bytes (not its name). Zip archives are read by
 /// `read_chunks`, one member at a time.
-pub fn open(path: &Path) -> Result<Box<dyn Read + Send>> {
+pub fn open(path: &Path) -> Result<Box<dyn Read>> {
     let m = magic(path)?;
-    let f = BufReader::with_capacity(1 << 20, File::open(path)?);
-    Ok(if m.starts_with(&[0x1f, 0x8b]) {
-        Box::new(flate2::read::MultiGzDecoder::new(f))
-    } else if m.starts_with(b"BZh") {
-        Box::new(bzip2::read::MultiBzDecoder::new(f))
-    } else if m.starts_with(&[0xfd, b'7', b'z', b'X', b'Z', 0]) {
-        Box::new(xz2::read::XzDecoder::new_multi_decoder(f))
-    } else if m.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]) {
-        Box::new(zstd::stream::read::Decoder::new(f)?)
-    } else {
-        Box::new(f)
-    })
+    Ok(decoder(&m, BufReader::with_capacity(1 << 20, File::open(path)?))?)
 }
 
 /// A piece of a file that ends at a line boundary.
@@ -132,6 +149,8 @@ pub const CHUNK: usize = 4 << 20;
 /// No log line is this long: longer runs without a newline (a corrupt file or a decompression
 /// bomb) are dropped instead of growing in memory.
 pub const MAX_LINE: usize = 16 << 20;
+/// How far back a chunk cut looks for the start of a W3C record (one record split over lines).
+const MAX_JOIN_BACK: usize = 1 << 20;
 
 /// Turns a stream of bytes into chunks that end at line boundaries.
 struct Chunker<'a, F: FnMut(Chunk)> {
@@ -173,7 +192,7 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
             if self.carry.len() < CHUNK {
                 continue;
             }
-            let cut = match memchr::memrchr(b'\n', &self.carry) {
+            let mut cut = match memchr::memrchr(b'\n', &self.carry) {
                 Some(i) => i + 1,
                 None if self.carry.len() >= MAX_LINE => {
                     self.dropped += self.carry.len() as u64;
@@ -182,6 +201,22 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
                 }
                 None => continue,
             };
+            // a request whose URL holds a raw line break spans several lines: when the next chunk
+            // would not start at a W3C record, cut before the last record start instead
+            if !crate::load::w3c_record_start(&self.carry[cut..]) {
+                let from = cut.saturating_sub(MAX_JOIN_BACK);
+                let mut end = cut.saturating_sub(1);
+                while let Some(j) = memchr::memrchr(b'\n', &self.carry[from..end]) {
+                    let at = from + j + 1;
+                    if crate::load::w3c_record_start(&self.carry[at..]) {
+                        if at > 0 {
+                            cut = at;
+                        }
+                        break;
+                    }
+                    end = from + j;
+                }
+            }
             let rest = self.carry.split_off(cut);
             let data = std::mem::replace(&mut self.carry, rest);
             let lines = memchr::memchr_iter(b'\n', &data).count() as u32;
@@ -193,6 +228,13 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
             (self.send)(Chunk { file: self.file, first_line: self.line_no, data, fields: start_fields });
             self.line_no = self.line_no.saturating_add(lines);
         }
+    }
+
+    /// Starts a new archive member: it is a file of its own, so the layout of the member before
+    /// does not carry over.
+    fn new_member(&mut self) {
+        self.end_stream();
+        self.fields = None;
     }
 
     /// Ends the current stream (a file, or one member of an archive) at a line boundary.
@@ -210,30 +252,365 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
     }
 }
 
+/// One file inside a zip archive, as unzipping it would write it.
+#[derive(Clone, Debug, Default)]
+pub struct Member {
+    pub name: String,
+    pub size: u64,
+    pub sha256: String,
+}
+
+/// What reading a file gave besides its chunks.
+#[derive(Default)]
+pub struct ReadOut {
+    /// bytes read (decompressed)
+    pub bytes: u64,
+    /// archive members or parts that could not be read, and copies of one file in a zip
+    pub notes: Vec<String>,
+    /// the members of a zip archive, with the SHA-256 of their content
+    pub members: Vec<Member>,
+}
+
+/// Counts and hashes the bytes read through it.
+struct Hashing<R> {
+    inner: R,
+    h: sha2::Sha256,
+    n: u64,
+}
+
+impl<R: Read> Read for Hashing<R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let k = self.inner.read(buf)?;
+        sha2::Digest::update(&mut self.h, &buf[..k]);
+        self.n += k as u64;
+        Ok(k)
+    }
+}
+
+impl<R> Hashing<R> {
+    fn new(inner: R) -> Self {
+        Hashing { inner, h: <sha2::Sha256 as sha2::Digest>::new(), n: 0 }
+    }
+    fn member(self, name: String) -> Member {
+        let d = sha2::Digest::finalize(self.h);
+        Member { name, size: self.n, sha256: d.iter().map(|b| format!("{b:02x}")).collect() }
+    }
+}
+
 /// Reads a file and hands out chunks through `send`. Tracks W3C #Fields lines so every chunk
 /// knows the field layout it starts with. Zip archives are streamed member by member, so neither
-/// a large archive nor a zip bomb is held in memory.
-pub fn read_chunks<F: FnMut(Chunk)>(file_id: u32, path: &Path, mut send: F) -> Result<u64> {
+/// a large archive nor a zip bomb is held in memory. Returns the bytes read and a note for each
+/// archive member that could not be read (the other members are read all the same).
+pub fn read_chunks<F: FnMut(Chunk)>(file_id: u32, path: &Path, mut send: F) -> Result<ReadOut> {
     let mut c = Chunker { file: file_id, send: &mut send, carry: Vec::new(), line_no: 1, fields: None, total: 0, dropped: 0, buf: vec![0u8; CHUNK], at_start: true };
-    if magic(path)?.starts_with(b"PK\x03\x04") {
-        let mut z = zip::ZipArchive::new(BufReader::with_capacity(1 << 20, File::open(path)?))?;
-        for i in 0..z.len() {
-            let mut m = z.by_index(i)?;
-            if m.is_dir() {
-                continue;
-            }
-            c.feed(&mut m)?;
-            c.end_stream();
-        }
+    let mut out = ReadOut::default();
+    if magic(path)?.starts_with(ZIP_MAGIC) {
+        let f = BufReader::with_capacity(1 << 20, File::open(path)?);
+        read_zip(&mut c, f, "", 0, &mut out).with_context(|| format!("{} is not a readable zip archive", path.display()))?;
     } else {
         let mut r = open(path)?;
         c.feed(&mut r)?;
         c.end_stream();
     }
     if c.dropped > 0 {
-        eprintln!("warning: {}: {} MB without a line break skipped (corrupt or not a log)", path.display(), c.dropped >> 20);
+        out.notes.push(format!("{} MB without a line break skipped (corrupt or not a log)", c.dropped >> 20));
     }
-    Ok(c.total)
+    out.bytes = c.total;
+    Ok(out)
+}
+
+/// Archives inside archives are opened this deep, no deeper.
+const MAX_NEST: u8 = 3;
+
+/// Reads every member of a zip archive: plain logs, compressed logs (gz, bz2, xz, zst) and zip
+/// archives inside it. A member that cannot be read is noted and skipped; the rest are read.
+fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, prefix: &str, depth: u8, out: &mut ReadOut) -> Result<()> {
+    // 1. the central directory, and the bytes its entries take up
+    struct Listed {
+        idx: usize,
+        name: String,
+        dir: bool,
+    }
+    let mut listed = Vec::new();
+    let mut covered: Vec<(u64, u64)> = Vec::new();
+    {
+        let mut z = zip::ZipArchive::new(&mut r)?;
+        let base = z.offset();
+        let mut spans = Vec::new();
+        for i in 0..z.len() {
+            let name = format!("{prefix}{}", z.name_for_index(i).and_then(|n| n.ok()).map(|n| n.to_string()).unwrap_or_else(|| format!("member {}", i + 1)));
+            match z.by_index_raw(i) {
+                Ok(f) => {
+                    spans.push((f.header_start(), f.compressed_size()));
+                    listed.push(Listed { idx: i, name, dir: f.is_dir() });
+                }
+                Err(e) => out.notes.push(format!("{name}: not read: {}", zip_reason(&e))),
+            }
+        }
+        drop(z);
+        for (hs, cs) in spans {
+            for at in [base + hs, hs] {
+                if let Some(h) = local_header(&mut r, at) {
+                    covered.push((at, h.data_start + cs));
+                    break;
+                }
+            }
+        }
+    }
+    // 2. entries that only a local header names: an older copy left in an updated zip, a second
+    //    entry of the same name, or a zip appended to another. Tools that unzip such a file give one
+    //    copy or another, depending on how they read it; IRTEX reads them all.
+    let mut extras: Vec<Spooled> = Vec::new();
+    for at in find_local_headers(&mut r)? {
+        if covered.iter().any(|(s, e)| at >= *s && at < *e) {
+            continue;
+        }
+        let Some(h) = local_header(&mut r, at) else { continue };
+        covered.push((at, if h.compressed > 0 { h.data_start + h.compressed } else { h.data_start }));
+        if h.name.ends_with('/') {
+            continue;
+        }
+        let res = (|| -> Result<Option<Spooled>> {
+            r.seek(SeekFrom::Start(at))?;
+            let mut br = BufReader::new(&mut r);
+            let Some(f) = zip::read::read_zipfile_from_stream(&mut br)? else { return Ok(None) };
+            let (file, size, sha256) = spool(f)?;
+            Ok(Some(Spooled { name: format!("{prefix}{}", h.name), file, size, sha256 }))
+        })();
+        match res {
+            Ok(Some(x)) => extras.push(x),
+            Ok(None) => {}
+            // a stray PK signature inside compressed data fails here; say so only when it names a log
+            Err(e) if looks_like_log(h.name.rsplit('/').next().unwrap_or(&h.name)) => out.notes.push(format!("{prefix}{} (entry at byte {at}, not in the zip's directory): not read: {e:#}", h.name)),
+            Err(_) => {}
+        }
+    }
+    // 3. read: a name held once is streamed; a name held more than once is compared first
+    let mut count: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for l in listed.iter().filter(|l| !l.dir) {
+        *count.entry(l.name.clone()).or_default() += 1;
+    }
+    for x in &extras {
+        *count.entry(x.name.clone()).or_default() += 1;
+    }
+    let mut groups: Vec<(String, Vec<Spooled>)> = Vec::new();
+    let add = |groups: &mut Vec<(String, Vec<Spooled>)>, x: Spooled| match groups.iter_mut().find(|g| g.0 == x.name) {
+        Some(g) => g.1.push(x),
+        None => groups.push((x.name.clone(), vec![x])),
+    };
+    let mut z = zip::ZipArchive::new(&mut r)?;
+    for l in listed.iter().filter(|l| !l.dir) {
+        match z.by_index(l.idx) {
+            Ok(m) if count[&l.name] == 1 => feed_member(c, Hashing::new(m), l.name.clone(), depth, out),
+            Ok(m) => match spool(m) {
+                Ok((file, size, sha256)) => add(&mut groups, Spooled { name: l.name.clone(), file, size, sha256 }),
+                Err(e) => out.notes.push(format!("{}: not read: {}", l.name, io_reason(&e))),
+            },
+            Err(e) => out.notes.push(format!("{}: not read: {}", l.name, zip_reason(&e))),
+        }
+    }
+    drop(z);
+    for x in extras {
+        if count[&x.name] == 1 {
+            let name = x.name.clone();
+            feed_member(c, Hashing::new(x.file), name, depth, out);
+        } else {
+            add(&mut groups, x);
+        }
+    }
+    for (name, copies) in groups {
+        if let Err(e) = read_copies(c, &name, copies, depth, out) {
+            out.notes.push(format!("{name}: not read: {e:#}"));
+        }
+    }
+    Ok(())
+}
+
+/// One copy of a zip member, decompressed to a temporary file (deleted on drop).
+struct Spooled {
+    name: String,
+    file: File,
+    size: u64,
+    sha256: String,
+}
+
+fn spool<Rd: Read>(r: Rd) -> std::io::Result<(File, u64, String)> {
+    let mut h = Hashing::new(r);
+    let mut t = tempfile::tempfile()?;
+    std::io::copy(&mut h, &mut t)?;
+    t.seek(SeekFrom::Start(0))?;
+    let m = h.member(String::new());
+    Ok((t, m.size, m.sha256))
+}
+
+/// SHA-256 of the first `len` bytes of a file.
+fn prefix_sha256(f: &mut File, len: u64) -> std::io::Result<String> {
+    f.seek(SeekFrom::Start(0))?;
+    let mut h = Hashing::new(f.take(len));
+    std::io::copy(&mut h, &mut std::io::sink())?;
+    Ok(h.member(String::new()).sha256)
+}
+
+/// Several copies of one file in a zip: identical copies are read once, a copy that is the start of
+/// a larger one (an earlier snapshot of a growing log) is not read again, and copies that differ
+/// are each read. A note says what the zip held and what was read.
+fn read_copies<F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, name: &str, mut copies: Vec<Spooled>, depth: u8, out: &mut ReadOut) -> Result<()> {
+    let n = copies.len();
+    copies.sort_by(|a, b| b.size.cmp(&a.size));
+    let sizes = copies.iter().map(|x| x.size.to_string()).collect::<Vec<_>>().join(", ");
+    let mut chosen: Vec<Spooled> = Vec::new();
+    let mut skipped: Vec<Skip> = Vec::new();
+    for x in copies {
+        if let Some(k) = chosen.iter().position(|ch| ch.sha256 == x.sha256) {
+            skipped.push(Skip { sha256: x.sha256, size: x.size, why: format!("identical to copy {}", k + 1) });
+            continue;
+        }
+        let mut inside = None;
+        for (k, ch) in chosen.iter_mut().enumerate() {
+            if ch.size > x.size && prefix_sha256(&mut ch.file, x.size)? == x.sha256 {
+                inside = Some(k);
+                break;
+            }
+        }
+        match inside {
+            Some(k) => skipped.push(Skip { sha256: x.sha256, size: x.size, why: format!("the first {} bytes of copy {}", x.size, k + 1) }),
+            None => chosen.push(x),
+        }
+    }
+    let rest = if skipped.is_empty() { String::new() } else { format!("; {} identical to one of them or its first part (an earlier copy of the same log), not read again", skipped.len()) };
+    let what = if chosen.len() == 1 {
+        "the largest was read; the others are identical to it or its first part (an earlier copy of the same log)".to_string()
+    } else {
+        format!("{} of them are different logs and all were read{rest}. Often the same day's log of several IIS sites, zipped without their folders (Compress-Archive with a wildcard); audit.log lists each with its SHA-256", chosen.len())
+    };
+    out.notes.push(format!("{name}: the zip holds {n} files of this name ({sizes} bytes) and unzip tools give only one of them: {what}"));
+    let k_all = chosen.len();
+    for (k, mut ch) in chosen.into_iter().enumerate() {
+        ch.file.seek(SeekFrom::Start(0))?;
+        feed_member(c, Hashing::new(ch.file), format!("{name} (copy {} of {n})", k + 1), depth, out);
+    }
+    for (j, s) in skipped.into_iter().enumerate() {
+        out.members.push(Member { name: format!("{name} (copy {} of {n}, not read: {})", k_all + j + 1, s.why), size: s.size, sha256: s.sha256 });
+    }
+    Ok(())
+}
+
+/// A copy of a zip member that was not read again, and why.
+struct Skip {
+    sha256: String,
+    size: u64,
+    why: String,
+}
+
+/// Reads one zip member: a plain log, a compressed log (gz, bz2, xz, zst) or a zip archive.
+fn feed_member<Rd: Read, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut m: Hashing<Rd>, name: String, depth: u8, out: &mut ReadOut) {
+    let mut head = Vec::with_capacity(6);
+    if let Err(e) = (&mut m).take(6).read_to_end(&mut head) {
+        out.notes.push(format!("{name}: not read: {}", io_reason(&e)));
+        return;
+    }
+    c.new_member();
+    if head.starts_with(ZIP_MAGIC) {
+        if depth + 1 >= MAX_NEST {
+            out.notes.push(format!("{name}: a zip archive nested more than {MAX_NEST} deep, not read: unpack it first"));
+            return;
+        }
+        // a zip needs to seek: copy the inner archive to a temporary file (deleted on drop)
+        let res = (|| -> Result<()> {
+            let mut t = tempfile::tempfile()?;
+            t.write_all(&head)?;
+            std::io::copy(&mut m, &mut t)?;
+            t.seek(SeekFrom::Start(0))?;
+            out.members.push(m.member(name.clone()));
+            read_zip(c, BufReader::with_capacity(1 << 20, t), &format!("{name}!"), depth + 1, out)
+        })();
+        if let Err(e) = res {
+            out.notes.push(format!("{name}: not read: {e:#}"));
+        }
+        return;
+    }
+    let res = decoder(&head, std::io::Cursor::new(head.clone()).chain(&mut m)).and_then(|mut d| c.feed(&mut d));
+    c.end_stream();
+    if let Err(e) = res {
+        let how = packed_as(&head).map(|p| format!(" ({p} inside the zip)")).unwrap_or_default();
+        out.notes.push(format!("{name}: read only in part{how}: {e}"));
+    }
+    out.members.push(m.member(name));
+}
+
+/// A zip local file header that looks real.
+struct LocalHeader {
+    name: String,
+    data_start: u64,
+    /// as the local header gives it (0 when a data descriptor follows the data)
+    compressed: u64,
+}
+
+fn local_header<R: Read + Seek>(r: &mut R, at: u64) -> Option<LocalHeader> {
+    let mut h = [0u8; 30];
+    r.seek(SeekFrom::Start(at)).ok()?;
+    r.read_exact(&mut h).ok()?;
+    let u16_at = |i: usize| u16::from_le_bytes([h[i], h[i + 1]]);
+    let method = u16_at(8);
+    let (nlen, xlen) = (u16_at(26) as usize, u16_at(28) as u64);
+    if &h[..4] != ZIP_MAGIC || u16_at(4) > 100 || ![0, 8, 9, 12, 14, 93, 95, 98, 99].contains(&method) || nlen == 0 || nlen > 4096 {
+        return None;
+    }
+    let mut name = vec![0u8; nlen];
+    r.read_exact(&mut name).ok()?;
+    if name.contains(&0) {
+        return None;
+    }
+    let compressed = u32::from_le_bytes([h[18], h[19], h[20], h[21]]);
+    Some(LocalHeader {
+        name: String::from_utf8_lossy(&name).into_owned(),
+        data_start: at + 30 + nlen as u64 + xlen,
+        compressed: if compressed == u32::MAX { 0 } else { compressed as u64 },
+    })
+}
+
+/// Every offset where a local file header signature appears.
+fn find_local_headers<R: Read + Seek>(r: &mut R) -> std::io::Result<Vec<u64>> {
+    r.seek(SeekFrom::Start(0))?;
+    let finder = memchr::memmem::Finder::new(ZIP_MAGIC);
+    let mut buf = vec![0u8; 1 << 20];
+    let mut keep = 0usize; // bytes carried over from the last block
+    let mut base = 0u64; // file offset of buf[0]
+    let mut out = Vec::new();
+    loop {
+        let n = r.read(&mut buf[keep..])?;
+        if n == 0 {
+            break;
+        }
+        let len = keep + n;
+        for i in finder.find_iter(&buf[..len]) {
+            out.push(base + i as u64);
+        }
+        // keep the last 3 bytes: a signature may straddle two blocks
+        let k = len.min(3);
+        buf.copy_within(len - k..len, 0);
+        base += (len - k) as u64;
+        keep = k;
+    }
+    out.sort();
+    out.dedup();
+    Ok(out)
+}
+
+fn io_reason(e: &std::io::Error) -> String {
+    // the zip crate reports an unsupported method or a password only once the data is read
+    e.get_ref().and_then(|x| x.downcast_ref::<zip::result::ZipError>()).map(zip_reason).unwrap_or_else(|| e.to_string())
+}
+
+/// A plain-language reason for a zip member that cannot be opened.
+fn zip_reason(e: &zip::result::ZipError) -> String {
+    use zip::result::ZipError as Z;
+    match e {
+        Z::UnsupportedArchive(m) if *m == Z::PASSWORD_REQUIRED => "the archive is password-protected: unpack it first".to_string(),
+        Z::UnsupportedArchive(m) => format!("{m}: unpack it first"),
+        Z::CompressionMethodNotSupported(m) => format!("compression method {m} is not supported: unpack it first"),
+        e => e.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -247,5 +624,52 @@ mod tests {
         assert!(looks_like_log("u_ex261207.log"));
         assert!(looks_like_log("access.log.2.gz"));
         assert!(!looks_like_log("timeline.csv"));
+    }
+
+    fn zip_of(members: &[(&str, Vec<u8>)]) -> Vec<u8> {
+        use std::io::Write;
+        let mut w = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (n, d) in members {
+            w.start_file(*n, zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored)).unwrap();
+            w.write_all(d).unwrap();
+        }
+        w.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn zip_members_of_every_kind() {
+        use std::io::Write;
+        let log = |n: u32| (0..n).map(|i| format!("line {i}\n")).collect::<String>().into_bytes();
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        gz.write_all(&log(5)).unwrap();
+        let inner = zip_of(&[("deep.log", log(7))]);
+        let outer = zip_of(&[("a.log", log(3)), ("b.log.gz", gz.finish().unwrap()), ("c.zip", inner)]);
+        let mut f = tempfile::NamedTempFile::new().unwrap();
+        f.write_all(&outer).unwrap();
+        let mut lines = 0;
+        let r = read_chunks(0, f.path(), |c| lines += memchr::memchr_iter(b'\n', &c.data).count()).unwrap();
+        assert!(r.notes.is_empty(), "{:?}", r.notes);
+        assert_eq!(lines, 3 + 5 + 7);
+        // a.log, the gz member as stored, the inner zip and its member
+        let names: Vec<&str> = r.members.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["a.log", "b.log.gz", "c.zip", "c.zip!deep.log"]);
+        assert_eq!(r.members[0].size, 3 * 7);
+    }
+
+    #[test]
+    fn zip_with_two_copies_of_a_file() {
+        use std::io::Write;
+        let log = |n: u32| (0..n).map(|i| format!("line {i}\n")).collect::<String>().into_bytes();
+        // two zips joined: the directory at the end names only the short, older copy
+        let mut both = zip_of(&[("u_ex.log", log(9))]);
+        both.extend(zip_of(&[("u_ex.log", log(4))]));
+        let mut f = tempfile::NamedTempFile::new().unwrap();
+        f.write_all(&both).unwrap();
+        let mut lines = 0;
+        let r = read_chunks(0, f.path(), |c| lines += memchr::memchr_iter(b'\n', &c.data).count()).unwrap();
+        // the longer copy is read; the shorter is its first part, so it is not read again
+        assert_eq!(lines, 9);
+        assert_eq!(r.members.len(), 2);
+        assert!(r.notes.iter().any(|n| n.contains("2 files of this name")), "{:?}", r.notes);
     }
 }

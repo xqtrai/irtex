@@ -1,0 +1,38 @@
+title: TDGate agent or loader calling its C2 (proxy log)
+id: 4fe310b2-3a85-5f8f-b546-4d2ff21c2796
+status: test
+description: >-
+  A host of yours talking to TDGate infrastructure, seen in a forward-proxy log: the gate and pool
+  endpoints /Q1fc8a9OCb7AsC6f/httpsGate?op=open|poll|stream|data and /poolGate, the loader and agent
+  fetches /Q1fc8a9OCb7AsC6f/dl/<uuid>, the diagnostic loader beacons /r/s1_... to /r/s5_done, the
+  post-install callback /r/ok_<host>, the Windows loader beacon /hit?h=<computer>&u=<user> to a bare
+  IP, and the C2, bootstrap and bucket hosts (876553.xyz, 123872.xyz, 888317.xyz, cloudfare.agency,
+  td-pool-01.f1push-eino.workers.dev, two public R2 buckets). Any hit means an installed agent:
+  isolate the host. Logic adapted from Cyfar's TDGate rules (Apache-2.0, see LICENSES/).
+references:
+- https://cyfar.ca/engagements/tdgates-operator-server-c2-rotations-and-shared-nemesiis-sources
+- https://github.com/boredchilada/cyfar-detections/blob/main/suricata/tdgates-operator-server-c2-rotations-and-shared-nemesiis-sources.rules
+author: IRTEX, after Cyfar (cyfar-detections, Apache-2.0)
+date: '2026-12-13'
+tags:
+- attack.command-and-control
+- attack.t1071.001
+logsource:
+  category: proxy
+detection:
+  selection_gate:
+    c-uri|re: '^(?:https?://[^/?]+)?/Q1fc8a9OCb7AsC6f/(?:httpsGate\?(?:[^&]*&)*op=(?:open|poll|stream|data)(?:&|$)|poolGate(?:\?|$)|(?:dl|assets)/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})'
+  selection_stage:
+    cs-uri-stem|re: '^/r/(?:s(?:1_a[A-Za-z0-9._-]{1,24}_u[0-9]{1,10}_c[01]w[01]|2_(?:x64|x86|arm64|armv7|armv6)_h[0-9]{3}_z[0-9]{1,10}|3_(?:ok|fail)|4_rc[0-9]{1,3}_[A-Za-z0-9._=-]{0,80}|5_done)|ok_[A-Za-z0-9._-]{1,20})$'
+  selection_hit:
+    c-uri|re: '(?:^|/)hit\?(?:h=[^&=\s]{1,63}&u=[^&=\s]{1,128}|u=[^&=\s]{1,128}&h=[^&=\s]{1,63})$'
+  selection_host:
+    cs-host|re: '(?i)(?:^|\.)(?:(?:876553|123872|888317)\.xyz|cloudfare\.agency|td-pool-01\.f1push-eino\.workers\.dev|gcc-delivering-yet-silver\.trycloudflare\.com|pub-9f713b44098e49fc88246a955a24dd58\.r2\.dev|pub-9156483da38d45109355f96a7ae12cc1\.r2\.dev)\.?(?::[0-9]+)?$'
+  condition: 1 of selection_*
+falsepositives:
+- None known
+level: critical
+irtex:
+  id: TDGATE-BEACON
+  category: c2
+  priority: 92

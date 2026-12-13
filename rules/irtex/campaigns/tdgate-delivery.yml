@@ -1,0 +1,52 @@
+title: TDGate delivery command in the request (Dadian1000 mass exploitation, NemesIIS overlap)
+id: 3c4e3f8e-5dca-5cc5-97f0-895d1e3ee611
+status: test
+description: >-
+  TDGate is a Rust agent that one operator installs through many unrelated exploits: cPanel & WHM,
+  Citrix NetScaler, Ivanti Sentry, N-able N-central, Zimbra, Gitea, BeyondTrust, ActiveMQ,
+  AhsayCBS, YOOtheme, exposed Docker APIs, Node-RED, go2rtc, Flowise and, from 9 December 2026,
+  IIS through NemesIIS. Whatever the exploit, the command it carries has the same shape: a
+  download from the path token /Q1fc8a9OCb7AsC6f/dl/<uuid> or /assets/<uuid> piped into a shell,
+  a TD_PROJ=<project> label before sh, a loader URL on the operator server 130.94.37.220, the
+  path token inside a Base64 blob that is decoded by a shell, or the runner's proof marker
+  echo TD<tag><random>$((a+b)), __TD_RUN_<n> or TDOK-CRON, or a TDGate C2, bootstrap or bucket host. The request is the exploit; a 2xx
+  answer means the target probably ran the command. Logic adapted from Cyfar's TDGate rules
+  (Apache-2.0, see LICENSES/).
+references:
+- https://cyfar.ca/engagements/tdgates-operator-server-c2-rotations-and-shared-nemesiis-sources
+- https://github.com/boredchilada/cyfar-detections/blob/main/actors/tdgates-operator-server-c2-rotations-and-shared-nemesiis-sources.md
+author: IRTEX, after Cyfar (cyfar-detections, Apache-2.0)
+date: '2026-12-13'
+tags:
+- attack.t1190
+- attack.t1105
+- attack.execution
+logsource:
+  category: webserver
+detection:
+  selection_token:
+    c-uri|re: 'Q1fc8a9OCb7AsC6f(?:\\?/|\\u002[fF])(?:dl|assets)(?:\\?/|\\u002[fF])[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
+  selection_proj:
+    c-uri|re: '\|[\s+]*(?:(?:sudo|env|nohup|setsid|exec)[\s+]+)*TD_PROJ=[A-Za-z0-9_.-]{1,40}[\s+]+(?:(?:sudo|env|nohup|setsid|exec)[\s+]+)*(?:/(?:usr/)?bin/)?(?:ba|da|z|a)?sh\b'
+  selection_operator:
+    c-uri|re: '(?i)(?:^|[^0-9.])130\.94\.37\.220(?::[0-9]{1,5})?(?:\\?/|\\u002[fF])(?:stg2?\.sh|agent_dl\.bin|agent\.bin|agent\.php|win\.ps1|win_stager\.exe|nw\.exe|bin(?:\\?/|\\u002[fF])agent-linux-)'
+  selection_host:
+    c-uri|re: '(?i)(?:876553|123872|888317)\.xyz|cloudfare\.agency[/\\]|f1push-eino\.workers\.dev|pub-9f713b44098e49fc88246a955a24dd58\.r2\.dev|pub-9156483da38d45109355f96a7ae12cc1\.r2\.dev'
+  selection_b64:
+    c-uri|re: '(?:UTFmYzhhOU9DYjdBc0M2Zi|ExZmM4YTlPQ2I3QXNDNmYv|RMWZjOGE5T0NiN0FzQzZmL)'
+  selection_marker:
+    c-uri|re: '\becho[\s+]+TD[A-Za-z0-9_]{0,20}\$\(\([\s+]*\d+[\s+]+\d+[\s+]*\)\)|__TD_RUN_\d+|TDOK-CRON|ChangeMe_GateToken_9f3K'
+  condition: 1 of selection_*
+falsepositives:
+- A security page that quotes these indicators in its URL
+level: critical
+irtex:
+  id: TDGATE-DELIVERY
+  category: exploit
+  priority: 92
+  response:
+    success: critical
+    error: critical
+    unknown: critical
+    other: high
+  owasp: A03 Injection
