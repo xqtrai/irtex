@@ -1,10 +1,11 @@
 ---
 layout: post
 title: "IRTEX: incident response for agentic attacks, starting from the web logs"
-date: 2026-12-09
+date: 2026-12-13
 author: Mario Krbot
 redirect_from:
   - /2026/12/08/introducing-irtex.html
+  - /2026/12/09/introducing-irtex.html
 ---
 
 After a few nights of building and testing, I want to share **IRTEX**: an incident response tool
@@ -13,9 +14,11 @@ Intelligence calls them) usually start: the web access logs.
 
 It is an early release, but I already find it useful, so I'm sharing it.
 
-**Update, 9 December:** IRTEX 0.1.1-alpha adds detection for NemesIIS (CVE-2026-142748), the
-pre-authentication RCE in ASP.NET on IIS. Scan both the IIS logs and the HTTPERR folder; the
-details are in the [release notes](https://github.com/xqtrai/irtex/releases/tag/v0.1.1-alpha).
+**Update, 13 December:** IRTEX 0.2.0-alpha "Battlefield Tested" is out. Since 0.1.1 it has
+helped identify NemesIIS (CVE-2026-142748) attacks in real IIS logs, and this release adds rules
+from the first week of NemesIIS reporting, the IIS flaws of the same week (CVE-2026-105519 and
+IIS2Bleed) and the TDGate campaign. Scan both the IIS logs and the HTTPERR folder; the details are
+in the [release notes](https://github.com/xqtrai/irtex/releases/tag/v0.2.0-alpha).
 
 ## Who it is for
 
@@ -36,7 +39,7 @@ adapts after every error, rotates IPs and user agents, and goes for the data.
 *Click a diagram to open it full size.*
 
 - **Reads many log formats:** IIS, Apache and Nginx, JSON access logs, AWS ALB, ELB and
-  CloudFront, HAProxy, Zeek, delimited and custom layouts. Plain or compressed, in parallel.
+  CloudFront, HAProxy, Zeek, delimited and custom layouts. Plain, compressed or zipped, in parallel.
 - **Embedded detection rules:** SigmaHQ, the ThreatDefence agentic-attack-detections, OWASP Core
   Rule Set (converted for log lines), IRTEX's own rules for exploitation, exfiltration and AI agent
   patterns, and CISA KEV flags.
@@ -45,7 +48,7 @@ adapts after every error, rotates IPs and user agents, and goes for the data.
 - **Rated by the answer.** A probe answered 404 is noise; the same probe answered 200 is an
   incident. IRTEX also spots catch-all pages (soft 404s), so they don't count as success or as
   data taken.
-- **Aggregation to spot anomalies:** suspicious IPs, user agents, requests and responses; 37
+- **Aggregation to spot anomalies:** suspicious IPs, user agents, requests and responses; 38
   behaviour checks per IP (exfiltration volume, ID enumeration, scraping, password spraying,
   adaptive retries, agent patterns); IPs scored, ranked and clustered.
 - **Outputs for people and machines:** a summary, a timeline, one report per top IP, CSV tables,
