@@ -1,11 +1,12 @@
 ---
 layout: post
 title: "IRTEX: incident response for agentic attacks, starting from the web logs"
-date: 2026-12-13
+date: 2026-12-24
 author: Mario Krbot
 redirect_from:
   - /2026/12/08/introducing-irtex.html
   - /2026/12/09/introducing-irtex.html
+  - /2026/12/13/introducing-irtex.html
 ---
 
 After a few nights of building and testing, I want to share **IRTEX**: an incident response tool
@@ -14,11 +15,14 @@ Intelligence calls them) usually start: the web access logs.
 
 It is an early release, but I already find it useful, so I'm sharing it.
 
-**Update, 13 December:** IRTEX 0.2.0-alpha "Battlefield Tested" is out. Since 0.1.1 it has
-helped identify NemesIIS (CVE-2026-142748) attacks in real IIS logs, and this release adds rules
-from the first week of NemesIIS reporting, the IIS flaws of the same week (CVE-2026-105519 and
-IIS2Bleed) and the TDGate campaign. Scan both the IIS logs and the HTTPERR folder; the details are
-in the [release notes](https://github.com/xqtrai/irtex/releases/tag/v0.2.0-alpha).
+**Update, 24 December:** IRTEX 0.3.0-alpha "Light Footprint" is out. After 0.2.0 I ran it on
+bigger cases, and on a laptop a scan of a large IIS archive could take all the free memory. That
+should not happen with a tool you may run on a live server, so this release keeps a scan to a
+share of the machine and stops it cleanly before memory runs out. For very big cases there is a
+rules-only mode that needs little memory, and IRTEX's own rules can now be updated between
+releases. It also adds CrowdSec's virtual patches and more rules for web-facing CISA KEV CVEs.
+The details are in the [release notes](https://github.com/xqtrai/irtex/releases/tag/v0.3.0-alpha).
+(0.2.0-alpha, 13 December, added the rules from the first week of NemesIIS reporting.)
 
 ## Who it is for
 
@@ -41,8 +45,9 @@ adapts after every error, rotates IPs and user agents, and goes for the data.
 - **Reads many log formats:** IIS, Apache and Nginx, JSON access logs, AWS ALB, ELB and
   CloudFront, HAProxy, Zeek, delimited and custom layouts. Plain, compressed or zipped, in parallel.
 - **Embedded detection rules:** SigmaHQ, the ThreatDefence agentic-attack-detections, OWASP Core
-  Rule Set (converted for log lines), IRTEX's own rules for exploitation, exfiltration and AI agent
-  patterns, and CISA KEV flags.
+  Rule Set and CrowdSec virtual patches (converted for log lines), IRTEX's own rules for
+  exploitation, exfiltration and AI agent patterns, and CISA KEV flags. IRTEX's rules can be
+  updated between releases.
 - **Attacker infrastructure:** IPs and domains from offensive.agency's lists of hosts running
   attack agents, plus IOC ranges and ASNs.
 - **Rated by the answer.** A probe answered 404 is noise; the same probe answered 200 is an
@@ -51,6 +56,8 @@ adapts after every error, rotates IPs and user agents, and goes for the data.
 - **Aggregation to spot anomalies:** suspicious IPs, user agents, requests and responses; 38
   behaviour checks per IP (exfiltration volume, ID enumeration, scraping, password spraying,
   adaptive retries, agent patterns); IPs scored, ranked and clustered.
+- **Light on the machine:** a scan uses a share of the cores and memory you choose and stops
+  cleanly at its limit, so it can run next to other work or on a busy server.
 - **Outputs for people and machines:** a summary, a timeline, one report per top IP, CSV tables,
   JSON for a SIEM or a notebook, and an audit log of every file read and written, with SHA-256.
 
@@ -90,6 +97,7 @@ Download a release from [GitHub](https://github.com/xqtrai/irtex), then:
 irtex scan /cases/web01/logs                 # a wizard asks what to check
 irtex scan /cases/web01/logs -w -p core      # no questions
 irtex scan /cases/web01/logs -w --json       # also JSON for a SIEM or a notebook
+irtex scan /cases/web01/logs -w --rules-only # a very big case: rule matches only, little memory
 ```
 
 No logs at hand? IRTEX ships a generator for synthetic logs with planted ARTEX-style attacks (see
