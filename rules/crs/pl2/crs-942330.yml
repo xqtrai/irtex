@@ -14,7 +14,7 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-uri-query|re: (?i)["'`][\s\x0b]*?\b(?:x?or|div|like|between|and)\b[\s\x0b]*?["'`]?[0-9]|\x5cx(?:2[37]|3d)|^(?:.?["'`]$|["'\x5c`]*?(?:["'0-9`]+|[^"'`]+["'`])[\s\x0b]*?\b(?:and|n(?:and|ot)|(?:xx?)?or|div|like|between|\|\||&&)\b[\s\x0b]*?["'0-9A-Z_-z][!&\(\)\+-\.@])|[^\s\x0b0-9A-Z_a-z][0-9A-Z_a-z]+[\s\x0b]*?[\-\|][\s\x0b]*?["'`][\s\x0b]*?[0-9A-Z_a-z]|@(?:[0-9A-Z_a-z]+[\s\x0b]+(?:and|x?or|div|like|between)\b[\s\x0b]*?["'0-9`]+|[\-0-9A-Z_a-z]+[\s\x0b](?:and|x?or|div|like|between)\b[\s\x0b]*?[^\s\x0b0-9A-Z_a-z])|[^\s\x0b0-:A-Z_a-z][\s\x0b]*?[0-9][^0-9A-Z_a-z]+[^\s\x0b0-9A-Z_a-z][\s\x0b]*?["'`].|[^0-9A-Z_a-z]information_schema|table_name[^0-9A-Z_a-z]
+    cs-uri-query|re: (?i)["'`][\s\x0b]*?\b(?:x?or|div|like|between|and)\b[\s\x0b]*?["'`]?[0-9]|\x5cx(?:2[37]|3d)|^(?:.?["'`]$|["'\x5c`]*(?:(?:[^"'\x5c`][^"'`]*|\x5c)?["'`]|[0-9]["'0-9`]*)[\s\x0b]*?\b(?:and|n(?:and|ot)|(?:xx?)?or|div|like|between|\|\||&&)\b[\s\x0b]*?["'0-9A-Z_-z][!&\(\)\+-\.@])|[^\s\x0b0-9A-Z_a-z][0-9A-Z_a-z]+[\s\x0b]*?[\-\|][\s\x0b]*?["'`][\s\x0b]*?[0-9A-Z_a-z]|@(?:[0-9A-Z_a-z]+[\s\x0b]+(?:and|x?or|div|like|between)\b[\s\x0b]*?["'0-9`]+|[\-0-9A-Z_a-z]+[\s\x0b](?:and|x?or|div|like|between)\b[\s\x0b]*?[^\s\x0b0-9A-Z_a-z])|[^\s\x0b0-:A-Z_a-z][\s\x0b]*?[0-9][^0-9A-Z_a-z]+[^\s\x0b0-9A-Z_a-z][\s\x0b]*?["'`].|[^0-9A-Z_a-z]information_schema|table_name[^0-9A-Z_a-z]
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

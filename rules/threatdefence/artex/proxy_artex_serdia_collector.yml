@@ -1,0 +1,32 @@
+title: ARTEX SerDia Supply Chain Collector or Upload Request
+id: be6c9c25-32ba-5088-a09c-5fea9dbd477a
+status: experimental
+description: |
+    Detects requests to the collector and download paths of the DEUTZ SerDia updater supply chain attack
+    (/zz9911b/c.php, b.php, p.ps1 and g.php, and /zz9977b/ seen in passive DNS), and the query string the v10 to v14
+    collectors add to every upload: ?h=<host>_<tag>_p<part>&t=v10 for command output and
+    ?h=<host>_B64_<label>_p<part>&t=f10 for files. The collector sat on the vendor's update server, which also serves
+    legitimate updates, so the domain alone is not matched. Over HTTPS the path is only visible to a proxy that
+    decrypts.
+references:
+    - https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+author: ThreatDefence
+date: 2026-12-18
+tags:
+    - attack.exfiltration
+    - attack.t1048.002
+    - attack.command-and-control
+    - attack.t1071.001
+logsource:
+    category: proxy
+detection:
+    selection_path:
+        c-uri|contains:
+            - '/zz9911b/'
+            - '/zz9977b/'
+    selection_upload:
+        c-uri|re: '\?h=[^&]+_p\d+&t=[vf]1\d'
+    condition: 1 of selection_*
+falsepositives:
+    - None known
+level: high

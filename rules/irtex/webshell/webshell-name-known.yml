@@ -1,0 +1,27 @@
+title: Known webshell file name from public webshell collections
+id: eec297ef-a8f6-5c6c-87ad-ba0129afc655
+status: test
+description: Request for the file name of a known public webshell (c99, r57 variants, PhpSpy, zehir, NTDaddy, weevely and others). The names come from the webshell list in CrowdSec sec-lists; generic names (1.php, up.php, list.jsp) are left out.
+references:
+- https://github.com/crowdsecurity/sec-lists/blob/master/web/backdoors.txt
+author: IRTEX
+date: '2026-12-15'
+tags:
+- attack.t1505.003
+- attack.persistence
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:(?:3fexe|aspxsh|aspy|aspydrv|efso|elmaliseker|ntdaddy|remexp|toolaspshell|zehir|zehir4)\.asp|(?:cmdexec|spexec|zehir|zehir4)\.aspx|(?:cmd_win32|jspbd|jspshell|jspwebshell[ +]1\.2|up_win32)\.jsp|(?:ajax_php_command_shell|ak-74|alfa-rex|alfa3|ani-shell|antichat|antichat_shell|aspydrv|ayyildiz_tim|azrailphp_v1\.0|bdotw44shell|bloodsecv4|c99-shadows-mod|c99-ultimate|c99_locus7s|c99_madnet|c99_psych0|c99_w4cking|c99madshell|c99shell|c99ud|c99unlimited|c99v2|casus-1\.5|cbfphpsh|cgitelnet|cihshell_fix|configkillerionkros|cpg_143_incl_xpl|crystalshell|ctt_sh|cwshelldumper|cybershell|dc3_security|dive_shell|dtool_pro|ekin0x|ex0shell|fatalisticz_fx|g00nshell-v1\.3|g00nv13|gamma_web_shell|grp_webshell|hkrkoz|indosec|ironshell|iskorpitx|itsecteam_shell|jspwebshell_1\.2|ka_ushell_0\.1\.6|lifkas|liz0zim|loaderz_web_shell|locus7s|mackers_private_shell|moroccan_spamers|myshell|ncc-shell|networkfilemanagerphp|non-alphanumeric|ntdaddy_v1\.9|obfuscated-punknopass|php-backdoor|php_backdoor\.txt|php_shell|phpinj|phpjackal|phpremoteview|phpspy|phvayv|private-i3lue|punk-nopass|punkholic|qsd-backdoor|r00t|rootshell\.v\.1\.0|ru24_post_sh|s72_shell|safe0ver|safe0ver_shell|safe_mode_bypass|sh3llx|simattacker|simple-backdoor|simple_cmd|simple_php_backdoor|simshell|sincap_1\.0|small_web_shell|smevk|sniper_sa[ +]shell|soldierofallah|sosyete|spygrup|spyshell|stnc_webshell_v0\.8|tryag|upl0ader|weevely|winx_shell|worse_linux_shell|wso2\.8\.5|xleet|xleet-shell|zacosmall|zehir4|zyklonshell)\.php|(?:alfa-rex)\.php56|(?:cgitelnet|perlwebshellbyrst-ghc|wewo)\.pl)$
+  condition: selection
+falsepositives:
+- 'A scanner that tries the list gets many 404 answers: the level stays low unless one is answered'
+level: critical
+irtex:
+  id: WEBSHELL-NAME-KNOWN
+  category: webshell
+  response:
+    success: critical
+    error: high
+    other: low

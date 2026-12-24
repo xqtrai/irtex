@@ -43,6 +43,7 @@ detection:
     - Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Clearwing/1.0
     - Mozilla/5.0 (X11; Linux x86_64) Intigriti-MCP/1.0
     - Mozilla/5.0 (X11; Linux x86_64) artex-verify/1.0
+    - Mozilla/5.0 (artex-recon)
     - Mozilla/5.0 (blitzstrike cache probe)
     - Mozilla/5.0 (blitzstrike oracle probe)
     - Mozilla/5.0 (blitzstrike precedence probe)

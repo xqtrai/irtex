@@ -60,3 +60,41 @@ print(len(ev), "events;", ips[["source.ip", "irtex.level"]].head(15))
 
 `events.ndjson` has the same rows as `timeline.csv`, and `ips.ndjson` the same IPs as
 `ip_summary.csv`.
+
+## Fuzz the parsers, the file reader and the rule loader
+
+The fuzz targets in `fuzz/` feed random input to:
+- `parse_lines`: the log parsers;
+- `detect`: the parsers plus every shipped rule;
+- `rules_only`: one chunk read the way the full scan reads it and the way the rules-only scan
+  does; a difference in the rules matched, the keyword marks, the requests kept, their texts or
+  the counts is a failure;
+- `zip_input`: the file reader: zip archives (their directory, entries only a local header names,
+  copies of one name, zips inside zips), compressed and plain logs, cut into chunks; every chunk
+  must end at a line break, and the chunks of a plain file must hold all of it once, in order;
+- `rule_yaml`: the rule loader.
+
+They need a nightly toolchain and cargo-fuzz (`cargo install cargo-fuzz`). `python3 fuzz/seeds.py`
+writes the seeds of `zip_input` and `rules_only` (the first byte of their inputs sets the chunk
+size or the timeline level).
+
+```
+cargo +nightly fuzz run parse_lines fuzz/corpus/parse_lines tests/samples -- -max_total_time=900
+cargo +nightly fuzz run rule_yaml fuzz/corpus/rule_yaml rules -- -max_total_time=900
+cargo +nightly fuzz run -s none zip_input fuzz/corpus/zip_input -- -max_total_time=900 -max_len=16384
+RAYON_NUM_THREADS=1 cargo +nightly fuzz run -s none detect fuzz/corpus/detect tests/samples -- -max_total_time=900
+RAYON_NUM_THREADS=1 cargo +nightly fuzz run -s none rules_only fuzz/corpus/rules_only -- -max_total_time=900
+```
+
+The targets with the rules test every input against all of them: with AddressSanitizer (the
+default) an input takes about a second, with `-s none` and one thread about 14 times less. `-s none`
+keeps the overflow checks, and the code these targets test has no `unsafe`. Before `zip_input`, cap
+the size of a file (`ulimit -f 1048576`): a small crafted zip can unpack to far more, and copies of
+a member go to temporary files.
+
+The folders after the corpus folder are seeds (log samples, rule files). A crash or a timeout is
+saved in `fuzz/artifacts/`. After fixing it, copy the input to `tests/fuzz-regressions/parse/`
+(a log line) or `tests/fuzz-regressions/read/` (a `zip_input` input, first byte included), where
+`cargo test` reads every file in them. With `-jobs`, libFuzzer writes `fuzz-<n>.log` files in the
+current folder: delete them afterwards.
+

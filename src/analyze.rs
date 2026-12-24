@@ -187,6 +187,223 @@ fn hash_str(s: &str) -> u64 {
     h.finish()
 }
 
+/// The decoded path of a URL as the soft 404 test sees it: lower case, without the query, "/"
+/// when empty; and the length of the raw path (before "?").
+pub fn soft_path(raw: &str) -> (String, u32) {
+    let rawpath_len = raw.find('?').unwrap_or(raw.len()) as u32;
+    let dec = util::url_decode_full(raw).to_ascii_lowercase();
+    let path = dec.split('?').next().unwrap_or("").to_string();
+    (if path.is_empty() { "/".to_string() } else { path }, rawpath_len)
+}
+
+/// The top folder of a path, for counting how many folders an answer size spans (0 for a path
+/// directly under the root).
+pub fn top_dir(p: &str) -> u64 {
+    let rest = p.trim_start_matches('/');
+    if rest.contains('/') {
+        hash_str(rest.split('/').next().unwrap_or(""))
+    } else {
+        0
+    }
+}
+
+/// The path, as a number: two different paths get different numbers (64 bits).
+pub fn path_key(p: &str) -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = ahash::RandomState::with_seeds(5, 6, 7, 8).build_hasher();
+    h.write(p.as_bytes());
+    h.finish()
+}
+
+/// One 2xx answer (not HEAD, size logged) as the streamed soft 404 test sees it: host, size, raw
+/// path length, path, its top folder and its length; `n` answers like it.
+#[derive(Clone, Copy, Debug)]
+pub struct SoftSeen {
+    pub host: u32,
+    pub bytes: i64,
+    pub rawlen: u32,
+    pub path: u64,
+    pub topdir: u64,
+    pub len: u32,
+    pub n: u32,
+}
+
+/// Distinct paths, top folders and path lengths of one group of answers, each kept only up to
+/// the count the soft 404 test asks for (it asks only whether there are enough).
+enum Few {
+    One { path: u64, dir: u64, len: u32, answers: u32 },
+    Many(Box<FewSets>),
+}
+
+struct FewSets {
+    paths: Vec<u64>,
+    dirs: Vec<u64>,
+    lens: Vec<u32>,
+    answers: u64,
+}
+
+/// How many distinct paths, top folders and path lengths the test needs.
+#[derive(Clone, Copy)]
+struct Need {
+    paths: usize,
+    dirs: usize,
+    lens: usize,
+}
+
+impl FewSets {
+    fn add(&mut self, path: u64, dir: u64, len: u32, n: u64, need: Need) {
+        self.answers += n;
+        if self.paths.len() < need.paths && !self.paths.contains(&path) {
+            self.paths.push(path);
+        }
+        if self.dirs.len() < need.dirs && !self.dirs.contains(&dir) {
+            self.dirs.push(dir);
+        }
+        if self.lens.len() < need.lens && !self.lens.contains(&len) {
+            self.lens.push(len);
+        }
+    }
+    fn union(&mut self, o: &Few, need: Need) {
+        match o {
+            Few::One { path, dir, len, answers } => self.add(*path, *dir, *len, *answers as u64, need),
+            Few::Many(m) => {
+                self.answers += m.answers;
+                for p in &m.paths {
+                    if self.paths.len() < need.paths && !self.paths.contains(p) {
+                        self.paths.push(*p);
+                    }
+                }
+                for d in &m.dirs {
+                    if self.dirs.len() < need.dirs && !self.dirs.contains(d) {
+                        self.dirs.push(*d);
+                    }
+                }
+                for l in &m.lens {
+                    if self.lens.len() < need.lens && !self.lens.contains(l) {
+                        self.lens.push(*l);
+                    }
+                }
+            }
+        }
+    }
+    fn enough(&self, need: Need) -> bool {
+        self.paths.len() >= need.paths && self.dirs.len() >= need.dirs && self.lens.len() >= need.lens
+    }
+}
+
+impl Few {
+    fn add(&mut self, path: u64, dir: u64, len: u32, n: u32, need: Need) {
+        match self {
+            Few::One { path: p, dir: d, len: l, answers } => {
+                if *p == path {
+                    *answers = answers.saturating_add(n);
+                    return;
+                }
+                let mut m = FewSets { paths: vec![*p], dirs: vec![*d], lens: vec![*l], answers: *answers as u64 };
+                m.add(path, dir, len, n as u64, need);
+                *self = Few::Many(Box::new(m));
+            }
+            Few::Many(m) => m.add(path, dir, len, n as u64, need),
+        }
+    }
+    fn answers(&self) -> u64 {
+        match self {
+            Few::One { answers, .. } => *answers as u64,
+            Few::Many(m) => m.answers,
+        }
+    }
+    fn enough(&self, need: Need) -> bool {
+        match self {
+            Few::One { .. } => need.paths <= 1 && need.dirs <= 1 && need.lens <= 1,
+            Few::Many(m) => m.enough(need),
+        }
+    }
+}
+
+/// The soft 404 test of `analyze`, fed answer by answer while reading (the rules-only scan does
+/// not keep every request). It gives the same page sizes: the same 2xx size for enough paths in
+/// enough top folders of a host; or a size that grows with the URL, counting only answers whose
+/// size is not such a page already.
+#[derive(Default)]
+pub struct SoftStats {
+    /// (host, size) -> paths, folders
+    exact: AHashMap<(u32, i64), Few>,
+    /// (host, size - raw path length, raw path length) -> paths, folders, lengths; grouped by
+    /// the raw length so that answers of a fixed-size page can be left out at the end
+    echo: AHashMap<(u32, i64, u32), Few>,
+}
+
+/// The catch-all page sizes found: (host, size) and (host, size - raw path length).
+#[derive(Default)]
+pub struct SoftSets {
+    pub exact: AHashSet<(u32, i64)>,
+    pub echo: AHashSet<(u32, i64)>,
+    /// each page size with the number of answers it gave: host, size, whether it grows with the URL
+    pub pages: Vec<(u32, i64, bool, u64)>,
+}
+
+impl SoftSets {
+    /// Whether a 2xx answer of `bytes` from `host` for a URL whose raw path is `rawlen` long is the
+    /// catch-all page.
+    pub fn is_soft(&self, host: u32, status: u16, bytes: i64, rawlen: u32) -> bool {
+        (200..300).contains(&status) && bytes >= 0 && (self.exact.contains(&(host, bytes)) || self.echo.contains(&(host, bytes - rawlen as i64)))
+    }
+}
+
+impl SoftStats {
+    pub fn add(&mut self, x: &SoftSeen, th: &Thresholds) {
+        let need = Need { paths: th.softpage_paths, dirs: th.softpage_dirs, lens: 1 };
+        self.exact
+            .entry((x.host, x.bytes))
+            .and_modify(|f| f.add(x.path, x.topdir, x.len, x.n, need))
+            .or_insert(Few::One { path: x.path, dir: x.topdir, len: x.len, answers: x.n });
+        if x.bytes > 0 {
+            let need = Need { lens: 5, ..need };
+            self.echo
+                .entry((x.host, x.bytes - x.rawlen as i64, x.rawlen))
+                .and_modify(|f| f.add(x.path, x.topdir, x.len, x.n, need))
+                .or_insert(Few::One { path: x.path, dir: x.topdir, len: x.len, answers: x.n });
+        }
+    }
+
+    /// Groups held so far (for the memory it takes: about 60 bytes each).
+    pub fn groups(&self) -> usize {
+        self.exact.len() + self.echo.len()
+    }
+
+    pub fn finish(self, th: &Thresholds) -> SoftSets {
+        let need = Need { paths: th.softpage_paths, dirs: th.softpage_dirs, lens: 1 };
+        let mut pages = Vec::new();
+        let mut exact = AHashSet::new();
+        for (k, f) in &self.exact {
+            if f.enough(need) {
+                exact.insert(*k);
+                pages.push((k.0, k.1, false, f.answers()));
+            }
+        }
+        drop(self.exact);
+        // a size that grows with the URL: the answers of each raw path length together, without
+        // those of a fixed-size page found above
+        let need = Need { lens: 5, ..need };
+        let mut by: AHashMap<(u32, i64), FewSets> = AHashMap::new();
+        for ((h, e, rl), f) in &self.echo {
+            if exact.contains(&(*h, e + *rl as i64)) {
+                continue;
+            }
+            by.entry((*h, *e)).or_insert_with(|| FewSets { paths: Vec::new(), dirs: Vec::new(), lens: Vec::new(), answers: 0 }).union(f, need);
+        }
+        let mut echo = AHashSet::new();
+        for (k, f) in by {
+            if f.enough(need) {
+                echo.insert(k);
+                pages.push((k.0, k.1, true, f.answers));
+            }
+        }
+        pages.sort_by(|a, b| b.3.cmp(&a.3).then(a.0.cmp(&b.0)).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+        SoftSets { exact, echo, pages }
+    }
+}
+
 // ------------------------------------------------------------ results ----
 #[derive(Clone, Debug)]
 pub struct Finding {
@@ -457,20 +674,42 @@ impl<'a> Ctx<'a> {
     }
 }
 
-/// Runs every step. `ctx.rules` holds the detection rules followed by the behaviour rules.
-pub fn analyze(ctx: &Ctx) -> Analysis {
+/// Runs every step. `ctx.rules` holds the detection rules followed by the behaviour rules. Stops
+/// with an error between steps when the scan reached its memory limit (`res::check`).
+pub fn analyze(ctx: &Ctx) -> anyhow::Result<Analysis> {
     let events = ctx.events;
     let strings = ctx.strings;
     let n = events.len();
     let rx = UrlRx::new();
+    // the status line: each step adds its share of the stage's time; the per-IP step adds it IP by
+    // IP, by requests
+    let sh = crate::progress::shares(crate::progress::Stage::Analysis);
+    let t_an = std::time::Instant::now();
+    crate::progress::set_total(crate::progress::SHARE_UNITS);
+    // what step 0 added on the way (it tests every distinct URL)
+    let early0 = std::cell::Cell::new(0.0f64);
+    let step = |k: usize, name: &str| -> anyhow::Result<()> {
+        crate::progress::add_share(if k == 0 { (sh[0] - early0.get()).max(0.0) } else { sh[k] });
+        if std::env::var_os("IRTEX_TIMES").is_some() {
+            crate::progress::say(&format!("  analysis {name}: {:.2}s", t_an.elapsed().as_secs_f64()));
+        }
+        crate::res::check("running the behaviour checks")
+    };
 
     // 1. facts about every distinct URL
     let mut urls: Vec<u32> = events.par_iter().map(|e| sym_idx(e.url) as u32).collect();
     urls.par_sort_unstable();
     urls.dedup();
+    // most of the step's time goes to the regexes below, block by block
+    let per_block = sh[0] * 0.8 * 4096.0 / urls.len().max(1) as f64;
+    early0.set(per_block * urls.len().div_ceil(4096) as f64);
     let facts: Vec<(String, u32, u32)> = urls
         .par_iter()
-        .map(|u| {
+        .enumerate()
+        .map(|(k, u)| {
+            if k % 4096 == 0 {
+                crate::progress::add_share(per_block);
+            }
             let raw = strings.get(lasso::Key::try_from_usize(*u as usize).unwrap());
             let rawpath_len = raw.find('?').unwrap_or(raw.len()) as u32;
             let dec = util::url_decode_full(raw).to_ascii_lowercase();
@@ -542,6 +781,7 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
     drop(per);
     drop(facts);
     drop(url_path);
+    step(0, "url facts")?;
 
     // 2. soft 404: the same 2xx size for many paths in many top folders (per host); or a size that
     //    grows with the URL (pages that echo the path back)
@@ -600,6 +840,7 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
             }
         })
         .collect();
+    step(1, "soft 404")?;
 
     // 3. effective level of every rule hit
     let hits = ctx.hits;
@@ -611,6 +852,7 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
             hits.of(i).iter().map(move |x| rules[*x as usize].effective(r) as u8)
         })
         .collect();
+    step(2, "hit levels")?;
 
     // 4. group by IP
     let mut order: Vec<u32> = (0..n as u32).collect();
@@ -629,12 +871,18 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
         bounds.push((s, e));
         s = e;
     }
+    // IPs numbered in the order of their first request: the same numbers in every run (the
+    // string ids sorted on above depend on which thread read a value first)
+    let mut keyed: Vec<(u32, (usize, usize))> = bounds.par_iter().map(|&(s, e)| (*order[s..e].iter().min().unwrap(), (s, e))).collect();
+    keyed.par_sort_unstable_by_key(|k| k.0);
+    let bounds: Vec<(usize, usize)> = keyed.into_iter().map(|k| k.1).collect();
     let mut ip_of = vec![0u32; n];
     for (g, (s, e)) in bounds.iter().enumerate() {
         for k in *s..*e {
             ip_of[order[k] as usize] = g as u32;
         }
     }
+    step(3, "group by IP")?;
 
     // 5. what all IPs did, for "who else": scripts answered 2xx, user agents, flagged requests
     let gather = |pick: &(dyn Fn(usize) -> Option<u32> + Sync)| -> AHashMap<u32, (u32, Vec<u32>)> {
@@ -681,6 +929,7 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
             flagged_url_ips.insert(u, list);
         }
     }
+    step(4, "who else")?;
 
     // usual 2xx size per path, for LARGE-ANSWER
     let mut sz: Vec<(u32, i64)> = (0..n).into_par_iter().filter(|&i| is2(&events[i]) && !soft[i] && events[i].bytes >= 0).map(|i| (path_of[i], events[i].bytes)).collect();
@@ -716,13 +965,22 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
     let tool_ua = rules.iter().position(|r| r.id == "TOOL-UA").map(|x| x as u32);
     let intent_rule: Vec<bool> = rules.iter().map(|r| matches!(r.id.as_str(), "ARTEX-INTENT" | "ARTEX-INTENT-FILE")).collect();
     let secret_rule: Vec<u8> = rules.iter().map(|r| match r.id.as_str() { "SECRET-SEARCH" => 2, "PASSWORD-SEARCH" => 1, _ => 0 }).collect();
+    step(5, "usual sizes")?;
 
     // 6. every IP
     let shared = IpShared { ev_max: &ev_max, soft: &soft, path_of: &path_of, uflags: &uflags, paths: &paths, hit_lvl: &hit_lvl, script_ips: &script_ips, usual: &usual, ua_fam: &ua_fam, is_sqli: &is_sqli, cat_bit: &cat_bit, attack_cat: &attack_cat, ai_ua: &ai_ua, tool_ua, intent_rule: &intent_rule, secret_rule: &secret_rule };
     let per_ip: Vec<(IpInfo, Vec<(u32, u32, u8)>, Vec<(u32, String)>)> = bounds
         .par_iter()
-        .map(|(s, e)| analyze_ip(ctx, &shared, &order[*s..*e], *s))
+        .map(|(s, e)| {
+            let r = analyze_ip(ctx, &shared, &order[*s..*e], *s);
+            crate::progress::add_share(sh[6] * (e - s) as f64 / n.max(1) as f64);
+            r
+        })
         .collect();
+    if std::env::var_os("IRTEX_TIMES").is_some() {
+        crate::progress::say(&format!("  analysis per IP: {:.2}s", t_an.elapsed().as_secs_f64()));
+    }
+    crate::res::check("running the behaviour checks")?;
     let mut ips = Vec::with_capacity(per_ip.len());
     let mut extra_all: Vec<(u32, u32, u8)> = Vec::new();
     let mut notes: AHashMap<u32, String> = AHashMap::new();
@@ -766,9 +1024,10 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
     let mut softpages: Vec<SoftPage> = sp
         .into_iter()
         .map(|((h, b, echo), (cnt, ps, is))| {
-            let mut ex: Vec<String> = ps.iter().take(200).map(|p| paths[*p as usize].path.clone()).collect();
-            ex.sort();
-            ex.truncate(5);
+            // path numbers follow the sorted paths: the five lowest are the first five by name
+            let mut ids: Vec<u32> = ps.iter().copied().collect();
+            ids.sort_unstable();
+            let ex: Vec<String> = ids.iter().take(5).map(|p| paths[*p as usize].path.clone()).collect();
             let mut dirs: Vec<u64> = ps.iter().map(|p| paths[*p as usize].topdir).collect();
             dirs.sort_unstable();
             dirs.dedup();
@@ -776,10 +1035,151 @@ pub fn analyze(ctx: &Ctx) -> Analysis {
         })
         .collect();
     softpages.sort_by(|a, b| b.answers.cmp(&a.answers));
+    step(7, "extra and soft pages")?;
 
     let mut a = Analysis { path_of, paths, soft, softpages, hit_lvl, extra_off, extra, notes, label: vec![], level: vec![], order, ip_of, ips, script_ips, ua_ips, flagged_url_ips, ua_generic };
     a.relabel(ctx);
+    step(8, "relabel")?;
+    Ok(a)
+}
+
+/// The rules-only scan's analysis of the requests it kept (`ctx.events`): the effective level of
+/// each rule hit (with the catch-all pages found over every request), keyword hits, labels, and
+/// per IP its rules over the kept requests and its totals over every request. No behaviour
+/// checks: an IP's findings are only its keyword finding (and the IOC match the caller adds).
+pub fn rules_only(ctx: &Ctx, soft_sets: &SoftSets, rawlen: &[u32], totals: &AHashMap<Sym, crate::load::IpTotal>) -> Analysis {
+    let events = ctx.events;
+    let strings = ctx.strings;
+    let rules = ctx.rules;
+    let hits = ctx.hits;
+    let n = events.len();
+    let soft: Vec<bool> = (0..n).into_par_iter().map(|i| soft_sets.is_soft(sym_idx(events[i].host) as u32, events[i].status, events[i].bytes, rawlen[i])).collect();
+    let hit_lvl: Vec<u8> = (0..n)
+        .into_par_iter()
+        .flat_map_iter(|i| {
+            let r = resp_of(events[i].status, soft[i]);
+            hits.of(i).iter().map(move |x| rules[*x as usize].effective(r) as u8)
+        })
+        .collect();
+    // keyword hits, as in `analyze`
+    let kw_on = !ctx.kw_words.is_empty();
+    let kw_of = |i: usize| if kw_on { ctx.kw.get(i).copied().unwrap_or(crate::hunt::NO_KW) } else { crate::hunt::NO_KW };
+    let mut extra_off = Vec::with_capacity(n + 1);
+    let mut extra = Vec::new();
+    let mut notes: AHashMap<u32, String> = AHashMap::new();
+    extra_off.push(0u32);
+    for i in 0..n {
+        let k = kw_of(i);
+        if k != crate::hunt::NO_KW {
+            extra.push((ctx.b(B::Keyword), ctx.kw_level as u8));
+            notes.insert(i as u32, format!("keyword: {}", ctx.kw_words[k as usize]));
+        }
+        extra_off.push(extra.len() as u32);
+    }
+    // IPs numbered by their first kept request; the requests of an IP in time order
+    let mut num: AHashMap<Sym, u32> = AHashMap::new();
+    let mut ip_of = Vec::with_capacity(n);
+    for e in events {
+        let k = num.len() as u32;
+        ip_of.push(*num.entry(e.ip).or_insert(k));
+    }
+    drop(num);
+    let mut order: Vec<u32> = (0..n as u32).collect();
+    order.par_sort_unstable_by_key(|&i| (ip_of[i as usize], events[i as usize].ts, i));
+    let mut bounds = Vec::new();
+    let mut s = 0;
+    while s < n {
+        let g = ip_of[order[s] as usize];
+        let mut e = s + 1;
+        while e < n && ip_of[order[e] as usize] == g {
+            e += 1;
+        }
+        bounds.push((s, e));
+        s = e;
+    }
+    let cat_bit: Vec<u16> = rules.iter().map(|r| 1u16 << category_rank(&r.category).min(15)).collect();
+    let ips: Vec<IpInfo> = bounds
+        .par_iter()
+        .map(|&(s, e)| {
+            let idx = &order[s..e];
+            let first_e = &events[idx[0] as usize];
+            let last_ts = events[*idx.last().unwrap() as usize].ts;
+            let t = totals.get(&first_e.ip).copied();
+            let mut info = IpInfo {
+                ip: Some(first_e.ip),
+                addr: crate::net::ip_u128(strings.get(first_e.ip)),
+                start: s,
+                n: t.map(|t| t.n as usize).unwrap_or(idx.len()),
+                first: t.map(|t| t.first).unwrap_or(first_e.ts),
+                last: t.map(|t| t.last).unwrap_or(last_ts),
+                level: -1,
+                ..Default::default()
+            };
+            // rules per IP, as in `analyze` (without the behaviour hits)
+            let mut agg: AHashMap<u32, RuleAgg> = AHashMap::new();
+            for &i in idx {
+                let iu = i as usize;
+                let e = &events[iu];
+                let s0 = hits.off[iu] as usize;
+                let mut evmax = -1i8;
+                for (k, r) in hits.of(iu).iter().enumerate() {
+                    let l = hit_lvl[s0 + k];
+                    let a = agg.entry(*r).or_insert(RuleAgg { rule: *r, hits: 0, max: -1, success: 0, first: e.ts, last: e.ts });
+                    a.hits += 1;
+                    a.max = a.max.max(l as i8);
+                    a.last = e.ts;
+                    if is2(e) && !soft[iu] {
+                        a.success += 1;
+                    }
+                    if l >= Level::Low as u8 {
+                        info.cats |= cat_bit[*r as usize];
+                    }
+                    evmax = evmax.max(l as i8);
+                }
+                if evmax >= Level::Low as i8 {
+                    info.flagged += 1;
+                }
+            }
+            let mut rl: Vec<RuleAgg> = agg.into_values().collect();
+            rl.sort_by(|a, b| b.max.cmp(&a.max).then(b.hits.cmp(&a.hits)).then(a.rule.cmp(&b.rule)));
+            info.rules = rl;
+            // the keyword finding (every request with a keyword was kept)
+            if kw_on {
+                let mut words: Vec<u16> = Vec::new();
+                let (mut c, mut f, mut l) = (0u64, i64::MAX, i64::MIN);
+                for &i in idx {
+                    let k = kw_of(i as usize);
+                    if k != crate::hunt::NO_KW {
+                        words.push(k);
+                        c += 1;
+                        f = f.min(events[i as usize].ts);
+                        l = l.max(events[i as usize].ts);
+                    }
+                }
+                if c > 0 {
+                    words.sort_unstable();
+                    words.dedup();
+                    let w: Vec<&str> = words.iter().take(10).map(|k| ctx.kw_words[*k as usize].as_str()).collect();
+                    info.findings.push(Finding { rule: ctx.b(B::Keyword), level: ctx.kw_level, detail: format!("{} with keyword{} {}", util::plural(c as usize, "request"), if w.len() == 1 { "" } else { "s" }, w.join(", ")), first: f, last: l, count: c });
+                }
+            }
+            info
+        })
+        .collect();
+    let softpages: Vec<SoftPage> = soft_sets
+        .pages
+        .iter()
+        .map(|&(h, b, echo, answers)| SoftPage { host: lasso::Key::try_from_usize(h as usize).unwrap(), bytes: b, echo, answers, paths: 0, dirs: 0, ips: 0, examples: Vec::new() })
+        .collect();
+    let mut a = Analysis { path_of: Vec::new(), paths: Vec::new(), soft, softpages, hit_lvl, extra_off, extra, notes, label: vec![], level: vec![], order, ip_of, ips, script_ips: AHashMap::new(), ua_ips: AHashMap::new(), flagged_url_ips: AHashMap::new(), ua_generic: AHashSet::new() };
+    a.relabel(ctx);
     a
+}
+
+/// An IP that is not among the kept requests but matched an IOC (the caller adds the match), so
+/// that its finding is in the timeline as with a full scan.
+pub fn ip_from_totals(ip: Sym, addr: u128, t: &crate::load::IpTotal) -> IpInfo {
+    IpInfo { ip: Some(ip), addr: Some(addr), n: t.n as usize, first: t.first, last: t.last, level: -1, ..Default::default() }
 }
 
 struct IpShared<'a> {
@@ -1588,7 +1988,7 @@ fn analyze_ip(ctx: &Ctx, sh: &IpShared, idx: &[u32], start: usize) -> (IpInfo, V
     // accounts: abused when the IP attacked, guessed passwords, or got in after failures
     if attacked || sevauth.is_some() || after_fail > 0 {
         let mut ac: Vec<_> = acct.iter().collect();
-        ac.sort_by(|a, b| b.1 .0.cmp(&a.1 .0));
+        ac.sort_by(|a, b| b.1 .0.cmp(&a.1 .0).then_with(|| strings.get(*a.0).cmp(strings.get(*b.0))));
         for (u, (c, f, l)) in ac.into_iter().take(20) {
             find(B::AccountAbuse, Level::High, format!("account {}", util::printable(strings.get(*u))), *f, *l, *c as u64);
         }
@@ -1601,16 +2001,16 @@ fn analyze_ip(ctx: &Ctx, sh: &IpShared, idx: &[u32], start: usize) -> (IpInfo, V
 
     // tables
     let mut v: Vec<(Sym, u32)> = uas.into_iter().collect();
-    v.sort_by(|a, b| b.1.cmp(&a.1).then(sym_idx(a.0).cmp(&sym_idx(b.0))));
+    v.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| strings.get(a.0).cmp(strings.get(b.0))));
     info.nua = v.len() as u32;
     info.top_ua = v.first().map(|x| x.0);
     v.truncate(50);
     info.uas = v;
     let mut m: Vec<(Sym, u32)> = meth.into_iter().collect();
-    m.sort_by(|a, b| b.1.cmp(&a.1));
+    m.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| strings.get(a.0).cmp(strings.get(b.0))));
     info.methods = m;
     let mut h: Vec<(Sym, u32)> = hosts.into_iter().collect();
-    h.sort_by(|a, b| b.1.cmp(&a.1));
+    h.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| strings.get(a.0).cmp(strings.get(b.0))));
     h.truncate(20);
     info.hosts = h;
     info.nurls = urls.len() as u32;
@@ -1785,7 +2185,9 @@ impl Analysis {
         }
         let mut cl: Vec<Vec<u32>> = members.into_values().filter(|v| v.len() >= 2).collect();
         let key = |v: &Vec<u32>| v.iter().map(|i| (self.ips[*i as usize].level, (self.ips[*i as usize].score * 10.0) as i64)).max().unwrap();
-        cl.sort_by(|a, b| key(b).cmp(&key(a)).then(b.len().cmp(&a.len())));
+        // equal clusters keep the order of their lowest address, not the hash map's (same on every run)
+        let low = |v: &Vec<u32>| v.iter().map(|i| self.ips[*i as usize].addr).min().unwrap();
+        cl.sort_by(|a, b| key(b).cmp(&key(a)).then(b.len().cmp(&a.len())).then(low(a).cmp(&low(b))));
         for x in self.ips.iter_mut() {
             x.cluster = 0;
         }

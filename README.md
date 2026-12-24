@@ -2,12 +2,12 @@
 
 **Incident response triage for web access logs, built for AI agent attacks.**
 
-![version](https://img.shields.io/badge/version-0.2.0--alpha-orange)
+![version](https://img.shields.io/badge/version-0.3.0--alpha-orange)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 ![language](https://img.shields.io/badge/built%20with-Rust-b7410e)
 
-> **0.2.0-alpha "Battlefield Tested".** An early release, tested against the December 2026 NemesIIS wave. Formats, rules and outputs work and are
+> **0.3.0-alpha "Light Footprint".** An early release: scans that are safe on live servers and big cases, and rule updates between releases. Formats, rules and outputs work and are
 > tested (`irtex validate`), but option names and output columns can still change before 1.0.
 > Confirm findings on the affected hosts. Issues and rule contributions are welcome.
 
@@ -22,8 +22,8 @@ exploitation, account abuse and, above all, the data they take.
   spraying and scanning.
 - **Threat intelligence.** IOC IPs, networks and ASNs, including offensive.agency's lists of hosts
   that run attack agents.
-- **Rules apart from the engine**, in Sigma format: IRTEX, ThreatDefence, SigmaHQ and OWASP CRS
-  rules, with CISA KEV flags, updated on their own.
+- **Rules apart from the engine**, in Sigma format: IRTEX, ThreatDefence, CrowdSec, SigmaHQ and OWASP
+  CRS rules, with CISA KEV flags, updated on their own.
 - **Outputs for people and machines.** A summary, a timeline and per-IP reports for analysts;
   CSV for spreadsheets; JSON for a SIEM, Elastic or a notebook.
 - **Evidence-safe.** Read-only on logs and offline by default. An audit log records every file
@@ -37,6 +37,8 @@ irtex scan /cases/web01/logs -w -p core            # no questions
 irtex scan /cases/web01/logs -w -p essential       # only the most important outputs
 irtex scan /cases/web01/logs -w --json             # also JSON for a SIEM or a notebook
 irtex scan logs -w --ip 203.0.113.7,198.51.100.0/24 --from 2026-12-01 --to "2026-12-03 12:00"
+irtex scan D:\inetpub\logs -w --resources min      # on a busy server: one core, lowest priority
+irtex scan /cases/archive.zip -w -p quick           # rules only: a fast timeline of every match
 irtex validate                                     # prove every rule and log format works
 ```
 
@@ -187,8 +189,8 @@ UserAgent, IPLevel, IOC, Category, User, Referer, MoreRules, Note, Extra, IPFind
 TimeTaken, XFF, CVE, OWASP, Ruleset, Kind, LogFile, Line`. `Extra` holds the important fields of
 custom formats and Zeek (`name=value; ...`).
 
-The label is the matching rule with the highest level, then priority (IRTEX > ThreatDefence > SigmaHQ
-> CRS; rules with a CVE first), then phase (ioc, webshell, exfil, collection, exploit, creds,
+The label is the matching rule with the highest level, then priority (IRTEX > ThreatDefence > CrowdSec >
+SigmaHQ > CRS; rules with a CVE first), then phase (ioc, webshell, exfil, collection, exploit, creds,
 agentic, c2, recon). Every other match is in `MoreRules` as `ID(level)`.
 
 In the timeline, group by `ClientIP` or `RuleTitle`, filter `Level` and `Response`, and use
@@ -261,6 +263,8 @@ rules/
                   campaigns/ (operations that reuse one payload across many exploits: TDGate)
   threatdefence/  github.com/ThreatDefence/agentic-attack-detections (Sigma web/proxy rules, plus
                   rules generated from its indicators)
+  crowdsec/       CrowdSec appsec virtual patches for CVEs, converted: only rules whose
+                  conditions an access log shows (URL, query, method, user agent, referrer)
   sigmahq/        SigmaHQ web rules (web, emerging threats, threat hunting)
   crs/pl1, pl2    OWASP Core Rule Set, converted to Sigma (rules that fit a log line)
   local/          yours (any folder name works; it becomes the ruleset name)
@@ -300,8 +304,9 @@ List the rules a profile selects with `irtex list-rules -p core`. List the profi
 
 | Profile | Rules |
 |---|---|
-| `essential` | MEDIUM and above from IRTEX + ThreatDefence + SigmaHQ, brief output (the most important outputs only) |
-| `core` | IRTEX + ThreatDefence + SigmaHQ (recommended) |
+| `essential` | MEDIUM and above from IRTEX + ThreatDefence + CrowdSec + SigmaHQ, brief output (the most important outputs only) |
+| `core` | IRTEX + ThreatDefence + CrowdSec + SigmaHQ (recommended) |
+| `quick` | the core rules only, without the behaviour checks: timeline, rule table and summary, little memory (see [Big cases and live servers](#big-cases-and-live-servers)) |
 | `coreplus` | core + CRS paranoia level 1 |
 | `all` | everything: CRS paranoia level 2, proxy rules, noisy rules |
 | `agentic` | agentic, exfil, collection, webshell, creds, c2, ioc categories |
@@ -325,6 +330,7 @@ Add your own profiles in `config/profiles.yaml`. You can change rule levels
 | DIVD-2026-00014 forensics report (Merlon) | ARTEX-INTENT-FILE (loot written to the web root and downloaded: i13129_users.jsonl, i93_<hex>.out), SECRET-SEARCH / PASSWORD-SEARCH / SECRET-HUNT (ticket search for id_rsa, secret_key_base...), PLUGIN-UPLOAD (Zammad package, Atlassian plugin), zz markers and fake accounts in ARTEX-INTENT, IOC 98.98.124.175 |
 | Wiz, Intent IDs (2026-12) and Agentic attacks in the wild | ARTEX-INTENT and INTENT-IDS (i<N> with an anchor word; linking rotating IPs), 74 IOC IPs with their role and dates |
 | thelocalh0st, Manifold, Gabriel Abdelgawad, ThreatDefence article | TESTER-UA (authorized-pentest/..., ArtExVerify/1.0), REFUSED-SWEEP, METHOD-SWEEP, XFF-ROTATION (Eye Security case), rate-limit hopping |
+| VulnCheck, Hunting for ARTEX (2026-12) | `artx` markers in ARTEX-PROBE, ARTEX-INTENT and ARTEX-UA (echo markers, result files, Ray job names, user agents), the `ai-mass-rce` user agent |
 | Unit 42, CERT Polska, FBI FLASH 261113, Okta, InfraWatch, Aikido, Andrew Baker | IOC IPs (Unit 42), user agents already covered (Mozilla/5.0 (ARTEX), CyberStrikeAI-WebShell), context for levels |
 | Raven-Gt ai-agent-attack-signatures (MIT part), Cyfar | AI-PENTEST-SIGNATURE (RedAmon, Zen-AI-Pentest user agents, Cybermes not-found canary), RECON-WORD-UA |
 | Bitdefender, Microsoft, Elastic Security Labs, responder.training (NemesIIS, 2026-12) | NemesIIS rules above; ARTEX and other agentic frameworks drove part of the wave (Bitdefender: about one in seven victims, the first ARTEX-style deployment 4 h 25 min after the first exploit) |
@@ -342,7 +348,8 @@ Add your own profiles in `config/profiles.yaml`. You can change rule levels
 ### Updating rules and intelligence
 
 ```
-python3 tools/irtex_update.py                  # sigmahq threatdefence crs kev asn offensiveagency
+python3 tools/irtex_update.py                  # irtex sigmahq threatdefence crs crowdsec kev asn offensiveagency
+python3 tools/irtex_update.py irtex            # only IRTEX's own newest rules
 python3 tools/irtex_update.py crs kev          # some of them
 python3 tools/irtex_update.py kevcoverage      # only the KEV coverage report, no download
 python3 tools/irtex_update.py --from-dir DIR   # offline, from copies you downloaded
@@ -351,6 +358,15 @@ python3 tools/irtex_update.py --from-dir DIR   # offline, from copies you downlo
 The update script needs Python 3.8+, PyYAML and git (it falls back to GitHub tarballs). It is the
 only part that goes online. A scan never does, unless you ask for the offensive.agency lookup.
 Run `irtex validate` after an update: it shows at once if a new rule cannot fire.
+
+**IRTEX's own rules between releases.** New detections, such as rules for a vulnerability exploited
+this week, are published in this repository before the next release. `irtex_update.py irtex`
+replaces `rules/irtex/` and `iocs/irtex_builtin.csv` with the newest versions. It checks each rule
+with the `irtex` binary next to `rules/`: a rule written for a newer IRTEX that this version cannot
+load keeps its installed copy (or is left out if it is new), and the script says which. The
+previous files are kept in `backup/irtex-<date>/`; copy them back to undo the update. Keep rules of
+your own in `rules/local/`, never in `rules/irtex/`, which the update replaces. In a git clone of
+this repository the `irtex` source does nothing: use `git pull`.
 
 ### What the CISA KEV catalog does
 
@@ -363,7 +379,7 @@ wild, but not what an exploit looks like in a log, so syncing it adds no rule. A
 - select the `kev` profile (rules whose CVE is in the catalog).
 
 New detections come from rules. Most arrive with the rule sources: SigmaHQ's emerging-threats
-rules, ThreatDefence and CRS. For the rest, the updater writes a coverage report after every KEV
+rules, ThreatDefence, CrowdSec and CRS. For the rest, the updater writes a coverage report after every KEV
 sync:
 
 - `kev/coverage.csv`: every KEV CVE, whether it looks web-facing (by its CWE and description),
@@ -394,7 +410,7 @@ python3 tools/irtex_update.py offensiveagency     # also part of a plain `irtex_
 The download sends nothing about your logs; the scan matches locally.
 
 **Bundled snapshot.** Each IRTEX release ships a snapshot of these lists (`iocs/offensive_agency.csv`
-and `rules/offensiveagency/oa-domain.yml`; the 0.2.0-alpha snapshot is from 2026-12-13), so a scan
+and `rules/offensiveagency/oa-domain.yml`; the 0.3.0-alpha snapshot is from 2026-12-24), so a scan
 matches known agent hosts even if you never run the updater. The lists change daily, so run
 `irtex_update.py offensiveagency` before a case for the newest entries. Offline: put the `api/v1/hosts`
 pages (`hosts1.json`, `hosts2.json`, ...; follow `meta.next`), or `ips.txt`, and `domains.txt` in `DIR/offensive-agency/` and run
@@ -431,6 +447,63 @@ For example, the requests of one attacker IP in a two-day window, with their ses
 ```
 irtex scan logs -w --ip 203.0.113.7 --from 2026-12-01 --to 2026-12-02 --keyword probe7731
 ```
+
+## Big cases and live servers
+
+IRTEX is often run on the server whose logs it reads, next to services that must keep running.
+So a scan uses only part of the machine by default, and never more memory than its limit:
+
+| `--resources` | Cores | Priority | Memory limit |
+|---|---|---|---|
+| `min` | one | lowest CPU and disk priority | a quarter of the RAM free at start |
+| `standard` (default) | half | below-normal CPU, low disk priority | half of the RAM free at start |
+| `max` | all | normal | 90% of the RAM free at start |
+
+The results are the same at every level; only the time differs. `--max-memory 4G` sets a limit of
+your own and `--threads N` the number of worker threads. On Windows, `min` and `standard` also give
+the scan low memory priority, so Windows takes memory back from IRTEX before other programs.
+
+When a scan reaches its limit, it stops cleanly instead of pushing the machine into swapping. It
+writes audit.log (the files found and how far it got), says about how much memory the whole scan
+would need, and suggests what to do: `--rules-only`, a higher level, or fewer files per scan.
+The limit counts the memory IRTEX really holds in RAM (on Windows, the working set Task Manager
+shows). A scan at one of the levels also stops when other programs leave the machine almost out of
+free RAM (under 3% of the RAM, at most 1 GB). On Windows every scan also stops when the system is
+close to running out of memory to hand out.
+
+**Status line.** While it runs, IRTEX shows one line with the stage, the memory in use (and its
+limit) and the time left:
+
+```
+[#####.......]  41%  reading 4.1 GB of 10.0 GB  RAM 2.3 GB of 7.5 GB  about 3 min left
+```
+
+In a narrow window the memory limit, the bar and then the memory are left out; the time left
+always shows. It is estimated from the size of the logs and the speed so far, and gets better as
+the scan goes on. When the console output goes to a file, a progress line is written every 30
+seconds instead. `-q` turns it off.
+
+**Rules only.** `--rules-only` (or the profile `quick`) checks each request against the rules as it
+is read and keeps only the matches, so the memory needed stays about the same however big the logs
+are. It writes timeline.csv, detections_by_rule.csv, a short summary.txt (the rules that matched
+and the IPs with the worst matches), files.csv and audit.log. There are no behaviour checks, so no
+IP table, IP reports or stacking. Use it for a fast first look at a big case, or when a full scan
+does not fit in memory. Its timeline rows are the same rule matches a full scan finds (a test
+checks this). With `--full-timeline` every request is kept, and memory grows with the logs again.
+
+Measured on a machine with 4 cores and 15 GB of RAM, 42.7 million generated IIS requests (11 GB of
+logs in one zip, `core` rules):
+
+| Scan | Time | Peak memory |
+|---|---|---|
+| IRTEX 0.2.0 (all cores) | 140 s | 7.7 GB |
+| full scan, `--resources max` | 130 s | 7.6 GB |
+| full scan, `standard` (default) | 196 s | 7.4 GB |
+| `--rules-only --resources max` | 61 s | 1.2 GB |
+| `--rules-only`, `standard` | 97 s | 0.9 GB |
+
+With `--rules-only --resources min`, 17 million requests (4.4 GB of IIS logs) took 79 s on one
+core with 0.5 GB of memory.
 
 ## Custom log formats
 
@@ -492,13 +565,18 @@ be triggered and is listed as NOT GENERATED.
 | `--min-rule-level`, `--crs-paranoia`, `--noisy` | Tune the selection |
 | `--glob '*.txt'` | Read files with other names |
 | `--all-ips` | Every IP in ip_summary.csv |
-| `--threads N` | Worker threads (default: all cores) |
+| `--resources min\|standard\|max` | How much of the machine a scan may use (default standard), see [Big cases and live servers](#big-cases-and-live-servers) |
+| `--max-memory 4G` | Memory limit instead of the level's share of the free RAM |
+| `--rules-only` | The rules only, without the behaviour checks: fast, and little memory (also `-p quick`) |
+| `--threads N` | Worker threads (default: set by `--resources`) |
 
 ## Speed
 
-On 4 cores, 4.5 million requests (1.3 GB, three formats) take about 18 seconds end to end, with
-2 GB of memory, using the `coreplus` profile. Run
-`python3 tests/gen_logs.py DIR --scale 25` to try it yourself (see [docs/TESTING.md](docs/TESTING.md)).
+On 4 cores with `--resources max`, 7.2 million requests (2.2 GB, three formats) take about 29
+seconds end to end, with 3.4 GB of memory, using the `core` profile. At the default level (two of
+the four cores) they take about 36 seconds. Run `python3 tests/gen_logs.py DIR --scale 40` to try
+it yourself (see [docs/TESTING.md](docs/TESTING.md)). For bigger cases see
+[Big cases and live servers](#big-cases-and-live-servers).
 
 ## Building
 
@@ -511,8 +589,9 @@ cargo test --release                                    # unit tests
 tools/package.sh                                        # release bundles in dist/
 ```
 
-The binary looks for `rules/` next to itself (or up to three folders above, or in the current
-folder). Pass `-r` otherwise.
+The binary looks for `rules/` next to itself (or up to three folders above). It does not look in
+the current folder, so a `rules/` folder inside the evidence is never used by accident. Pass `-r`
+otherwise.
 
 ## Safety
 
@@ -526,13 +605,28 @@ that:
   `tools/irtex_update.py` is the only part that downloads, and only when you run it, over HTTPS
   with certificate checks.
 - **Nothing in a log or a rule is executed.** Rules are data: strings and regular expressions.
-  The regex engine runs in linear time, and the few look-around patterns have a backtracking limit,
-  so a hostile rule or log line cannot hang a scan.
+  The regex engine runs in linear time. The shipped rules use no look-around; a look-around
+  pattern in your own rules has a backtracking limit, and a value that reaches it counts as a match
+  and is reported on the console and in audit.log rather than passing unseen. Rule and config files
+  are read with limits on size, nesting and YAML aliases, so a hostile rule file is skipped with a
+  warning instead of using up memory.
+- **One bad line does not stop a scan.** If a parser bug trips on a line, that line is skipped,
+  listed in audit.log with the note `[parser error]`, and the scan goes on. The parsers and the rule
+  loader are fuzzed (`fuzz/`); inputs that once crashed them are kept as tests.
+- **Links are not followed.** Inside a folder given to scan, symbolic links (to files or folders)
+  are listed in audit.log as not read, so a link cannot pull in files from outside the evidence,
+  a device or a loop. Give the target on the command line to read it.
 - **Safe outputs.** In the CSV files, any cell from the logs that a spreadsheet would run as a
   formula (it starts with `=`, `+`, `@`, a tab, or `-` followed by more than a number) starts with
   a `'`. Remove that first character to get the logged value. Control characters are written as
-  `\xNN`, so terminal escape codes in a user agent or URL cannot act when you print a report.
+  `\xNN` and invisible characters that reorder or hide text (bidirectional overrides, zero-width
+  characters) as `\u{NNNN}`, so terminal escape codes or a reversed file name in a user agent, URL,
+  host or user name cannot act or mislead when you print a report.
   Per-IP folder names keep only letters, digits, `.` and `-`.
+- **Gentle on a live server.** By default a scan uses half the cores at below-normal CPU and low
+  disk priority, and stops cleanly at a memory limit (half the RAM free at start) rather than
+  starving other services. `--resources min` uses one core at the lowest priority. See
+  [Big cases and live servers](#big-cases-and-live-servers).
 - **Bounded memory on hostile files.** Compressed files and zip members are streamed (a zip inside
   a zip goes to a temporary file, which is deleted after). A run of more than 16 MB without a line
   break (a decompression bomb, or a file that is not a log) is skipped with a warning. A zip member
@@ -541,11 +635,17 @@ that:
 - **Safe updates.** The updater extracts only plain files from downloaded archives, never links or
   paths outside its work folder. It checks the offensive.agency lists (valid IPs and domain names
   only, no HTML or truncated answers) before using them.
-- **Reproducible findings.** The same logs and rules give the same ranks, levels, scores, clusters
-  and timeline rows on every run. Example lists such as `ExampleIPs` can show a different sample of
-  equal entries from run to run.
-- **Not code-signed.** The release binaries are built from this source but are not signed. Build
-  them yourself (see Building) if your policy requires it.
+- **Reproducible results.** The same logs and rules give the same outputs on every run and at
+  every `--resources` level, down to the order of equal entries. Only the times and the memory
+  figures in the headers differ.
+- **Reporting a problem.** See [SECURITY.md](SECURITY.md).
+- **Not code-signed.** The release binaries are built from this source but are not signed yet.
+  Build them yourself (see Building) if your policy requires it. On Windows 11 with Smart App
+  Control on, Windows blocks an unsigned `irtex.exe` it does not know yet (the Code Integrity log
+  says it "did not meet the Enterprise signing level requirements"), and it has no way to allow a
+  single file. Building it yourself does not help there, as Smart App Control also blocks
+  unsigned programs you compile. On such a machine, run the Linux build in WSL, or use a machine
+  where Smart App Control is off. Signed Windows builds are planned.
 
 ## Limits
 
@@ -568,22 +668,27 @@ that:
 - A raw line break (LF or CR LF) inside a URL splits a request over several log lines. IRTEX joins
   such lines back onto the request (up to 256 lines or 1 MB) and counts them in summary.txt. A
   record that never completes, for example a log cut mid-request, stays unreadable.
+- A full scan keeps every request in memory for the behaviour checks, so its memory grows with
+  the logs (about 0.2 GB per million requests). On a 16 GB laptop with 9 GB free, that is about
+  20 million requests at the default level and 40 million with `--resources max`. For a case too
+  big for the machine, use `--rules-only` or scan a part at a time.
 - An IIS W3C log needs its `#Fields:` line. A file cut out of the middle of a log, without the
   header lines, is not read: put the header line of the original file back on top.
 
 ## Roadmap
 
-0.2.0-alpha is an early release. The next releases will focus on:
+0.3.0-alpha is an early release. The next releases will focus on:
 
 | Area | Plan |
 |---|---|
 | Velociraptor | An artifact that runs IRTEX on endpoints through the Velociraptor agent and collects the results (the JSON output is the exchange format), so web servers across a fleet can be triaged at once |
 | Notebooks | Jupyter notebooks that aggregate the JSON outputs of many scans: across servers and cases, timelines, IP and cluster views, exfiltration totals |
 | GUI | A graphical interface on top of the JSON outputs: run scans, browse timelines, IPs, findings and reports, and pivot between them |
-| Detection rules | More rules, starting with exploit rules for web-facing CISA KEV CVEs that have none yet (`kev/coverage_gaps.txt` lists them), and rules from new reporting |
+| Detection rules | More rules from new reporting, and exploit rules for more of the web-facing CISA KEV CVEs that have none yet (`kev/coverage_gaps.txt` lists them), where a web log can show the attack |
 | ARTEX and agent sources | Following new ARTEX reporting, frameworks and indicator feeds, and turning them into rules, behaviour checks and IOC sources |
 | Log anonymization | Best-effort anonymization of logs and outputs (client IPs, user names, hosts, tokens and other secrets in URLs), so samples and results can be shared with vendors, peers or the community |
 | AI for outputs | Local and cloud AI support to work with the results: summarize a case, explain an IP's attack chain, draft report text and answer questions about the findings. Local models keep the case data on your machine; cloud models are opt-in |
+| Signed Windows builds | A code-signing certificate for `irtex.exe`, so Windows Smart App Control and other application control policies let it run |
 | IP check integrations | Opt-in API integrations with IP reputation and threat intelligence services, to check the top IPs during a scan, next to the offensive.agency lookup |
 
 Suggestions and pull requests are welcome, especially rules (`irtex validate` must pass) and log

@@ -6,7 +6,7 @@
 
 use crate::matcher::{Matcher, Op, Src, View};
 use anyhow::{anyhow, bail, Result};
-use serde_yaml::Value;
+use serde_json::Value;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -131,6 +131,19 @@ impl Expr {
             Expr::Const(b) => *b,
         }
     }
+    /// Whether some request could make this `want`: a test of a field web logs never have is
+    /// a constant, so a rule built only on such tests can never match.
+    pub fn can_be(&self, want: bool) -> bool {
+        match self {
+            Expr::Atom(_) => true,
+            Expr::Const(b) => *b == want,
+            Expr::Not(e) => e.can_be(!want),
+            Expr::And(v) if want => v.iter().all(|e| e.can_be(true)),
+            Expr::And(v) => v.iter().any(|e| e.can_be(false)),
+            Expr::Or(v) if want => v.iter().any(|e| e.can_be(true)),
+            Expr::Or(v) => v.iter().all(|e| e.can_be(false)),
+        }
+    }
     pub fn atoms(&self, out: &mut Vec<u32>) {
         match self {
             Expr::Atom(a) => out.push(*a),
@@ -252,7 +265,7 @@ fn yaml_str(v: &Value) -> Option<String> {
 
 fn yaml_list(v: Option<&Value>) -> Vec<String> {
     match v {
-        Some(Value::Sequence(s)) => s.iter().filter_map(yaml_str).collect(),
+        Some(Value::Array(s)) => s.iter().filter_map(yaml_str).collect(),
         Some(x) => yaml_str(x).into_iter().collect(),
         None => vec![],
     }
@@ -385,7 +398,7 @@ impl<'a> Compiler<'a> {
         let fname = parts.next().unwrap_or("");
         let mods: Vec<String> = parts.map(|s| s.trim().to_ascii_lowercase()).collect();
         let values: Vec<Option<String>> = match val {
-            Value::Sequence(s) => s.iter().map(yaml_str).collect(),
+            Value::Array(s) => s.iter().map(yaml_str).collect(),
             Value::Null => vec![None],
             v => vec![yaml_str(v)],
         };
@@ -504,16 +517,16 @@ impl<'a> Compiler<'a> {
 
     fn selection(&mut self, v: &Value) -> Result<Expr> {
         match v {
-            Value::Mapping(m) => {
+            Value::Object(m) => {
                 let mut ands = Vec::new();
                 for (k, val) in m {
-                    let k = yaml_str(k).unwrap_or_default();
+                    let k = k.clone();
                     ands.push(self.field(&k, val)?);
                 }
                 Ok(if ands.len() == 1 { ands.pop().unwrap() } else { Expr::And(ands) })
             }
-            Value::Sequence(s) => {
-                if s.iter().all(|x| !x.is_mapping()) {
+            Value::Array(s) => {
+                if s.iter().all(|x| !x.is_object()) {
                     // keywords
                     return self.field("", v);
                 }
@@ -712,18 +725,18 @@ fn find_cves(text: &str) -> Vec<String> {
 
 #[allow(clippy::too_many_arguments)]
 fn compile_rule(doc: &Value, path: &Path, root: &Path, atoms: &mut Vec<AtomDef>, kev: &HashMap<String, KevInfo>) -> Result<Option<Rule>> {
-    let m = doc.as_mapping().ok_or_else(|| anyhow!("not a mapping"))?;
-    let g = |k: &str| m.get(Value::String(k.into()));
+    let m = doc.as_object().ok_or_else(|| anyhow!("not a mapping"))?;
+    let g = |k: &str| m.get(k);
     if g("correlation").is_some() {
         return Ok(None);
     }
-    let Some(det) = g("detection").and_then(|d| d.as_mapping()) else { return Ok(None) };
-    let ls = g("logsource").and_then(|l| l.as_mapping());
-    let lsget = |k: &str| ls.and_then(|l| l.get(Value::String(k.into()))).and_then(yaml_str).unwrap_or_default().to_ascii_lowercase();
+    let Some(det) = g("detection").and_then(|d| d.as_object()) else { return Ok(None) };
+    let ls = g("logsource").and_then(|l| l.as_object());
+    let lsget = |k: &str| ls.and_then(|l| l.get(k)).and_then(yaml_str).unwrap_or_default().to_ascii_lowercase();
     let category = lsget("category");
     let product = lsget("product");
     let service = lsget("service");
-    let ix = g("irtex").and_then(|x| x.as_mapping());
+    let ix = g("irtex").and_then(|x| x.as_object());
     let web = matches!(category.as_str(), "webserver" | "proxy" | "web" | "") && (category != "" || ix.is_some());
     if !web || (!product.is_empty() && !matches!(product.as_str(), "apache" | "nginx" | "iis" | "windows" | "linux" | "")) || (!service.is_empty() && category.is_empty()) {
         return Ok(None);
@@ -737,20 +750,20 @@ fn compile_rule(doc: &Value, path: &Path, root: &Path, atoms: &mut Vec<AtomDef>,
     };
     let title = g("title").and_then(yaml_str).unwrap_or_default();
     let tags: Vec<String> = yaml_list(g("tags")).into_iter().map(|t| t.to_ascii_lowercase()).collect();
-    let ixg = |k: &str| ix.and_then(|x| x.get(Value::String(k.into())));
+    let ixg = |k: &str| ix.and_then(|x| x.get(k));
     let level = g("level").and_then(yaml_str).and_then(|s| Level::parse(&s)).unwrap_or(Level::Medium);
 
     // selections, then the condition
     let mut comp = Compiler { atoms, warnings: vec![], srcs: HashSet::new(), unsupported: false };
     let mut sels: BTreeMap<String, Expr> = BTreeMap::new();
     for (k, v) in det {
-        let k = yaml_str(k).unwrap_or_default();
+        let k = k.clone();
         if k == "condition" || k == "timeframe" {
             continue;
         }
         sels.insert(k, comp.selection(v)?);
     }
-    let conds: Vec<String> = yaml_list(det.get(Value::String("condition".into())));
+    let conds: Vec<String> = yaml_list(det.get("condition"));
     if conds.is_empty() {
         bail!("no condition");
     }
@@ -764,6 +777,11 @@ fn compile_rule(doc: &Value, path: &Path, root: &Path, atoms: &mut Vec<AtomDef>,
         ors.push(e);
     }
     let cond = if ors.len() == 1 { ors.pop().unwrap() } else { Expr::Or(ors) };
+    if !cond.can_be(true) {
+        // e.g. a rule on the request's Content-Type header, which access logs do not record
+        let why = if comp.warnings.is_empty() { "its condition is never true".to_string() } else { comp.warnings.join(", ") };
+        bail!("left out, it can never match in web access logs: {why}");
+    }
 
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     let id = ixg("id").and_then(yaml_str).unwrap_or(stem);
@@ -775,9 +793,9 @@ fn compile_rule(doc: &Value, path: &Path, root: &Path, atoms: &mut Vec<AtomDef>,
     let category_s = ixg("category").and_then(yaml_str).unwrap_or_else(|| derive_category(&tags, &title, &ruleset));
     let owasp = ixg("owasp").and_then(yaml_str).unwrap_or_else(|| derive_owasp(&category_s, &title, &cves));
     let mut response: [Option<Level>; 8] = [None; 8];
-    if let Some(Value::Mapping(r)) = ixg("response") {
+    if let Some(Value::Object(r)) = ixg("response") {
         for (k, v) in r {
-            let k = yaml_str(k).unwrap_or_default().to_ascii_lowercase();
+            let k = k.clone().to_ascii_lowercase();
             let lv = yaml_str(v).and_then(|s| Level::parse(&s));
             let keys: Vec<usize> = match k.as_str() {
                 "notfound" => vec![Resp::NotFound as usize, Resp::SoftPage as usize],
@@ -878,23 +896,7 @@ pub fn load_rules(root: &Path, kev: &HashMap<String, KevInfo>) -> RuleSet {
             continue;
         }
         let Ok(txt) = crate::util::read_text(&f) else { continue };
-        for doc in serde_yaml::Deserializer::from_str(&txt) {
-            let Ok(v) = Value::deserialize(doc) else {
-                warnings.push(format!("{}: YAML error", f.display()));
-                skipped += 1;
-                break;
-            };
-            let mark = atoms.len();
-            match compile_rule(&v, &f, root, &mut atoms, kev) {
-                Ok(Some(r)) => rules.push(r),
-                Ok(None) => atoms.truncate(mark),
-                Err(e) => {
-                    atoms.truncate(mark);
-                    skipped += 1;
-                    warnings.push(format!("{}: {}", f.display(), e));
-                }
-            }
-        }
+        load_text(&txt, &f, root, kev, &mut atoms, &mut rules, &mut warnings, &mut skipped);
     }
     // the same id twice (a rule copied into two folders): keep the first
     let mut seen = HashSet::new();
@@ -902,7 +904,42 @@ pub fn load_rules(root: &Path, kev: &HashMap<String, KevInfo>) -> RuleSet {
     RuleSet { rules, atoms, warnings, skipped }
 }
 
-use serde::Deserialize;
+/// Compiles the rules in one YAML text (one or more documents) read from `f`.
+#[allow(clippy::too_many_arguments)]
+fn load_text(txt: &str, f: &Path, root: &Path, kev: &HashMap<String, KevInfo>, atoms: &mut Vec<AtomDef>, rules: &mut Vec<Rule>, warnings: &mut Vec<String>, skipped: &mut usize) {
+    // the parser's budget (events, nesting, alias expansion) keeps a hostile rule file from
+    // using up memory or time; a file that does not parse is skipped as a whole
+    let docs: Vec<Value> = match serde_saphyr::from_multiple(txt) {
+        Ok(d) => d,
+        Err(e) => {
+            let first = e.to_string().lines().next().unwrap_or_default().to_string();
+            warnings.push(format!("{}: YAML error: {}", f.display(), crate::util::printable(&first)));
+            *skipped += 1;
+            return;
+        }
+    };
+    for v in docs {
+        let mark = atoms.len();
+        match compile_rule(&v, f, root, atoms, kev) {
+            Ok(Some(r)) => rules.push(r),
+            Ok(None) => atoms.truncate(mark),
+            Err(e) => {
+                atoms.truncate(mark);
+                *skipped += 1;
+                warnings.push(format!("{}: {}", f.display(), e));
+            }
+        }
+    }
+}
+
+/// Compiles one rule file's text, for the fuzz tests (`fuzz/`): the number of rules it gives.
+#[doc(hidden)]
+pub fn compile_for_fuzz(txt: &str) -> usize {
+    let (mut atoms, mut rules, mut warnings, mut skipped) = (Vec::new(), Vec::new(), Vec::new(), 0);
+    let root = Path::new("rules");
+    load_text(txt, &root.join("fuzz/rule.yml"), root, &HashMap::new(), &mut atoms, &mut rules, &mut warnings, &mut skipped);
+    rules.len()
+}
 
 #[cfg(test)]
 mod tests {
@@ -926,5 +963,23 @@ mod tests {
         assert!(!e.eval(&|a| a == 1 || a == 2));
         let mut p = CondParser { t: lex("all of them").unwrap(), p: 0, sels: &sels };
         assert!(!p.or().unwrap().eval(&|a| a == 1));
+    }
+    #[test]
+    fn never_true_rules_are_left_out() {
+        let rule = |det: &str| format!("title: t\nlogsource:\n  category: webserver\ndetection:\n{det}\nlevel: high\n");
+        // only a field access logs do not have: left out
+        let only = rule("  selection:\n    cs-content-type: application/octet-stream\n    cs-method: POST\n  condition: selection");
+        assert_eq!(compile_for_fuzz(&only), 0);
+        // the missing field only in a filter: kept
+        let filter = rule("  selection:\n    cs-method: POST\n  filter:\n    cs-content-type: text/plain\n  condition: selection and not filter");
+        assert_eq!(compile_for_fuzz(&filter), 1);
+        // or with a field the logs have: kept
+        let either = rule("  a:\n    cs-content-type: x\n  b:\n    cs-uri-stem|endswith: .jsp\n  condition: a or b");
+        assert_eq!(compile_for_fuzz(&either), 1);
+        let (f, t) = (Expr::Const(false), Expr::Const(true));
+        assert!(!Expr::And(vec![Expr::Atom(0), f.clone()]).can_be(true));
+        assert!(Expr::Not(Box::new(f.clone())).can_be(true));
+        assert!(!Expr::Not(Box::new(t)).can_be(true));
+        assert!(Expr::Or(vec![f, Expr::Atom(1)]).can_be(true));
     }
 }

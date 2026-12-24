@@ -5,3 +5,6 @@ __pycache__/
 # scan and validation outputs
 /irtex-2*/
 /irtex_validation/
+
+# release staging
+/release-*/

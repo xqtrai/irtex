@@ -14,7 +14,7 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-uri-query|re: (?i:^(?:json\.)?[\W\d]+\s*?(?:alter|union)\b)
+    cs-uri-query|re: (?i:^(?:json\.)?[\W\d]+(?:alter|union)\b)
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

@@ -140,7 +140,7 @@ fn unescape(s: &str) -> String {
                     continue;
                 }
                 b'x' if i + 3 < b.len() => {
-                    if let Ok(v) = u8::from_str_radix(&s[i + 2..i + 4], 16) {
+                    if let Some(v) = std::str::from_utf8(&b[i + 2..i + 4]).ok().and_then(|h| u8::from_str_radix(h, 16).ok()) {
                         o.push(v);
                         i += 4;
                         continue;
@@ -705,7 +705,7 @@ pub struct Delim {
     pub names: Vec<String>,
     pub quote: Option<char>,
     pub fmt: u8,
-    /// a chrono strftime format for the time column, and the UTC offset in seconds it is in
+    /// a strftime format for the time column, and the UTC offset in seconds it is in
     pub time_format: Option<String>,
     pub utc_offset: i64,
     /// extra columns may follow (otherwise the column count must match)
@@ -774,8 +774,7 @@ impl Delim {
     fn time(&self, v: &str) -> Option<i64> {
         let v = v.trim().trim_matches(|c| c == '[' || c == ']' || c == '"');
         if let Some(f) = &self.time_format {
-            let t = chrono::NaiveDateTime::parse_from_str(v, f).ok()?;
-            return Some(t.and_utc().timestamp() - self.utc_offset);
+            return util::parse_with_format(v, f).map(|t| t - self.utc_offset);
         }
         util::parse_any_time(v.as_bytes())
     }
@@ -1069,7 +1068,7 @@ impl W3c {
         if d.len() < 10 || t.len() < 8 {
             return None;
         }
-        let ts = util::parse_iso(format!("{}T{}Z", date, &time[..8]).as_bytes())?;
+        let ts = util::parse_iso(format!("{}T{}Z", date, time.get(..8)?).as_bytes())?;
         r.ts = ts;
         r.url = if !stem.is_empty() && stem != "-" {
             if !query.is_empty() && query != "-" {
@@ -1206,21 +1205,21 @@ pub fn client_of<'a>(r: &'a Raw<'a>, how: ClientField) -> &'a str {
 pub fn to_event(r: &Raw, s: &Strings, how: ClientField, file: u32, line: u32) -> Event {
     let m = if r.method.bytes().any(|c| c.is_ascii_lowercase()) { Cow::Owned(r.method.to_ascii_uppercase()) } else { Cow::Borrowed(r.method.as_ref()) };
     let ua: &str = if r.ua.is_empty() { "-" } else { &r.ua };
+    // control and invisible characters from a forged log never reach the terminal, the reports or
+    // file names: escaped here for the fields rules do not look into for them; URL, user agent and
+    // referrer keep them for the rules and are escaped when written out (util::printable)
+    let safe = |v: &str| if v.chars().any(crate::util::unsafe_char) { s.intern(&crate::util::printable(v)) } else { s.intern(v) };
     Event {
         ts: r.ts,
-        ip: {
-            // control characters from a forged log never reach the terminal or file names
-            let c = client_of(r, how);
-            if c.bytes().any(|b| b < 0x20 || b == 0x7f) { s.intern(&crate::util::printable(c)) } else { s.intern(c) }
-        },
-        method: s.intern(&m),
+        ip: safe(client_of(r, how)),
+        method: safe(&m),
         url: s.intern(&r.url),
         ua: s.intern(ua),
         referer: s.intern(&r.referer),
-        host: s.intern(&r.host.to_ascii_lowercase()),
-        user: s.intern(&r.user),
-        xff: s.intern(&r.xff),
-        extra: s.intern(&r.extra),
+        host: safe(&r.host.to_ascii_lowercase()),
+        user: safe(&r.user),
+        xff: safe(&r.xff),
+        extra: safe(&r.extra),
         bytes: r.bytes,
         cs_bytes: r.cs_bytes,
         tt_ms: r.tt_ms,

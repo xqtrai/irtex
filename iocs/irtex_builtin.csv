@@ -175,3 +175,17 @@ indicator,kind,confidence,source,context,valid_from,valid_until,framework
 211.167.32.0/19,network,medium,Cyfar,"Cyfar (2026-12-12): AS134823 Sky Digital range of TDGate and NemesIIS sources",2026-11-26,,TDGate
 123.115.146.22,ip,medium,Cyfar,"Cyfar: TDGate wave 1, Ivanti Sentry CVE-2026-10520 commands (October 2026)",2026-10-22,,TDGate
 223.104.43.1,ip,medium,Cyfar,"Cyfar: TDGate wave 1, Ivanti Sentry Base64 command (October 2026)",2026-10-23,,TDGate
+194.36.178.241,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS C2 and FTP payload host (upsupx3.txt); a request from it is the operator's own host",2026-12-12,,NemesIIS
+193.239.166.54,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS C2 (port 81: /ip, /report, upsupx3.txt); a request from it is the operator's own host",2026-12-12,,NemesIIS
+134.255.225.217,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS miner download host (port 8082: netsrv.exe, tesst.json)",2026-12-12,,NemesIIS
+38.242.137.130,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS miner download host (port 7000: netsrv.exe)",2026-12-12,,NemesIIS
+59.96.60.100,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS stager (port 6767: miner install script)",2026-12-12,,NemesIIS
+149.56.17.168,ip,medium,Huntress,"Huntress (2026-12-15): NemesIIS post-exploitation stager and result upload (port 8384)",2026-12-12,,NemesIIS
+104.243.43.115,ip,low,Huntress,"Huntress (2026-12-15): private mining pool used after NemesIIS exploitation (port 443)",2026-12-12,,NemesIIS
+179.43.189.122,ip,high,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, most of the attacks: SQL injection, webshells, pwnbeacon loader (/dl/pb_*.sh) and C2",2026-11-09,,OpenEMR attacks
+79.76.51.56,ip,high,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, fax module file read and webshell writes (xv_*.php)",2026-11-09,,OpenEMR attacks
+144.31.231.56,ip,high,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, second pwnbeacon download and C2 host",2026-11-09,,OpenEMR attacks
+23.132.164.35,ip,medium,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, attack source",2026-11-09,,OpenEMR attacks
+130.12.182.154,ip,medium,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, attack source",2026-11-09,,OpenEMR attacks
+5.188.206.226,ip,medium,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, attack source",2026-11-09,,OpenEMR attacks
+78.128.113.10,ip,medium,VulnCheck,"VulnCheck (2026-12-04): OpenEMR exploitation, attack source",2026-11-09,,OpenEMR attacks

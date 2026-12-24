@@ -1,0 +1,32 @@
+title: AI coding tool or MCP configuration file requested
+id: 52c94bbd-9603-5662-acb1-dd4b44cd8c59
+status: test
+description: 'A configuration file of an AI coding tool or MCP client asked for over the web: Claude Code and Claude
+  Desktop settings, .mcp.json and the MCP files of Cursor and VS Code, Codex CLI config.toml, Gemini CLI
+  settings, aider and Continue configuration. They often carry API keys and MCP server tokens in their environment
+  blocks, and list internal servers. A 2xx answer means the file was served: read it and rotate what it holds.'
+author: IRTEX
+date: '2026-12-15'
+references:
+- https://github.com/crowdsecurity/sec-lists/blob/master/web/sensitive_data.txt
+- https://github.com/ThreatDefence/agentic-attack-detections/blob/main/behaviors/web_ai_assistant_file_probe.yml
+logsource:
+  category: webserver
+tags:
+- attack.t1552.001
+- attack.credential-access
+detection:
+  selection:
+    cs-uri-stem|re: (?i)(?:^|/)(?:\.claude/(?:settings(?:\.local)?|mcp)\.json|claude_desktop_config\.json|\.mcp\.json|\.mcp/config\.json|\.(?:cursor|vscode)/mcp(?:_config)?\.json|\.codex/config\.toml|\.gemini/settings\.json|\.aider\.conf\.ya?ml|\.continue/config\.(?:json|ya?ml))$
+  condition: selection
+falsepositives:
+- Your own scans; a 404 answer is only a probe
+level: high
+irtex:
+  id: AI-TOOL-CONFIG
+  category: creds
+  response:
+    success: high
+    error: high
+    other: low
+  owasp: A05 Misconfiguration

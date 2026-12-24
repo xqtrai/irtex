@@ -12,12 +12,13 @@ use std::path::Path;
 /// an epoch in seconds. A bare date means the start of that day for `--from` and its end for `--to`.
 pub fn parse_time(s: &str, end: bool) -> Result<i64> {
     let t = s.trim();
-    let date_only = t.len() == 10 && t.as_bytes()[4] == b'-' && t.as_bytes()[7] == b'-';
+    // only ASCII input takes the fixed-position paths below (byte offsets must be character boundaries)
+    let date_only = t.is_ascii() && t.len() == 10 && t.as_bytes()[4] == b'-' && t.as_bytes()[7] == b'-';
     let norm = if date_only {
         format!("{t}T00:00:00Z")
-    } else if t.len() == 16 && t.as_bytes()[10] == b' ' || t.len() == 16 && t.as_bytes()[10] == b'T' {
+    } else if t.is_ascii() && t.len() == 16 && (t.as_bytes()[10] == b' ' || t.as_bytes()[10] == b'T') {
         format!("{}T{}:00Z", &t[..10], &t[11..])
-    } else if t.len() == 19 && (t.as_bytes()[10] == b' ' || t.as_bytes()[10] == b'T') {
+    } else if t.is_ascii() && t.len() == 19 && (t.as_bytes()[10] == b' ' || t.as_bytes()[10] == b'T') {
         format!("{}T{}Z", &t[..10], &t[11..])
     } else {
         t.to_string()
@@ -62,28 +63,58 @@ pub fn parse_keywords(list: &[String], file: Option<&Path>) -> Result<Vec<String
 
 pub const NO_KW: u16 = u16::MAX;
 
+/// Keywords to look for, ready to test values against.
+pub struct Keywords {
+    ac: AhoCorasick,
+}
+
+impl Keywords {
+    /// None when there are no keywords.
+    pub fn new(words: &[String]) -> Option<Keywords> {
+        if words.is_empty() {
+            return None;
+        }
+        Some(Keywords { ac: AhoCorasickBuilder::new().ascii_case_insensitive(true).match_kind(MatchKind::LeftmostFirst).build(words).expect("keywords") })
+    }
+
+    /// The keyword (index) a value contains, as logged or fully decoded, or NO_KW.
+    fn find(&self, s: &str) -> u16 {
+        let m = self.ac.find(s).or_else(|| if s.contains('%') || s.contains('+') { self.ac.find(util::url_decode_full(s).as_str()) } else { None });
+        m.map(|m| m.pattern().as_usize() as u16).unwrap_or(NO_KW)
+    }
+
+    /// Like `keyword_marks`, for one chunk of requests with its own strings, on the calling thread.
+    pub fn marks_chunk(&self, events: &[Event], strings: &Strings) -> Vec<u16> {
+        let mut seen: ahash::AHashMap<u32, u16> = ahash::AHashMap::new();
+        events
+            .iter()
+            .map(|e| {
+                for s in [e.url, e.ua, e.referer, e.user, e.host, e.extra] {
+                    let k = *seen.entry(sym_idx(s) as u32).or_insert_with(|| self.find(strings.get(s)));
+                    if k != NO_KW {
+                        return k;
+                    }
+                }
+                NO_KW
+            })
+            .collect()
+    }
+}
+
 /// Which keyword (index) each request contains, or NO_KW. Looks in the URL (as logged and fully
 /// decoded), user agent, referrer, user name, host and the extra fields. Every distinct value is
 /// checked once.
 pub fn keyword_marks(events: &[Event], strings: &Strings, words: &[String]) -> Vec<u16> {
-    if words.is_empty() {
+    let Some(kw) = Keywords::new(words) else {
         return vec![NO_KW; events.len()];
-    }
-    let ac: AhoCorasick = AhoCorasickBuilder::new().ascii_case_insensitive(true).match_kind(MatchKind::LeftmostFirst).build(words).expect("keywords");
+    };
     let mut syms: Vec<u32> = events
         .par_iter()
         .flat_map_iter(|e| [e.url, e.ua, e.referer, e.user, e.host, e.extra].into_iter().map(|s| sym_idx(s) as u32))
         .collect();
     syms.par_sort_unstable();
     syms.dedup();
-    let found: Vec<u16> = syms
-        .par_iter()
-        .map(|&k| {
-            let s = strings.get(lasso::Key::try_from_usize(k as usize).unwrap());
-            let m = ac.find(s).or_else(|| if s.contains('%') || s.contains('+') { ac.find(util::url_decode_full(s).as_str()) } else { None });
-            m.map(|m| m.pattern().as_usize() as u16).unwrap_or(NO_KW)
-        })
-        .collect();
+    let found: Vec<u16> = syms.par_iter().map(|&k| kw.find(strings.get(lasso::Key::try_from_usize(k as usize).unwrap()))).collect();
     let of = |s: Sym| -> u16 { syms.binary_search(&(sym_idx(s) as u32)).map(|p| found[p]).unwrap_or(NO_KW) };
     events.par_iter().map(|e| [e.url, e.ua, e.referer, e.user, e.host, e.extra].into_iter().map(of).find(|k| *k != NO_KW).unwrap_or(NO_KW)).collect()
 }

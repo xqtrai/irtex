@@ -14,13 +14,13 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-referer|re: (?i)[a-z]+=(?:[^:=]+:[^;]+;)*?[^:=]+:url\(javascript
+    cs-referer|re: (?i)(?:^|[^a-z])[a-z]*=(?:(?::[^;=]*|[^:=]+:);)?(?:[^:=]+:[^;=]+;)*?[^:=]*:url\(javascript
   sel_1:
-    cs-uri-query|re: (?i)[a-z]+=(?:[^:=]+:[^;]+;)*?[^:=]+:url\(javascript
+    cs-uri-query|re: (?i)(?:^|[^a-z])[a-z]*=(?:(?::[^;=]*|[^:=]+:);)?(?:[^:=]+:[^;=]+;)*?[^:=]*:url\(javascript
   sel_2:
-    cs-uri-stem|re: (?i)[a-z]+=(?:[^:=]+:[^;]+;)*?[^:=]+:url\(javascript
+    cs-uri-stem|re: (?i)(?:^|[^a-z])[a-z]*=(?:(?::[^;=]*|[^:=]+:);)?(?:[^:=]+:[^;=]+;)*?[^:=]*:url\(javascript
   sel_3:
-    cs-user-agent|re: (?i)[a-z]+=(?:[^:=]+:[^;]+;)*?[^:=]+:url\(javascript
+    cs-user-agent|re: (?i)(?:^|[^a-z])[a-z]*=(?:(?::[^;=]*|[^:=]+:);)?(?:[^:=]+:[^;=]+;)*?[^:=]*:url\(javascript
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

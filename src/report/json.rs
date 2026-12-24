@@ -331,10 +331,10 @@ impl<'a> Out<'a> {
         }
         j.s("max_level", lv_word(x.max)).n("alerts", x.alerts as i64).n("succeeded", x.succeeded as i64).n("ips", x.ips.len() as i64);
         let mut ips: Vec<(&u32, &u32)> = x.ips.iter().collect();
-        ips.sort_by(|a, b| self.a.ips[*b.0 as usize].level.cmp(&self.a.ips[*a.0 as usize].level).then(b.1.cmp(a.1)));
+        ips.sort_by(|a, b| self.a.ips[*b.0 as usize].level.cmp(&self.a.ips[*a.0 as usize].level).then(b.1.cmp(a.1)).then(self.a.ips[*a.0 as usize].addr.cmp(&self.a.ips[*b.0 as usize].addr)));
         j.v("top_ips", Value::Array(ips.iter().take(20).map(|(i, c)| json!({"ip": self.ip_name(**i as usize), "requests": c})).collect()));
         let mut rs: Vec<(&u32, &u32)> = x.rules.iter().collect();
-        rs.sort_by(|a, b| b.1.cmp(a.1));
+        rs.sort_by(|a, b| b.1.cmp(a.1).then(self.rules[*a.0 as usize].id.cmp(&self.rules[*b.0 as usize].id)));
         j.v("top_rules", Value::Array(rs.iter().take(20).map(|(r, c)| json!({"id": self.rules[**r as usize].id, "requests": c})).collect()));
         j.t("first", x.first).t("last", x.last);
         j.take()

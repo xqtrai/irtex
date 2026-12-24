@@ -19,6 +19,8 @@ tags:
     - attack.t1595.003
     - attack.credential-access
     - attack.t1552.001
+    - atlas.aml.t0083
+    - atlas.aml.t0084
 logsource:
     category: webserver
 detection:

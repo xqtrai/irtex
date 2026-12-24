@@ -20,6 +20,28 @@ pub struct Engine {
     always: Vec<u32>,
     n_atoms: usize,
     pub regex_bad: Vec<String>,
+    /// fields that have atoms (status aside), with their position in STRING_SRCS
+    srcs_on: Vec<(usize, Src)>,
+    /// the atoms a missing value ("-") makes true, per field (null and exists tests)
+    dash: Vec<Vec<u32>>,
+    /// the atoms each status code makes true (0 = not logged)
+    status_tab: Vec<Vec<u32>>,
+}
+
+/// The string of field `s` of a request.
+#[inline]
+fn field_sym(e: &Event, s: Src) -> Option<Sym> {
+    Some(match s {
+        Src::Url => e.url,
+        Src::Ua => e.ua,
+        Src::Ref => e.referer,
+        Src::Host => e.host,
+        Src::User => e.user,
+        Src::Method => e.method,
+        Src::Ip => e.ip,
+        Src::Xff => e.xff,
+        _ => return None,
+    })
 }
 
 /// Rule hits per request, compressed: hits of request i are data[off[i]..off[i+1]].
@@ -33,6 +55,24 @@ impl Hits {
     pub fn of(&self, i: usize) -> &[u32] {
         &self.data[self.off[i] as usize..self.off[i + 1] as usize]
     }
+}
+
+/// The hits of consecutive parts of the requests, as one list.
+fn join_parts(parts: Vec<(Vec<u32>, Vec<u32>)>, n: usize) -> Hits {
+    let mut off = Vec::with_capacity(n + 1);
+    let total: usize = parts.iter().map(|p| p.1.len()).sum();
+    let mut data = Vec::with_capacity(total);
+    off.push(0u32);
+    for (counts, d) in parts {
+        let mut pos = 0usize;
+        for k in counts {
+            let k = k as usize;
+            data.extend_from_slice(&d[pos..pos + k]);
+            pos += k;
+            off.push(data.len() as u32);
+        }
+    }
+    Hits { off, data }
 }
 
 fn src_pos(s: Src) -> Option<usize> {
@@ -109,185 +149,206 @@ impl Engine {
                 index[a as usize].push(ri as u32);
             }
         }
-        Engine { rules, evals, num_atoms, index, always, n_atoms, regex_bad: stats.regex_bad }
+        let srcs_on: Vec<(usize, Src)> = STRING_SRCS.iter().enumerate().filter(|(i, s)| !evals[*i].empty && **s != Src::Status).map(|(i, s)| (i, *s)).collect();
+        let dash: Vec<Vec<u32>> = (0..STRING_SRCS.len()).map(|i| if srcs_on.iter().any(|x| x.0 == i) { evals[i].eval("-") } else { Vec::new() }).collect();
+        let status_pos = src_pos(Src::Status).unwrap();
+        let status_tab: Vec<Vec<u32>> = (0..1000).map(|s| if evals[status_pos].empty { Vec::new() } else { evals[status_pos].eval(&if s == 0 { "-".to_string() } else { s.to_string() }) }).collect();
+        Engine { rules, evals, num_atoms, index, always, n_atoms, regex_bad: stats.regex_bad, srcs_on, dash, status_tab }
     }
 
     pub fn n_atoms(&self) -> usize {
         self.n_atoms
     }
 
+    /// How many field values a lookaround regex gave up on; each was counted as a match.
+    pub fn regex_gave_up(&self) -> u64 {
+        self.evals.iter().map(|e| e.gave_up.load(std::sync::atomic::Ordering::Relaxed)).sum()
+    }
+
     /// Tests every distinct value once and then every request. Returns the matching rules per request.
     pub fn detect(&self, events: &[Event], strings: &Strings) -> Hits {
         let nsym = strings.rodeo.len();
+        // the status line: which fields each string is in, testing the distinct values, then each
+        // request, in shares of the time
+        let sh = crate::progress::shares(crate::progress::Stage::Rules);
+        crate::progress::set_total(crate::progress::SHARE_UNITS);
+        let per_used = sh[0] / events.len().max(1) as f64;
+        let per_block = sh[1] * 4096.0 / nsym.max(1) as f64;
+        let per_request = sh[2] / events.len().max(1) as f64;
+        let t_det = std::time::Instant::now();
         // which fields each distinct string appears in
         let used: Vec<AtomicU16> = (0..nsym).map(|_| AtomicU16::new(0)).collect();
-        let srcs_on: Vec<(usize, Src)> = STRING_SRCS.iter().enumerate().filter(|(i, s)| !self.evals[*i].empty && **s != Src::Status).map(|(i, s)| (i, *s)).collect();
         events.par_chunks(1 << 15).for_each(|c| {
             for e in c {
-                for &(i, s) in &srcs_on {
-                    let sym = match s {
-                        Src::Url => e.url,
-                        Src::Ua => e.ua,
-                        Src::Ref => e.referer,
-                        Src::Host => e.host,
-                        Src::User => e.user,
-                        Src::Method => e.method,
-                        Src::Ip => e.ip,
-                        Src::Xff => e.xff,
-                        _ => continue,
-                    };
-                    used[sym_idx(sym)].fetch_or(1 << i, Ordering::Relaxed);
+                for &(i, s) in &self.srcs_on {
+                    if let Some(sym) = field_sym(e, s) {
+                        used[sym_idx(sym)].fetch_or(1 << i, Ordering::Relaxed);
+                    }
                 }
             }
+            crate::progress::add_share(per_used * c.len() as f64);
         });
         // evaluate every (field, distinct value) once
         let results: Vec<(usize, usize, Vec<u32>)> = (0..nsym)
             .into_par_iter()
             .flat_map_iter(|k| {
-                let bits = used[k].load(Ordering::Relaxed);
-                let mut out = Vec::new();
-                if bits != 0 {
-                    let sym = lasso::Key::try_from_usize(k).unwrap();
-                    let val = strings.get(sym);
-                    for i in 0..STRING_SRCS.len() {
-                        if bits >> i & 1 == 1 {
-                            let r = self.evals[i].eval(val);
-                            if !r.is_empty() {
-                                out.push((i, k, r));
-                            }
-                        }
-                    }
+                if k % 4096 == 0 {
+                    crate::progress::add_share(per_block);
                 }
-                out.into_iter()
+                self.eval_value(k, used[k].load(Ordering::Relaxed), strings).into_iter()
             })
             .collect();
         drop(used);
+        if std::env::var_os("IRTEX_TIMES").is_some() {
+            crate::progress::say(&format!("  rules distinct values ({nsym}): {:.2}s", t_det.elapsed().as_secs_f64()));
+        }
+        let maps = self.value_maps(results, strings);
+
+        // every request
+        let parts: Vec<(Vec<u32>, Vec<u32>)> = events
+            .par_chunks(1 << 14)
+            .map(|c| {
+                let r = self.combine(c, &maps);
+                crate::progress::add_share(per_request * c.len() as f64);
+                r
+            })
+            .collect();
+        let hits = join_parts(parts, events.len());
+        if std::env::var_os("IRTEX_TIMES").is_some() {
+            crate::progress::say(&format!("  rules per request: {:.2}s", t_det.elapsed().as_secs_f64()));
+        }
+        hits
+    }
+
+    /// Like `detect`, for one chunk of requests with its own strings, on the calling thread (the
+    /// rules-only scan runs the rules while it reads). Reports nothing to the status line.
+    pub fn detect_chunk(&self, events: &[Event], strings: &Strings) -> Hits {
+        let nsym = strings.rodeo.len();
+        let mut used = vec![0u16; nsym];
+        for e in events {
+            for &(i, s) in &self.srcs_on {
+                if let Some(sym) = field_sym(e, s) {
+                    used[sym_idx(sym)] |= 1 << i;
+                }
+            }
+        }
+        let results: Vec<(usize, usize, Vec<u32>)> = used.iter().enumerate().flat_map(|(k, bits)| self.eval_value(k, *bits, strings)).collect();
+        let maps = self.value_maps(results, strings);
+        join_parts(vec![self.combine(events, &maps)], events.len())
+    }
+
+    /// The atoms that the distinct value `k` makes true in each field it appears in (`bits`).
+    fn eval_value(&self, k: usize, bits: u16, strings: &Strings) -> Vec<(usize, usize, Vec<u32>)> {
+        let mut out = Vec::new();
+        if bits != 0 {
+            let sym = lasso::Key::try_from_usize(k).unwrap();
+            let val = strings.get(sym);
+            for i in 0..STRING_SRCS.len() {
+                if bits >> i & 1 == 1 {
+                    let r = self.evals[i].eval(val);
+                    if !r.is_empty() {
+                        out.push((i, k, r));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Per field, from value to the atoms it makes true; a missing value ("-") included.
+    fn value_maps(&self, results: Vec<(usize, usize, Vec<u32>)>, strings: &Strings) -> Vec<AHashMap<usize, Vec<u32>>> {
         let mut maps: Vec<AHashMap<usize, Vec<u32>>> = (0..STRING_SRCS.len()).map(|_| AHashMap::new()).collect();
         for (i, k, r) in results {
             maps[i].insert(k, r);
         }
-        // missing values ("-") also get evaluated, for null and exists tests
-        for (i, _) in &srcs_on {
-            let r = self.evals[*i].eval("-");
-            if !r.is_empty() {
-                maps[*i].entry(sym_idx(strings.dash)).or_insert(r);
+        for (i, _) in &self.srcs_on {
+            if !self.dash[*i].is_empty() {
+                maps[*i].entry(sym_idx(strings.dash)).or_insert_with(|| self.dash[*i].clone());
             }
         }
-        let status_pos = src_pos(Src::Status).unwrap();
-        let mut status_tab: Vec<Vec<u32>> = vec![Vec::new(); 1000];
-        if !self.evals[status_pos].empty {
-            for (s, slot) in status_tab.iter_mut().enumerate() {
-                *slot = self.evals[status_pos].eval(&if s == 0 { "-".to_string() } else { s.to_string() });
-            }
-        }
+        maps
+    }
 
-        // every request
-        let chunk = 1 << 14;
-        let parts: Vec<(Vec<u32>, Vec<u32>)> = events
-            .par_chunks(chunk)
-            .map(|c| {
-                let mut mark = vec![false; self.n_atoms];
-                let mut stamp = vec![u32::MAX; self.rules.len()];
-                let mut counts = Vec::with_capacity(c.len());
-                let mut data = Vec::new();
-                let mut atoms: Vec<u32> = Vec::with_capacity(32);
-                let mut cand: Vec<u32> = Vec::with_capacity(32);
-                for (j, e) in c.iter().enumerate() {
-                    atoms.clear();
-                    for &(i, s) in &srcs_on {
-                        let sym = match s {
-                            Src::Url => e.url,
-                            Src::Ua => e.ua,
-                            Src::Ref => e.referer,
-                            Src::Host => e.host,
-                            Src::User => e.user,
-                            Src::Method => e.method,
-                            Src::Ip => e.ip,
-                            Src::Xff => e.xff,
-                            _ => continue,
-                        };
-                        if let Some(v) = maps[i].get(&sym_idx(sym)) {
-                            atoms.extend_from_slice(v);
-                        }
+    /// The rules that match each request of `c`: per request the number of hits, and the hits.
+    fn combine(&self, c: &[Event], maps: &[AHashMap<usize, Vec<u32>>]) -> (Vec<u32>, Vec<u32>) {
+        let mut mark = vec![false; self.n_atoms];
+        let mut stamp = vec![u32::MAX; self.rules.len()];
+        let mut counts = Vec::with_capacity(c.len());
+        let mut data = Vec::new();
+        let mut atoms: Vec<u32> = Vec::with_capacity(32);
+        let mut cand: Vec<u32> = Vec::with_capacity(32);
+        for (j, e) in c.iter().enumerate() {
+            atoms.clear();
+            for &(i, s) in &self.srcs_on {
+                if let Some(sym) = field_sym(e, s) {
+                    if let Some(v) = maps[i].get(&sym_idx(sym)) {
+                        atoms.extend_from_slice(v);
                     }
-                    atoms.extend_from_slice(&status_tab[(e.status as usize).min(999)]);
-                    for (a, s, cmp, v) in &self.num_atoms {
-                        let x = match s {
-                            Src::Bytes => e.bytes as f64,
-                            Src::CsBytes => e.cs_bytes as f64,
-                            Src::TimeTaken => e.tt_ms as f64,
-                            Src::Status => e.status as f64,
-                            Src::SubStatus => e.substatus as f64,
-                            Src::Win32 => e.win32 as f64,
-                            _ => continue,
-                        };
-                        if x < 0.0 {
-                            continue;
-                        }
-                        let ok = match cmp.as_str() {
-                            "gt" => x > *v,
-                            "gte" => x >= *v,
-                            "lt" => x < *v,
-                            "lte" => x <= *v,
-                            _ => x == *v,
-                        };
-                        if ok {
-                            atoms.push(*a);
-                        }
-                    }
-                    let start = data.len();
-                    if !atoms.is_empty() || !self.always.is_empty() {
-                        for a in &atoms {
-                            mark[*a as usize] = true;
-                        }
-                        cand.clear();
-                        let tag = j as u32;
-                        for a in &atoms {
-                            for r in &self.index[*a as usize] {
-                                if stamp[*r as usize] != tag {
-                                    stamp[*r as usize] = tag;
-                                    cand.push(*r);
-                                }
-                            }
-                        }
-                        for r in &self.always {
-                            if stamp[*r as usize] != tag {
-                                stamp[*r as usize] = tag;
-                                cand.push(*r);
-                            }
-                        }
-                        for r in &cand {
-                            let rule = &self.rules[*r as usize];
-                            if rule.formats != 0 && rule.formats >> e.fmt & 1 == 0 {
-                                continue;
-                            }
-                            if rule.cond.eval(&|a| mark[a as usize]) {
-                                data.push(*r);
-                            }
-                        }
-                        for a in &atoms {
-                            mark[*a as usize] = false;
-                        }
-                        data[start..].sort_unstable();
-                    }
-                    counts.push((data.len() - start) as u32);
                 }
-                (counts, data)
-            })
-            .collect();
-        let mut off = Vec::with_capacity(events.len() + 1);
-        let total: usize = parts.iter().map(|p| p.1.len()).sum();
-        let mut data = Vec::with_capacity(total);
-        off.push(0u32);
-        for (counts, d) in parts {
-            let mut pos = 0usize;
-            for n in counts {
-                let n = n as usize;
-                data.extend_from_slice(&d[pos..pos + n]);
-                pos += n;
-                off.push(data.len() as u32);
             }
+            atoms.extend_from_slice(&self.status_tab[(e.status as usize).min(999)]);
+            for (a, s, cmp, v) in &self.num_atoms {
+                let x = match s {
+                    Src::Bytes => e.bytes as f64,
+                    Src::CsBytes => e.cs_bytes as f64,
+                    Src::TimeTaken => e.tt_ms as f64,
+                    Src::Status => e.status as f64,
+                    Src::SubStatus => e.substatus as f64,
+                    Src::Win32 => e.win32 as f64,
+                    _ => continue,
+                };
+                if x < 0.0 {
+                    continue;
+                }
+                let ok = match cmp.as_str() {
+                    "gt" => x > *v,
+                    "gte" => x >= *v,
+                    "lt" => x < *v,
+                    "lte" => x <= *v,
+                    _ => x == *v,
+                };
+                if ok {
+                    atoms.push(*a);
+                }
+            }
+            let start = data.len();
+            if !atoms.is_empty() || !self.always.is_empty() {
+                for a in &atoms {
+                    mark[*a as usize] = true;
+                }
+                cand.clear();
+                let tag = j as u32;
+                for a in &atoms {
+                    for r in &self.index[*a as usize] {
+                        if stamp[*r as usize] != tag {
+                            stamp[*r as usize] = tag;
+                            cand.push(*r);
+                        }
+                    }
+                }
+                for r in &self.always {
+                    if stamp[*r as usize] != tag {
+                        stamp[*r as usize] = tag;
+                        cand.push(*r);
+                    }
+                }
+                for r in &cand {
+                    let rule = &self.rules[*r as usize];
+                    if rule.formats != 0 && rule.formats >> e.fmt & 1 == 0 {
+                        continue;
+                    }
+                    if rule.cond.eval(&|a| mark[a as usize]) {
+                        data.push(*r);
+                    }
+                }
+                for a in &atoms {
+                    mark[*a as usize] = false;
+                }
+                data[start..].sort_unstable();
+            }
+            counts.push((data.len() - start) as u32);
         }
-        Hits { off, data }
+        (counts, data)
     }
 }
+

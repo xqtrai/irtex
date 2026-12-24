@@ -169,9 +169,60 @@ pub fn parse_epoch(b: &[u8]) -> Option<i64> {
     Some(secs as i64)
 }
 
+/// A time in a strftime format (formats.yaml `time_format`), as seconds since 1970. The time is
+/// taken as UTC unless the format has a zone (%z).
+pub fn parse_with_format(v: &str, f: &str) -> Option<i64> {
+    let tm = jiff::fmt::strtime::parse(f, v).ok()?;
+    if let Some(ts) = tm.to_timestamp().ok() {
+        return Some(ts.as_second());
+    }
+    let dt = tm.to_datetime().ok()?;
+    Some(days_from_civil(dt.year() as i64, dt.month() as i64, dt.day() as i64) * 86400 + dt.hour() as i64 * 3600 + dt.minute() as i64 * 60 + dt.second() as i64)
+}
+
 /// Any timestamp form we know.
 pub fn parse_any_time(b: &[u8]) -> Option<i64> {
     parse_iso(b).or_else(|| parse_clf(b)).or_else(|| parse_epoch(b))
+}
+
+/// Seconds since 1970 (UTC), now.
+pub fn now() -> i64 {
+    match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(d) => d.as_secs() as i64,
+        Err(e) => -(e.duration().as_secs() as i64),
+    }
+}
+
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/// Formats a UTC time with %Y %m %d %e %b %H %M %S (and %%); other characters are copied.
+pub fn fmt_time(t: i64, f: &str) -> String {
+    let (y, mo, d) = civil_from_days(t.div_euclid(86400));
+    let rem = t.rem_euclid(86400);
+    let mut o = String::with_capacity(f.len() + 8);
+    let mut it = f.chars();
+    while let Some(c) = it.next() {
+        if c != '%' {
+            o.push(c);
+            continue;
+        }
+        match it.next() {
+            Some('Y') => o.push_str(&format!("{y:04}")),
+            Some('m') => o.push_str(&format!("{mo:02}")),
+            Some('d') => o.push_str(&format!("{d:02}")),
+            Some('e') => o.push_str(&format!("{d:>2}")),
+            Some('b') => o.push_str(MONTHS[(mo - 1).clamp(0, 11) as usize]),
+            Some('H') => o.push_str(&format!("{:02}", rem / 3600)),
+            Some('M') => o.push_str(&format!("{:02}", rem % 3600 / 60)),
+            Some('S') => o.push_str(&format!("{:02}", rem % 60)),
+            Some(x) => {
+                o.push('%');
+                o.push(x);
+            }
+            None => o.push('%'),
+        }
+    }
+    o
 }
 
 pub fn fmt_ts(t: i64) -> String {
@@ -296,18 +347,31 @@ pub fn url_decode_full(u: &str) -> String {
     }
 }
 
-/// Control characters shown as \xNN so a timeline cell stays on one line.
+/// Characters a forged log line could use against whoever reads the report: C0 and C1 control
+/// characters (terminal escape sequences, line breaks) and the invisible characters that change
+/// the order or look of text (bidirectional overrides and isolates, zero-width characters).
+#[inline]
+pub fn unsafe_char(ch: char) -> bool {
+    let c = ch as u32;
+    c < 0x20 || (0x7f..=0x9f).contains(&c) || c == 0x061c || (0x200b..=0x200f).contains(&c) || (0x202a..=0x202e).contains(&c) || (0x2060..=0x2069).contains(&c) || c == 0xfeff
+}
+
+/// Escapes the characters `unsafe_char` names: \xNN for control characters, \u{NNNN} for the
+/// others, so a cell stays on one line and reads the same in a terminal, an editor and a browser.
 pub fn printable(s: &str) -> String {
-    if !s.bytes().any(|c| c < 0x20 || c == 0x7f) {
+    // every unsafe character is below 0x20, or encoded with a lead byte of 0x7f, 0xc2, 0xd8, 0xe2 or 0xef
+    if !s.bytes().any(|c| c < 0x20 || c == 0x7f || c == 0xc2 || c == 0xd8 || c == 0xe2 || c == 0xef) || !s.chars().any(unsafe_char) {
         return s.to_string();
     }
     let mut o = String::with_capacity(s.len() + 8);
     for ch in s.chars() {
         let c = ch as u32;
-        if c < 0x20 || c == 0x7f {
+        if !unsafe_char(ch) {
+            o.push(ch);
+        } else if c <= 0xff {
             o.push_str(&format!("\\x{:02x}", c));
         } else {
-            o.push(ch);
+            o.push_str(&format!("\\u{{{:04x}}}", c));
         }
     }
     o
@@ -332,6 +396,29 @@ pub fn median(v: &mut [i64]) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn time_format_and_parse() {
+        assert_eq!(fmt_time(1796638272, "%d/%b/%Y:%H:%M:%S +0000"), "07/Dec/2026:10:11:12 +0000");
+        assert_eq!(fmt_time(1796638272, "%b %e %H:%M:%S"), "Dec  7 10:11:12");
+        assert_eq!(fmt_time(1796638272, "%Y%m%d-%H%M%S"), "20261207-101112");
+        assert_eq!(parse_with_format("07.12.2026 10:11:12", "%d.%m.%Y %H:%M:%S"), Some(1796638272));
+        assert_eq!(parse_with_format("12/07/2026 10:11:12 AM", "%m/%d/%Y %I:%M:%S %p"), Some(1796638272));
+        assert_eq!(parse_with_format("2026-12-07 11:11:12+0100", "%Y-%m-%d %H:%M:%S%z"), Some(1796638272));
+        assert_eq!(parse_with_format("2026-12-07 10:11:12.345", "%Y-%m-%d %H:%M:%S%.f"), Some(1796638272));
+        assert_eq!(parse_with_format("1796638272", "%s"), Some(1796638272));
+        assert_eq!(parse_with_format("garbage", "%Y-%m-%d %H:%M:%S"), None);
+    }
+    #[test]
+    fn printable_escapes_terminal_and_direction_characters() {
+        assert_eq!(printable("/a b/é?x=ü"), "/a b/é?x=ü");
+        assert_eq!(printable("a\x1b[2Jb"), "a\\x1b[2Jb");
+        assert_eq!(printable("a\u{9b}31mb"), "a\\x9b31mb");
+        assert_eq!(printable("evil\u{202e}gpj.exe"), "evil\\u{202e}gpj.exe");
+        assert_eq!(printable("x\u{200b}y\u{2066}z\u{feff}"), "x\\u{200b}y\\u{2066}z\\u{feff}");
+        assert_eq!(printable("l1\nl2\r"), "l1\\x0al2\\x0d");
+        // characters that share a lead byte with an unsafe one are kept
+        assert_eq!(printable("£ – ‘q’ € ﬁ"), "£ – ‘q’ € ﬁ");
+    }
     #[test]
     fn times() {
         assert_eq!(parse_clf(b"07/Dec/2026:10:00:00 +0100"), parse_iso(b"2026-12-07T09:00:00Z"));

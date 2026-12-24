@@ -1,9 +1,16 @@
 title: 'ARTEX fingerprint: not-found canary, forged OAuth callback or probe marker'
 id: 56b21480-328e-5b06-adc5-f34bca4c1dee
 status: stable
-description: 'ARTEX fingerprint: not-found canary, forged OAuth callback or probe marker'
+description: >-
+  ARTEX fingerprint: not-found canary, forged OAuth callback or probe marker. Also the markers
+  VulnCheck saw in real ARTEX traffic: ARTEX_MARK and ARTEXVRFY echoes, echo
+  ARTX<digits> in a command, artx<random> nonces (also as the result file the agent reads back), the file
+  /tmp/artx_created_<n> and the ID file .artex_id.
+references:
+- https://www.vulncheck.com/blog/hunting-for-artex
 author: IRTEX
 date: '2026-12-07'
+modified: '2026-12-24'
 tags:
 - attack.t1595
 - attack.reconnaissance
@@ -11,8 +18,12 @@ logsource:
   category: webserver
 detection:
   selection:
-    c-uri|re: (?i)zzz-nonexistent|zzz_nonexistent|notexist-xyz|notvalidb64|artex-probe-\d{5}|artexprobe|artex_write_probe|artx_persist_ok|artex_control_marker|artex-i21861|artex-[a-z0-9]{6,}\.invalid|\bart18-|\bartx5v\b
-  condition: selection
+    c-uri|re: (?i)zzz-nonexistent|zzz_nonexistent|notexist-xyz|notvalidb64|artex-probe-\d{5}|artexprobe|artex_write_probe|artx_persist_ok|artex_control_marker|artex-i21861|artex-[a-z0-9]{6,}\.invalid|\bart18-|\bartx5v\b|(?-i:ARTEX_MARK)(?:[^a-zA-Z.]|$)|artexvrfy|(?:^|[^a-z0-9])artx\d{3,}_ok\b|(?:echo|printf)[^a-z0-9]{1,6}artx[-_]?\d|\bartx_created_\d|/\.artex_id\b
+  nonce_shape:
+    c-uri|re: (?i)(?:^|[^a-z0-9])artx\d+[a-z]+\d
+  nonce_length:
+    c-uri|re: (?i)(?:^|[^a-z0-9])artx[a-z0-9]{10}
+  condition: selection or all of nonce_*
 falsepositives:
 - Legitimate requests that happen to look like this; check the answer and the rest of the activity
 level: high

@@ -171,11 +171,11 @@ fn date_time(ts: i64) -> (String, String) {
 }
 
 fn apache_time(ts: i64) -> String {
-    chrono::DateTime::from_timestamp(ts, 0).map(|d| d.format("%d/%b/%Y:%H:%M:%S +0000").to_string()).unwrap_or_default()
+    crate::util::fmt_time(ts, "%d/%b/%Y:%H:%M:%S +0000")
 }
 
 fn iso_time(ts: i64) -> String {
-    chrono::DateTime::from_timestamp(ts, 0).map(|d| d.format("%Y-%m-%dT%H:%M:%S").to_string()).unwrap_or_default()
+    crate::util::fmt_time(ts, "%Y-%m-%dT%H:%M:%S")
 }
 
 const W3C_HEAD: &str = "#Software: Microsoft Internet Information Services 10.0\n#Version: 1.0\n#Date: 2026-12-07 00:00:00\n#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) cs-host sc-status sc-substatus sc-win32-status sc-bytes cs-bytes time-taken X-Forwarded-For\n";
@@ -469,7 +469,7 @@ fn samples() -> Vec<Sample> {
             fmt: FMT_HAPROXY,
             head: String::new(),
             line: |r, n| {
-                let t = chrono::DateTime::from_timestamp(r.ts, 0).map(|d| (d.format("%b %e %H:%M:%S").to_string(), d.format("%d/%b/%Y:%H:%M:%S").to_string())).unwrap_or_default();
+                let t = (crate::util::fmt_time(r.ts, "%b %e %H:%M:%S"), crate::util::fmt_time(r.ts, "%d/%b/%Y:%H:%M:%S"));
                 format!("{} lb01 haproxy[2211]: {}:{} [{}.000] https-in~ web/s1 0/0/1/{}/{} {} {} - - ---- 3/3/0/0/0 0/0 \"{} {} HTTP/1.1\"\n", t.0, r.ip, 40000 + n, t.1, r.tt_ms.max(1) - 1, r.tt_ms.max(1), r.status, r.bytes, r.method, url_safe(&r.url))
             },
             has: "b",

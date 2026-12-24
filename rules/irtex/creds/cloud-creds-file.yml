@@ -11,7 +11,7 @@ logsource:
   category: webserver
 detection:
   selection:
-    cs-uri-stem|re: (?i)(?:^|/)(?:\.aws/(?:credentials|config)|\.docker/config\.json|\.kube/config|\.git-credentials|\.npmrc|\.pypirc|\.netrc|\.boto|\.s3cfg|\.terraformrc|credentials\.json|service[-_]?account(?:[-_]key)?\.json|serviceaccountkey\.json|firebase(?:-adminsdk)?[^/]*\.json|secrets?\.(?:json|ya?ml|env)|terraform\.tfstate(?:\.backup)?|\.vault-token|config/master\.key|config/credentials\.yml\.enc|wp-config\.php\.(?:bak|old|save|swp|orig|txt))$
+    cs-uri-stem|re: (?i)(?:^|/)(?:\.aws/(?:credentials|config)|\.docker/config\.json|\.kube/config|\.git-credentials|\.npmrc|\.pypirc|\.netrc|\.boto|\.s3cfg|\.terraformrc|credentials\.json|service[-_]?account(?:[-_]key)?\.json|serviceaccountkey\.json|firebase(?:-adminsdk)?[^/]*\.json|secrets?\.(?:json|ya?ml|env)|terraform\.tfstate(?:\.backup)?|\.vault-token|config/master\.key|config/credentials\.yml\.enc|aws/credentials|\.awscfg|aws[-_]keys?\.ya?ml|config/aws\.ya?ml|\.pgpass|\.my\.cnf|\.msmtprc|\.vscode/sftp\.json|\.dev\.vars(?:\.[\w-]+)?|_wpeprivate/config\.json|\.jupyter/jupyter_(?:notebook|server)_config\.(?:json|py)|wp-config\.php\.(?:bak|old|save|swp|orig|txt))$
   condition: selection
 falsepositives:
 - Legitimate requests that happen to look like this; check the answer and the rest of the activity

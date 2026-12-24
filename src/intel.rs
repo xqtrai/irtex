@@ -253,6 +253,17 @@ impl IocDb {
                 }
             }
         }
+        // in the order the IOCs were loaded: a match names the same IOC in every run
+        for v in self.asns.values_mut() {
+            v.sort_unstable();
+            v.dedup();
+        }
+    }
+
+    /// Whether `a` is itself an IOC IP (an exact entry, not a network): every request of such
+    /// an IP goes into the timeline.
+    pub fn is_exact(&self, a: u128) -> bool {
+        self.exact.contains_key(&a)
     }
 
     /// The best match for an IP. `first` and `last` are the IP's first and last request (seconds),

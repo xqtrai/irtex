@@ -106,7 +106,7 @@ pub fn write_files_csv(dir: &Path, files: &[FileInfo], facts: &[FileFacts]) -> R
 pub fn write_audit_log(dir: &Path, started: i64, settings: &[(String, String)], files: &[FileInfo], facts: &[FileFacts], skipped: &[PathBuf]) -> Result<()> {
     let mut s = String::new();
     let _ = writeln!(s, "IRTEX AUDIT LOG\n===============");
-    let now = chrono::Utc::now().timestamp();
+    let now = crate::util::now();
     let _ = writeln!(s, "Started      {} UTC", fmt_ts(started));
     let _ = writeln!(s, "Finished     {} UTC ({} s)", fmt_ts(now), now - started);
     let _ = writeln!(s, "Version      IRTEX {} (build {})", env!("CARGO_PKG_VERSION"), env!("IRTEX_BUILD"));
@@ -161,9 +161,18 @@ pub fn write_audit_log(dir: &Path, started: i64, settings: &[(String, String)], 
             }
         }
     }
-    let _ = writeln!(s, "\nFILES FOUND BUT NOT READ ({}; not log files by name: add --glob to read them)\n-----------------------", skipped.len());
+    let _ = writeln!(s, "\nFILES FOUND BUT NOT READ ({}; not log files by name: add --glob to read them; links are not followed: give their target on the command line)\n-----------------------", skipped.len());
     for p in skipped.iter().take(500) {
-        let _ = writeln!(s, "{}", abs(p));
+        match std::fs::read_link(p) {
+            Ok(to) => {
+                // the link itself, not where it points (canonicalize would follow it)
+                let at = p.parent().map(|d| Path::new(&abs(d)).join(p.file_name().unwrap_or_default())).unwrap_or_else(|| p.to_path_buf());
+                let _ = writeln!(s, "{}  (link to {}, not followed)", at.display(), crate::util::printable(&to.to_string_lossy()));
+            }
+            Err(_) => {
+                let _ = writeln!(s, "{}", abs(p));
+            }
+        }
     }
     if skipped.len() > 500 {
         let _ = writeln!(s, "... and {} more", skipped.len() - 500);

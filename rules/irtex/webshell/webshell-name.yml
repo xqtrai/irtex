@@ -1,9 +1,17 @@
 title: Known webshell or tunnel file name
 id: cfcc5e5c-c7ad-5714-a7c0-a4e35985ce18
 status: stable
-description: Known webshell or tunnel file name
+description: >-
+  Known webshell or tunnel file name. Also the keyed webshells that NemesIIS (CVE-2026-142748)
+  operators drop after exploitation: _vti_ plus six hex characters .aspx (Huntress, 15 December
+  2026), seen in aspnet_client, system_web, Config and App_Start. FrontPage and SharePoint use
+  _vti_bin, _vti_pvt, _vti_history and _vti_inf.html, never _vti_<6 hex>.aspx. A path after the
+  .aspx (/_vti_xxxxxx.aspx/ or .aspx/x.css) still runs the page in IIS, so it is matched too.
+references:
+- https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
 author: IRTEX
 date: '2026-12-07'
+modified: '2026-12-16'
 tags:
 - attack.t1505.003
 - attack.persistence
@@ -12,7 +20,9 @@ logsource:
 detection:
   selection:
     cs-uri-stem|re: (?i)(?:^|/)(?:cmd|cmdasp|shell\d*|webshell|aspxspy|aspxshell|spy|wso|c99|r57|b374k|alfa(?:shell)?|antsword|godzilla|behinder|chopper|backdoor|tunnel|regeorg|neoreg\w*|suo5|tunna|abptts|exploit|cmd\d+)\.(?:aspx|asp|ashx|asmx|asa|cer|cdx|php\d?|phtml|jspx?)$
-  condition: selection
+  selection_vti:
+    cs-uri-stem|re: (?i)(?:^|/)_vti_[0-9a-f]{6}\.aspx(?:/|$)
+  condition: 1 of selection*
 falsepositives:
 - Legitimate requests that happen to look like this; check the answer and the rest of the activity
 level: critical

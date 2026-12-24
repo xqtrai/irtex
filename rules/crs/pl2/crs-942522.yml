@@ -14,7 +14,7 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-uri-query|re: \x5c['"`](?:.*?['"`])?\s*(?:and|or)\b
+    cs-uri-query|re: (?i)\x5c['"`](?:.*?['"`])?\s*(?:and|or)\b
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

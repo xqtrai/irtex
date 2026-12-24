@@ -11,7 +11,7 @@ logsource:
   category: webserver
 detection:
   selection:
-    cs-uri-stem|re: (?i)(?:^|/)(?:\.(?:env(?:\.\w+)?|ds_store|htaccess|htpasswd|npmrc|dockercfg)|web\.config(?:\.\w+)?|appsettings(?:\.\w+)?\.json|global\.asax|connectionstrings\.config|machine\.config|applicationhost\.config|wp-config\.php(?:\.\w+)?|config\.php|database\.yml|id_[rd]sa|docker-compose\.ya?ml|phpinfo\.php|info\.php|server-status|elmah\.axd|trace\.axd|packages\.config)$|(?:^|/)(?:\.git|\.svn|\.hg|\.aws|\.ssh|_vti_pvt)(?:/|$)
+    cs-uri-stem|re: (?i)(?:^|/)(?:\.(?:env(?:[.~_-][\w.~-]*)?|envrc|environment|ds_store|htaccess|htpasswd|passwd|npmrc|dockercfg|(?:bash|zsh|sh|ksh|mysql|psql|sqlite|python|node_repl|rediscli|lesshst)_history)|[^/]*\.sql(?:\.(?:gz|bz2|bzip2|xz|zst|zip|rar|7z|tar))?|web\.config(?:\.\w+)?|appsettings(?:\.\w+)?\.json|global\.asax|connectionstrings\.config|machine\.config|applicationhost\.config|wp-config\.php(?:\.\w+)?|config\.php|database\.yml|id_[rd]sa|docker-compose\.ya?ml|phpinfo\.php|info\.php|server-status|elmah\.axd|trace\.axd|packages\.config)$|(?:^|/)(?:\.git|\.svn|\.hg|\.aws|\.ssh|_vti_pvt)(?:/|$)
   condition: selection
 falsepositives:
 - Legitimate requests that happen to look like this; check the answer and the rest of the activity

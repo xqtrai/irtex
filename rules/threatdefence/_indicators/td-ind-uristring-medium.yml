@@ -33,6 +33,7 @@ detection:
     - /send_manual_command
     - /tasks?session_id=
     - /update_environment_state
+    - /zz9977b/c.php
     - Set-Cookie:%20pwn=1
     - access_token=YourAccessToken
     - api_key=YourAPIKeyHere

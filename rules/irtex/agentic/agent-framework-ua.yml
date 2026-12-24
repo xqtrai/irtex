@@ -1,9 +1,14 @@
-title: Agentic attack framework user agent (ARTEX-related, HexStrike, CyberStrikeAI)
+title: Agentic attack framework user agent (ARTEX-related, HexStrike, CyberStrikeAI, AIScan)
 id: 0b6e1f33-e67c-5014-b1e8-6fc443459f13
 status: stable
-description: Agentic attack framework user agent (ARTEX-related, HexStrike, CyberStrikeAI)
+description: >-
+  User agent of an agentic attack framework (ARTEX-related, HexStrike, CyberStrikeAI, AIScan's
+  ai-mass-rce).
+references:
+- https://www.vulncheck.com/blog/hunting-for-artex
 author: IRTEX
 date: '2026-12-07'
+modified: '2026-12-24'
 tags:
 - attack.t1595
 - attack.reconnaissance
@@ -11,7 +16,7 @@ logsource:
   category: webserver
 detection:
   selection:
-    cs-user-agent|re: (?i)reconprobe/|^norma/|azure-toolkit/|hexstrike|cyberstrikeai
+    cs-user-agent|re: (?i)reconprobe/|^norma/|azure-toolkit/|hexstrike|cyberstrikeai|ai-mass-rce
   condition: selection
 falsepositives:
 - Legitimate requests that happen to look like this; check the answer and the rest of the activity

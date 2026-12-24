@@ -80,6 +80,8 @@ pub struct SrcEval {
     exists_true: Vec<u32>,
     cidr: Vec<(u32, Vec<Net>)>,
     pub empty: bool,
+    /// Values a lookaround regex gave up on (backtrack limit). Such a value counts as a match.
+    pub gave_up: std::sync::atomic::AtomicU64,
 }
 
 pub struct CompileStats {
@@ -226,6 +228,7 @@ impl SrcEval {
             exists_true: Vec::new(),
             cidr,
             empty,
+            gave_up: Default::default(),
         }
     }
 
@@ -276,7 +279,13 @@ impl SrcEval {
             if *view == View::Query && q.is_none() {
                 continue;
             }
-            if re.is_match(view_text(t, *view)).unwrap_or(false) {
+            // fail closed: a value the regex gives up on (it hit the backtrack limit) counts as a
+            // match, and is counted so the run can say so
+            let hit = re.is_match(view_text(t, *view)).unwrap_or_else(|_| {
+                self.gave_up.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                true
+            });
+            if hit {
                 hits.push((e.atom, e.vidx));
             }
         }

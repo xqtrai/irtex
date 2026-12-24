@@ -614,22 +614,37 @@ impl<'a> Out<'a> {
     }
 
     /// Stacking: long tails and top talkers over all traffic.
-    pub fn stacking(&self) -> Result<()> {
+    /// The stacking lists. `tick` is called after each part (user agents; methods, hosts and
+    /// referers; paths and extensions; hours, rare scripts and top talkers), for the status line.
+    pub fn stacking(&self, tick: &dyn Fn(&str)) -> Result<()> {
         let ev = self.events;
         let a = self.a;
         let d = self.dir.join("stacking");
         // user agents
         {
-            let mut m: AHashMap<Sym, (u64, i64, i64, i8)> = AHashMap::new();
-            for (i, e) in ev.iter().enumerate() {
-                let x = m.entry(e.ua).or_insert((0, e.ts, e.ts, -1));
-                x.0 += 1;
-                x.1 = x.1.min(e.ts);
-                x.2 = x.2.max(e.ts);
-                x.3 = x.3.max(a.level[i]);
-            }
+            let m: AHashMap<Sym, (u64, i64, i64, i8)> = (0..ev.len())
+                .into_par_iter()
+                .fold(AHashMap::new, |mut m: AHashMap<Sym, (u64, i64, i64, i8)>, i| {
+                    let e = &ev[i];
+                    let x = m.entry(e.ua).or_insert((0, e.ts, e.ts, -1));
+                    x.0 += 1;
+                    x.1 = x.1.min(e.ts);
+                    x.2 = x.2.max(e.ts);
+                    x.3 = x.3.max(a.level[i]);
+                    m
+                })
+                .reduce(AHashMap::new, |mut x, y| {
+                    for (k, v) in y {
+                        let e = x.entry(k).or_insert((0, v.1, v.2, -1));
+                        e.0 += v.0;
+                        e.1 = e.1.min(v.1);
+                        e.2 = e.2.max(v.2);
+                        e.3 = e.3.max(v.3);
+                    }
+                    x
+                });
             let mut v: Vec<_> = m.into_iter().collect();
-            v.sort_by(|x, y| y.1 .0.cmp(&x.1 .0));
+            v.sort_by(|x, y| y.1 .0.cmp(&x.1 .0).then_with(|| self.s(x.0).cmp(self.s(y.0))));
             let mut w = csv_writer(&d.join("user_agents.csv"))?;
             w.write_record(["Requests", "IPs", "MaxLevel", "First", "Last", "UserAgent", "ExampleIPs"])?;
             for (ua, (n, f, l, lv)) in v {
@@ -638,17 +653,30 @@ impl<'a> Out<'a> {
             }
             w.flush()?;
         }
-        // methods, hosts, extensions, 5xx paths, referrers, hours: counted on numeric keys
-        type Agg = (u64, AHashSet<u32>, i64, i8);
+        tick("stacking user agents");
+        // methods, hosts, extensions, 5xx paths, referrers, hours: counted on numeric keys. The
+        // example IPs are the first five to do it (IPs are numbered by their first request), so
+        // every run shows the same ones
+        type Agg = (u64, AHashSet<u32>, i64, i8, Vec<u32>);
+        fn first5(v: &mut Vec<u32>, more: &[u32]) {
+            v.extend_from_slice(more);
+            v.sort_unstable();
+            v.dedup();
+            v.truncate(5);
+        }
         let fold = |key: &(dyn Fn(usize) -> Option<u64> + Sync)| -> Vec<(u64, Agg)> {
             let m: AHashMap<u64, Agg> = (0..ev.len())
                 .into_par_iter()
                 .fold(AHashMap::new, |mut m: AHashMap<u64, Agg>, i| {
                     if let Some(k) = key(i) {
-                        let x = m.entry(k).or_insert((0, AHashSet::new(), ev[i].ts, -1));
+                        let x = m.entry(k).or_insert((0, AHashSet::new(), ev[i].ts, -1, Vec::new()));
                         x.0 += 1;
+                        let ip = a.ip_of[i];
                         if x.1.len() < 10_000 {
-                            x.1.insert(a.ip_of[i]);
+                            x.1.insert(ip);
+                        }
+                        if x.4.len() < 5 || ip < x.4[x.4.len() - 1] {
+                            first5(&mut x.4, &[ip]);
                         }
                         x.2 = x.2.min(ev[i].ts);
                         x.3 = x.3.max(a.level[i]);
@@ -657,27 +685,28 @@ impl<'a> Out<'a> {
                 })
                 .reduce(AHashMap::new, |mut x, y| {
                     for (k, v) in y {
-                        let e = x.entry(k).or_insert((0, AHashSet::new(), v.2, -1));
+                        let e = x.entry(k).or_insert((0, AHashSet::new(), v.2, -1, Vec::new()));
                         e.0 += v.0;
                         if e.1.len() < 10_000 {
                             e.1.extend(v.1);
                         }
                         e.2 = e.2.min(v.2);
                         e.3 = e.3.max(v.3);
+                        first5(&mut e.4, &v.4);
                     }
                     x
                 });
-            let mut v: Vec<_> = m.into_iter().collect();
-            v.sort_by(|x, y| y.1 .0.cmp(&x.1 .0).then(x.0.cmp(&y.0)));
-            v
+            m.into_iter().collect()
         };
-        let write = |name: &str, col: &str, v: Vec<(u64, Agg)>, show: &dyn Fn(u64) -> String| -> Result<()> {
+        let write = |name: &str, col: &str, mut v: Vec<(u64, Agg)>, show: &dyn Fn(u64) -> String| -> Result<()> {
+            let mut v: Vec<(String, (u64, Agg))> = v.drain(..).map(|(k, x)| (show(k), (k, x))).collect();
+            v.sort_by(|x, y| y.1 .1 .0.cmp(&x.1 .1 .0).then_with(|| x.0.cmp(&y.0)).then(x.1 .0.cmp(&y.1 .0)));
             let mut w = csv_writer(&d.join(name))?;
             w.write_record(["Requests", "IPs", "MaxLevel", "First", col, "ExampleIPs"])?;
-            for (k, (n, ips, f, lv)) in v {
-                let mut ex: Vec<&str> = ips.iter().take(5).map(|i| self.ip_name(*i as usize)).collect();
+            for (shown, (_, (n, ips, f, lv, first))) in v {
+                let mut ex: Vec<&str> = first.iter().map(|i| self.ip_name(*i as usize)).collect();
                 ex.sort();
-                w.write_record(&[n.to_string(), if ips.len() >= 10_000 { "10000+".into() } else { ips.len().to_string() }, lvname(lv).into(), fmt_ts(f), printable(&show(k)), ex.join(" ")])?;
+                w.write_record(&[n.to_string(), if ips.len() >= 10_000 { "10000+".into() } else { ips.len().to_string() }, lvname(lv).into(), fmt_ts(f), printable(&shown), ex.join(" ")])?;
             }
             w.flush()?;
             Ok(())
@@ -686,36 +715,40 @@ impl<'a> Out<'a> {
         write("methods.csv", "Method", fold(&|i| Some(sym_idx(ev[i].method) as u64)), &sym)?;
         write("hosts.csv", "Host", fold(&|i| Some(sym_idx(ev[i].host) as u64)), &sym)?;
         write("referers.csv", "Referer", fold(&|i| (ev[i].referer != self.strings.dash).then(|| sym_idx(ev[i].referer) as u64)), &sym)?;
+        tick("stacking methods, hosts, referers");
         let path = |k: u64| a.paths[k as usize].path.clone();
         write("errors_5xx_paths.csv", "Path", fold(&|i| (ev[i].status >= 500 && ev[i].status < 600).then(|| a.path_of[i] as u64)), &path)?;
-        write("paths_2xx.csv", "Path", fold(&|i| ((200..300).contains(&ev[i].status) && !a.soft[i]).then(|| a.path_of[i] as u64)), &path)?;
-        write("hours.csv", "HourUTC", fold(&|i| Some(ev[i].ts.div_euclid(3600) as u64)), &|k| util::fmt_hour(k as i64 * 3600))?;
-        // extensions of real 2xx answers
+        // paths of real 2xx answers, and their extensions
         {
             let by_path = fold(&|i| ((200..300).contains(&ev[i].status) && !a.soft[i]).then(|| a.path_of[i] as u64));
-            let mut ext: AHashMap<String, (u64, AHashSet<u32>, i64, i8)> = AHashMap::new();
-            for (p, (n, ips, f, lv)) in by_path {
-                let pth = &a.paths[p as usize].path;
+            let mut ext: AHashMap<String, (u64, AHashSet<u32>, i64, i8, Vec<u32>)> = AHashMap::new();
+            for (p, (n, ips, f, lv, first)) in &by_path {
+                let pth = &a.paths[*p as usize].path;
                 let last = pth.rsplit('/').next().unwrap_or("");
                 let e = last.rfind('.').map(|k| last[k + 1..].to_string()).unwrap_or_else(|| "(none)".into());
-                let x = ext.entry(e).or_insert((0, AHashSet::new(), f, -1));
+                let x = ext.entry(e).or_insert((0, AHashSet::new(), *f, -1, Vec::new()));
                 x.0 += n;
                 if x.1.len() < 10_000 {
-                    x.1.extend(ips);
+                    x.1.extend(ips.iter().copied());
                 }
-                x.2 = x.2.min(f);
-                x.3 = x.3.max(lv);
+                x.2 = x.2.min(*f);
+                x.3 = x.3.max(*lv);
+                first5(&mut x.4, first);
             }
+            write("paths_2xx.csv", "Path", by_path, &path)?;
             let mut v: Vec<_> = ext.into_iter().collect();
-            v.sort_by(|x, y| y.1 .0.cmp(&x.1 .0));
+            v.sort_by(|x, y| y.1 .0.cmp(&x.1 .0).then_with(|| x.0.cmp(&y.0)));
             let mut w = csv_writer(&d.join("extensions_2xx.csv"))?;
             w.write_record(["Requests", "IPs", "MaxLevel", "First", "Extension", "ExampleIPs"])?;
-            for (k, (n, ips, f, lv)) in v {
-                let ex: Vec<&str> = ips.iter().take(5).map(|i| self.ip_name(*i as usize)).collect();
-                w.write_record(&[n.to_string(), ips.len().to_string(), lvname(lv).into(), fmt_ts(f), printable(&k), ex.join(" ")])?;
+            for (k, (n, ips, f, lv, first)) in v {
+                let mut ex: Vec<&str> = first.iter().map(|i| self.ip_name(*i as usize)).collect();
+                ex.sort();
+                w.write_record(&[n.to_string(), if ips.len() >= 10_000 { "10000+".into() } else { ips.len().to_string() }, lvname(lv).into(), fmt_ts(f), printable(&k), ex.join(" ")])?;
             }
             w.flush()?;
         }
+        tick("stacking paths");
+        write("hours.csv", "HourUTC", fold(&|i| Some(ev[i].ts.div_euclid(3600) as u64)), &|k| util::fmt_hour(k as i64 * 3600))?;
         // scripts answered 2xx to one or two IPs (webshells look like this)
         {
             let mut v: Vec<(&u32, &(u32, Vec<u32>))> = a.script_ips.iter().filter(|(_, (n, _))| *n <= 2).collect();
@@ -756,6 +789,7 @@ impl<'a> Out<'a> {
             }
             w.flush()?;
         }
+        tick("stacking hours, rare scripts, top talkers");
         Ok(())
     }
 
@@ -914,7 +948,7 @@ impl<'a> Out<'a> {
             x.top_rules = self.top_rules_of(&rules, 3);
             if nd.on() {
                 let mut rs: Vec<(&u32, &u32)> = rules.iter().collect();
-                rs.sort_by(|a, b| b.1.cmp(a.1));
+                rs.sort_by(|a, b| b.1.cmp(a.1).then(self.rules[*a.0 as usize].id.cmp(&self.rules[*b.0 as usize].id)));
                 nd.put(serde_json::Map::from_iter([
                     ("@timestamp".to_string(), json!(iso(x.hour))),
                     ("requests".into(), json!(x.requests)),
@@ -1080,7 +1114,7 @@ impl<'a> Out<'a> {
             }
         }
         let mut kv: Vec<_> = kf.into_iter().collect();
-        kv.sort_by(|a, b| b.1.lvl.cmp(&a.1.lvl).then(a.1.first.cmp(&b.1.first)));
+        kv.sort_by(|a, b| b.1.lvl.cmp(&a.1.lvl).then(a.1.first.cmp(&b.1.first)).then_with(|| self.s(a.0 .0).cmp(self.s(b.0 .0))).then_with(|| self.s(a.0 .1).cmp(self.s(b.0 .1))));
         if kv.is_empty() && !x.findings.iter().any(|f| f.level >= Level::High) {
             o += "  None.\n";
         }
@@ -1214,11 +1248,12 @@ impl<'a> Out<'a> {
             if !softsz.is_empty() {
                 o += "\n  Same page answered to many different URLs (catch-all page or soft 404): treated as \"not found\"\n  and marked SOFT-404 in the Response column:\n";
                 let mut sv: Vec<_> = softsz.iter().collect();
-                sv.sort_by(|a, b| (b.1 .0 as i64 * b.0).cmp(&(a.1 .0 as i64 * a.0)));
+                sv.sort_by(|a, b| (b.1 .0 as i64 * b.0).cmp(&(a.1 .0 as i64 * a.0)).then(a.0.cmp(b.0)));
                 for (b, (n, ps)) in sv.iter().take(10) {
-                    let mut eg: Vec<&str> = ps.iter().take(50).map(|p| a.paths[*p as usize].path.as_str()).collect();
-                    eg.sort();
-                    eg.truncate(3);
+                    // path numbers follow the sorted paths: the lowest are the first by name
+                    let mut ids: Vec<u32> = ps.iter().copied().collect();
+                    ids.sort_unstable();
+                    let eg: Vec<&str> = ids.iter().take(3).map(|p| a.paths[*p as usize].path.as_str()).collect();
                     let _ = writeln!(o, "    {b} bytes x {n} for {} different paths, e.g. {}", ps.len(), eg.join(", "));
                 }
             }
@@ -1277,13 +1312,15 @@ impl<'a> Out<'a> {
             }
         }
         let mut sv: Vec<_> = sc.into_iter().collect();
-        sv.sort_by_key(|(p, s)| (a.script_ips[p].0, std::cmp::Reverse(s.0)));
+        sv.sort_by_key(|(p, s)| (a.script_ips[p].0, std::cmp::Reverse(s.0), *p));
         if sv.is_empty() {
             o += "  None.\n";
         }
         for (p, (n, m, f, l)) in sv.iter().take(60) {
             let (cnt, list) = &a.script_ips[p];
-            let _ = writeln!(o, "  {}\n      this IP: {} ({}); {} -> {}", a.paths[*p as usize].path, plural(*n as usize, "request"), m.iter().map(|(k, v)| format!("{} x{v}", self.s(*k))).collect::<Vec<_>>().join(", "), fmt_ts(*f), fmt_ts(*l));
+            let mut ms: Vec<(&str, u32)> = m.iter().map(|(k, v)| (self.s(*k), *v)).collect();
+            ms.sort_by(|x, y| y.1.cmp(&x.1).then(x.0.cmp(y.0)));
+            let _ = writeln!(o, "  {}\n      this IP: {} ({}); {} -> {}", a.paths[*p as usize].path, plural(*n as usize, "request"), ms.iter().map(|(k, v)| format!("{k} x{v}")).collect::<Vec<_>>().join(", "), fmt_ts(*f), fmt_ts(*l));
             if *cnt <= 1 {
                 o += "      other IPs: none <- no one else got a 2xx answer from it\n";
             } else {
@@ -1414,7 +1451,7 @@ impl<'a> Out<'a> {
             let _ = writeln!(o, "\n  [{}] {} [{} / {}]{}\n  {}; {} answered 2xx; {} -> {}", lvname(r.max), ru.title, ru.id, ru.ruleset, if ru.attack.is_empty() { String::new() } else { format!("   (ATT&CK {})", ru.attack.join(" ")) }, plural(r.hits as usize, "request"), r.success, fmt_ts(r.first), fmt_ts(r.last));
             if let Some(m) = per.get(&r.rule) {
                 let mut v: Vec<_> = m.iter().collect();
-                v.sort_by(|a, b| b.1 .1.cmp(&a.1 .1).then(a.1 .2.cmp(&b.1 .2)));
+                v.sort_by(|a, b| b.1 .1.cmp(&a.1 .1).then(a.1 .2.cmp(&b.1 .2)).then_with(|| self.s(a.0 .1).cmp(self.s(b.0 .1))).then_with(|| self.s(a.0 .0).cmp(self.s(b.0 .0))));
                 for ((mm, u), (n, l, f, st)) in v.iter().take(40) {
                     let mut s: Vec<_> = st.iter().collect();
                     s.sort();
@@ -1436,6 +1473,94 @@ impl<'a> Out<'a> {
         std::fs::write(dir.join("report.txt"), o)?;
         Ok(dir)
     }
+}
+
+/// What a rules-only scan counted over every request it read (it keeps only the matches).
+pub struct ReadCounts<'a> {
+    pub requests: u64,
+    pub kept: usize,
+    pub ips: usize,
+    pub first: i64,
+    pub last: i64,
+    pub answers: &'a AHashMap<u16, u64>,
+    pub timeline_rows: usize,
+}
+
+/// summary.txt of a rules-only scan: what was read, the rules that matched, the IPs with the
+/// worst matches, the catch-all pages and the answers.
+pub fn write_rules_only_summary(o: &Out, path: &Path, head: &str, ranked: &[usize], st: &[RuleStat], c: &ReadCounts) -> Result<()> {
+    let a = o.a;
+    let mut s = String::new();
+    let sec = |s: &mut String, t: &str| {
+        let _ = write!(s, "\n{t}\n{}\n", "-".repeat(t.len()));
+    };
+    let _ = writeln!(s, "IRTEX WEB LOG RULE MATCHES (rules only)\n{}", "=".repeat(78));
+    s += head;
+    let _ = writeln!(s, "Mode       rules only: every request checked against the rules and keywords as it was read;");
+    let _ = writeln!(s, "           no behaviour checks, IP table, IP reports or stacking (run a full scan for those)");
+    sec(&mut s, "OVERVIEW");
+    let span = if c.requests > 0 { format!("  ({} -> {}, {})", fmt_ts(c.first), fmt_ts(c.last), util::fmt_dur(c.last - c.first)) } else { String::new() };
+    let _ = writeln!(s, "  Requests     {}{span}", c.requests);
+    let _ = writeln!(s, "  Kept         {} (a rule or keyword matched, or from an IOC IP or an IP asked for)", c.kept);
+    let _ = writeln!(s, "  Client IPs   {} ({} with a match)", c.ips, a.ips.iter().filter(|x| !x.rules.is_empty() || !x.findings.is_empty()).count());
+    let lc = |l: i8| a.level.par_iter().filter(|x| **x == l).count();
+    let _ = writeln!(s, "  By level     CRITICAL {}  HIGH {}  MEDIUM {}  LOW {}  INFO {}  (request labels)", lc(4), lc(3), lc(2), lc(1), lc(0));
+    let _ = writeln!(s, "  Timeline     {} rows in timeline.csv", c.timeline_rows);
+    let mut rs: Vec<(&u16, &u64)> = c.answers.iter().collect();
+    rs.sort();
+    let _ = writeln!(s, "  Answers      {}", rs.iter().map(|(k, v)| format!("{} x{}", if **k == 0 { "-".to_string() } else { k.to_string() }, v)).collect::<Vec<_>>().join(", "));
+    let iocs = |k: &str| a.ips.iter().filter(|x| x.ioc.as_ref().map(|m| m.kind == k).unwrap_or(false)).count();
+    let _ = writeln!(s, "  Threat intel {} IOC entries loaded; IPs in the timeline that matched: exact {}, in IOC range {}, same /24 {}, same ASN {}", o.iocs.len(), iocs("EXACT"), iocs("RANGE"), iocs("NEIGHBOR"), iocs("ASN"));
+
+    sec(&mut s, "RULES THAT MATCHED (all of them in detections_by_rule.csv)");
+    if st.is_empty() {
+        s += "  No rule matched.\n";
+    } else {
+        let _ = writeln!(s, "  {:<8} {:>9} {:>6} {:>8}  {:<28} title", "level", "requests", "IPs", "success", "rule");
+    }
+    for r in st.iter().take(40) {
+        let rule = &o.rules[r.rule as usize];
+        let n: u64 = r.resp.iter().sum();
+        let _ = writeln!(s, "  {:<8} {:>9} {:>6} {:>8}  {:<28} {}", lvname(r.max), n, r.ips.len(), r.resp[0], rule.id, rule.title);
+    }
+    if st.len() > 40 {
+        let _ = writeln!(s, "  ... and {} more rules", st.len() - 40);
+    }
+
+    sec(&mut s, "IPS WITH THE WORST MATCHES");
+    let worst: Vec<usize> = ranked.iter().copied().filter(|i| a.ips[*i].level >= Level::Medium as i8).take(30).collect();
+    if worst.is_empty() {
+        s += "  No IP with a match rated MEDIUM or more.\n";
+    } else {
+        let _ = writeln!(s, "  {:<4} {:<39} {:<8} {:>9} {:>8}  {:<19}  main rules", "#", "IP", "level", "requests", "matched", "last seen");
+    }
+    for (k, i) in worst.iter().enumerate() {
+        let x = &a.ips[*i];
+        let mut main: Vec<(i8, &str)> = x.findings.iter().map(|f| (f.level as i8, o.rules[f.rule as usize].id.as_str())).collect();
+        main.extend(x.rules.iter().filter(|r| r.max >= 2).map(|r| (r.max, o.rules[r.rule as usize].id.as_str())));
+        main.sort_by(|a, b| b.0.cmp(&a.0));
+        let mut seen = AHashSet::new();
+        main.retain(|x| seen.insert(x.1));
+        let m: Vec<&str> = main.iter().take(5).map(|x| x.1).collect();
+        let _ = writeln!(s, "  {:<4} {:<39} {:<8} {:>9} {:>8}  {:<19}  {}{}", k + 1, o.ip_name(*i), lvname(x.level), x.n, x.flagged, fmt_ts(x.last), if x.ioc.as_ref().map(|m| m.level >= Level::Medium).unwrap_or(false) { "[IOC] " } else { "" }, m.join(", "));
+    }
+
+    sec(&mut s, "CATCH-ALL PAGES (2xx answers that are the site's soft 404 page)");
+    if a.softpages.is_empty() {
+        s += "  None found.\n";
+    }
+    for p in a.softpages.iter().take(10) {
+        let h = o.s(p.host);
+        let _ = writeln!(s, "  {:<40} {} bytes{}  {} answers", if h == "-" { "(no host in the log)" } else { h }, p.bytes, if p.echo { " + URL length" } else { "" }, p.answers);
+    }
+
+    sec(&mut s, "NEXT STEPS");
+    s += "  1. timeline.csv: every match in time order (it opens in a spreadsheet).\n";
+    s += "  2. detections_by_rule.csv: each rule with its requests, IPs and how the server answered.\n";
+    s += "  3. For the behaviour checks, IP reports and stacking lists, scan again without --rules-only\n";
+    s += "     (on a big case, the IPs or days that matter: --ip, --from, --to).\n";
+    std::fs::write(path, s)?;
+    Ok(())
 }
 
 pub struct RuleStat {
@@ -1683,13 +1808,13 @@ pub fn write_summary(o: &Out, path: &Path, head: &str, ranked: &[usize], top: &[
 
     sec(&mut s, "STACKING HIGHLIGHTS (long tail; full lists under stacking/)");
     let mut rare: Vec<(&u32, &(u32, Vec<u32>))> = a.script_ips.iter().filter(|(_, (n, _))| *n <= 2).collect();
-    rare.sort_by_key(|(_, (_, l))| std::cmp::Reverse(l.iter().map(|i| a.ips[*i as usize].level).max()));
+    rare.sort_by_key(|(p, (_, l))| (std::cmp::Reverse(l.iter().map(|i| a.ips[*i as usize].level).max()), **p));
     let _ = writeln!(s, "  Scripts answered 2xx to only one or two IPs: {} (rare_scripts_2xx.csv); worst:", rare.len());
     for (p, (_, l)) in rare.iter().take(10) {
         let _ = writeln!(s, "    {:<60} {}", a.paths[**p as usize].path, l.iter().map(|i| format!("{} ({})", o.ip_name(*i as usize), lvname(a.ips[*i as usize].level))).collect::<Vec<_>>().join(", "));
     }
     let mut uas: Vec<(&u32, &(u32, Vec<u32>))> = a.ua_ips.iter().filter(|(_, (n, _))| *n == 1).collect();
-    uas.sort_by_key(|(_, (_, l))| std::cmp::Reverse(a.ips[l[0] as usize].level));
+    uas.sort_by(|x, y| a.ips[y.1 .1[0] as usize].level.cmp(&a.ips[x.1 .1[0] as usize].level).then_with(|| o.strings.get(lasso::Key::try_from_usize(*x.0 as usize).unwrap()).cmp(o.strings.get(lasso::Key::try_from_usize(*y.0 as usize).unwrap()))));
     let _ = writeln!(s, "  User agents used by a single IP: {} (user_agents.csv); from the worst IPs:", uas.len());
     for (u, (_, l)) in uas.iter().take(10) {
         let ua = o.strings.get(lasso::Key::try_from_usize(**u as usize).unwrap());

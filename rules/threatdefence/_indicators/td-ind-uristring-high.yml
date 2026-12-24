@@ -33,6 +33,10 @@ detection:
     - /stream_llm_agent_logs
     - /this-path-definitely-does-not-exist-ptai-canary
     - /this-path-does-not-exist-raptor-probe
+    - /zz9911b/b.php
+    - /zz9911b/c.php
+    - /zz9911b/g.php
+    - /zz9911b/p.ps1
     - /zzz-nonexistent-xyz123
     - Notexist-xyz
     - cachebust=clpztest1

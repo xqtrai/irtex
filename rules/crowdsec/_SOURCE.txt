@@ -1,0 +1,1 @@
+CrowdSec hub appsec rules, https://github.com/crowdsecurity/hub (appsec-rules/crowdsecurity), MIT. Converted rules: only the conditions an access log shows; rules that need the body, cookies, other headers or libinjection are left out, and so are CVEs that IRTEX has its own rule for.

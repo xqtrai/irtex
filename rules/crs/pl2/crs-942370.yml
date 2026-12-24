@@ -14,11 +14,11 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-referer|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9]+[\-0-9A-Z_a-z]+[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z]+[\s\x0b]*?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?[^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>][\-0-9A-Z_a-z]+[^\s\x0b0-9A-Z_a-z]+["'`][^,]
+    cs-referer|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9](?:[^\-0-9A-Z_a-z]*[\-_a-z]|[^0-9]*[0-9])[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z](?:[^\s\x0b0-9\?A-Z_a-z]*[\s\x0b]+)?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z][^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>](?:[\-0-9A-Z_a-z]*[0-9A-Z_a-z]|-)[^\s\x0b0-9A-Z_a-z]+["'`][^,]
   sel_1:
-    cs-uri-query|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9]+[\-0-9A-Z_a-z]+[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z]+[\s\x0b]*?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?[^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>][\-0-9A-Z_a-z]+[^\s\x0b0-9A-Z_a-z]+["'`][^,]
+    cs-uri-query|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9](?:[^\-0-9A-Z_a-z]*[\-_a-z]|[^0-9]*[0-9])[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z](?:[^\s\x0b0-9\?A-Z_a-z]*[\s\x0b]+)?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z][^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>](?:[\-0-9A-Z_a-z]*[0-9A-Z_a-z]|-)[^\s\x0b0-9A-Z_a-z]+["'`][^,]
   sel_2:
-    cs-user-agent|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9]+[\-0-9A-Z_a-z]+[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z]+[\s\x0b]*?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?[^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>][\-0-9A-Z_a-z]+[^\s\x0b0-9A-Z_a-z]+["'`][^,]
+    cs-user-agent|re: (?i)["'`](?:[\s\x0b]*?(?:(?:\*.+(?:x?or|div|like|between|(?:an|i)d)[^0-9A-Z_a-z]*?["'`]|(?:x?or|div|like|between|and)[\s\x0b][^0-9](?:[^\-0-9A-Z_a-z]*[\-_a-z]|[^0-9]*[0-9])[^0-9]*)[0-9]|[^\s\x0b0-9\?A-Z_a-z](?:[^\s\x0b0-9\?A-Z_a-z]*[\s\x0b]+)?[^\s\x0b0-9A-Z_a-z]+[\s\x0b]*?["'`]|[^\s\x0b0-9A-Z_a-z][^A-Z_a-z](?:[^#]*#|.*?--))|[^\*]*\*[\s\x0b]*?[0-9])|\^["'`]|[%\(-\+\-<>](?:[\-0-9A-Z_a-z]*[0-9A-Z_a-z]|-)[^\s\x0b0-9A-Z_a-z]+["'`][^,]
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

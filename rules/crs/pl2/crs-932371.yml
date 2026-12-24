@@ -14,9 +14,9 @@ logsource:
   category: webserver
 detection:
   sel_0:
-    cs-uri-query|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b]*[\s\x0b"'\(,@]*(?:["'\.-9A-Z_a-z]+/|(?:["'\x5c\^]*[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|[ "'\.-9A-Z\x5c\^_a-z]*)\x5c)?["\^]*a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
+    cs-uri-query|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b"'\(,@\^]*(?:(?:[\.-9A-Z_a-z]["'\.-9A-Z_a-z]*/|(?:(?:\x5c["'\x5c\^]*)?[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|(?:[\.-9A-Z\x5c_a-z][ "'\.-9A-Z\x5c\^_a-z]*)?)\x5c)["\^]*)?a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
   sel_1:
-    cs-uri-stem|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b]*[\s\x0b"'\(,@]*(?:["'\.-9A-Z_a-z]+/|(?:["'\x5c\^]*[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|[ "'\.-9A-Z\x5c\^_a-z]*)\x5c)?["\^]*a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
+    cs-uri-stem|re: (?i)(?:[\n\r;`\{]|\|\|?|&&?)[\s\x0b"'\(,@\^]*(?:(?:[\.-9A-Z_a-z]["'\.-9A-Z_a-z]*/|(?:(?:\x5c["'\x5c\^]*)?[0-9A-Z_a-z]["'\x5c\^]*:[^\x5c]*|(?:[\.-9A-Z\x5c_a-z][ "'\.-9A-Z\x5c\^_a-z]*)?)\x5c)["\^]*)?a["\^]*t["\^]*[\s\x0b,\./;<>].*(?:\.["\^]*[0-9A-Z_a-z]+)?\b
   condition: 1 of sel_*
 falsepositives:
 - Applications that legitimately pass code, markup or SQL-like text in parameters

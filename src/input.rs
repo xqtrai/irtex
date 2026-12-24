@@ -75,7 +75,14 @@ pub fn find_files_all(paths: &[PathBuf], extra: &[String]) -> (Vec<PathBuf>, Vec
             out.push(p.clone());
             continue;
         }
-        for e in WalkDir::new(p).follow_links(true).into_iter().filter_map(|e| e.ok()) {
+        // links inside the folder are not followed: one could point out of the evidence (another
+        // case, /proc, /dev/stdin) or loop. They are listed as not read; a path given on the
+        // command line is read whatever it is.
+        for e in WalkDir::new(p).follow_links(false).into_iter().filter_map(|e| e.ok()) {
+            if e.path_is_symlink() && e.depth() > 0 {
+                skipped.push(e.path().to_path_buf());
+                continue;
+            }
             if !e.file_type().is_file() {
                 continue;
             }
@@ -130,10 +137,73 @@ fn decoder<'a, R: Read + 'a>(m: &[u8], r: R) -> std::io::Result<Box<dyn Read + '
 }
 
 /// A reader that decompresses by the file's magic bytes (not its name). Zip archives are read by
-/// `read_chunks`, one member at a time.
+/// `read_chunks`, one member at a time. The bytes read from the disk go to the status line.
 pub fn open(path: &Path) -> Result<Box<dyn Read>> {
     let m = magic(path)?;
-    Ok(decoder(&m, BufReader::with_capacity(1 << 20, File::open(path)?))?)
+    Ok(decoder(&m, BufReader::with_capacity(1 << 20, Counted::new(File::open(path)?, 1.0)))?)
+}
+
+thread_local! {
+    /// What this reader thread counted for the status line in the file it is reading.
+    static COUNTED: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// Counts the bytes read through it for the status line, as bytes on disk: `scale` turns the
+/// bytes of a zip member into its compressed size. A scale of 0 counts nothing (the members of a
+/// zip inside a zip, counted when the outer member was read).
+struct Counted<R> {
+    inner: R,
+    scale: f64,
+    acc: f64,
+}
+
+impl<R> Counted<R> {
+    fn new(inner: R, scale: f64) -> Self {
+        Counted { inner, scale, acc: 0.0 }
+    }
+}
+
+impl<R: Read> Read for Counted<R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let k = self.inner.read(buf)?;
+        if self.scale > 0.0 {
+            self.acc += k as f64 * self.scale;
+            if self.acc >= 262144.0 {
+                let n = self.acc as u64;
+                self.acc -= n as f64;
+                crate::progress::add(n);
+                COUNTED.with(|c| c.set(c.get() + n));
+            }
+        }
+        Ok(k)
+    }
+}
+
+/// The scale of a zip member for the status line: its compressed size over its size.
+fn member_scale(depth: u8, compressed: u64, size: u64) -> f64 {
+    if depth > 0 || size == 0 {
+        0.0
+    } else {
+        compressed as f64 / size as f64
+    }
+}
+
+/// Free disk space that a temporary copy of `size` bytes leaves room for: 2 GB stay free for the
+/// system, the reports and other programs. True when the free space cannot be read.
+fn room_for(size: u64) -> bool {
+    match crate::res::disk_free(&std::env::temp_dir()) {
+        Some(free) => size.saturating_add(2 << 30) <= free,
+        None => true,
+    }
+}
+
+fn no_room(size: u64) -> String {
+    format!(
+        "not enough free disk space in {} for a temporary copy ({} needed, {} free, 2 GB kept free)",
+        std::env::temp_dir().display(),
+        crate::res::gib(size),
+        crate::res::disk_free(&std::env::temp_dir()).map(crate::res::gib).unwrap_or_else(|| "?".into())
+    )
 }
 
 /// A piece of a file that ends at a line boundary.
@@ -162,6 +232,10 @@ struct Chunker<'a, F: FnMut(Chunk)> {
     total: u64,
     dropped: u64,
     buf: Vec<u8>,
+    /// the size a chunk reaches before it is cut at a line boundary (CHUNK; smaller when fuzzing)
+    chunk: usize,
+    /// the first `clean` bytes of `carry` hold no line break: searched already, not again
+    clean: usize,
     /// the next bytes start a stream (a file or an archive member): look for a header line
     at_start: bool,
 }
@@ -172,6 +246,10 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
         let finders = [memchr::memmem::FinderRev::new(b"#Fields:"), memchr::memmem::FinderRev::new(b"#fields\t")];
         self.at_start = true;
         loop {
+            if crate::res::over() {
+                // the scan stops at its memory limit: no need to read further
+                return Ok(());
+            }
             let n = r.read(&mut self.buf)?;
             if n == 0 {
                 return Ok(());
@@ -179,8 +257,10 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
             self.total += n as u64;
             self.carry.extend_from_slice(&self.buf[..n]);
             if self.at_start {
-                // a delimited file whose first line names its columns
-                if let Some(e) = memchr::memchr(b'\n', &self.carry) {
+                // a delimited file whose first line names its columns (until its end is found the
+                // carry holds no line break, so only the bytes just read are searched)
+                let new = self.carry.len() - n;
+                if let Some(e) = memchr::memchr(b'\n', &self.carry[new..]).map(|i| new + i) {
                     let first = String::from_utf8_lossy(&self.carry[..e]);
                     let first = first.trim_end_matches('\r');
                     if !first.starts_with('#') && crate::parse::header_layout(first).is_some() {
@@ -189,17 +269,23 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
                     self.at_start = false;
                 }
             }
-            if self.carry.len() < CHUNK {
+            if self.carry.len() < self.chunk {
                 continue;
             }
-            let mut cut = match memchr::memrchr(b'\n', &self.carry) {
-                Some(i) => i + 1,
+            // the last line break, searched for only in the bytes not searched before: a long run
+            // without one is read in many small reads, and searching it all again each time is slow
+            let mut cut = match memchr::memrchr(b'\n', &self.carry[self.clean..]) {
+                Some(i) => self.clean + i + 1,
                 None if self.carry.len() >= MAX_LINE => {
                     self.dropped += self.carry.len() as u64;
                     self.carry.clear();
+                    self.clean = 0;
                     continue;
                 }
-                None => continue,
+                None => {
+                    self.clean = self.carry.len();
+                    continue;
+                }
             };
             // a request whose URL holds a raw line break spans several lines: when the next chunk
             // would not start at a W3C record, cut before the last record start instead
@@ -219,6 +305,7 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
             }
             let rest = self.carry.split_off(cut);
             let data = std::mem::replace(&mut self.carry, rest);
+            self.clean = 0;
             let lines = memchr::memchr_iter(b'\n', &data).count() as u32;
             let start_fields = self.fields.clone();
             if let Some(pos) = finders.iter().filter_map(|f| f.rfind(&data)).filter(|p| *p == 0 || data[*p - 1] == b'\n').max() {
@@ -246,6 +333,7 @@ impl<'a, F: FnMut(Chunk)> Chunker<'a, F> {
             self.carry.push(b'\n');
         }
         let data = std::mem::take(&mut self.carry);
+        self.clean = 0;
         let lines = memchr::memchr_iter(b'\n', &data).count() as u32;
         (self.send)(Chunk { file: self.file, first_line: self.line_no, data, fields: self.fields.clone() });
         self.line_no = self.line_no.saturating_add(lines);
@@ -301,15 +389,42 @@ impl<R> Hashing<R> {
 /// knows the field layout it starts with. Zip archives are streamed member by member, so neither
 /// a large archive nor a zip bomb is held in memory. Returns the bytes read and a note for each
 /// archive member that could not be read (the other members are read all the same).
-pub fn read_chunks<F: FnMut(Chunk)>(file_id: u32, path: &Path, mut send: F) -> Result<ReadOut> {
-    let mut c = Chunker { file: file_id, send: &mut send, carry: Vec::new(), line_no: 1, fields: None, total: 0, dropped: 0, buf: vec![0u8; CHUNK], at_start: true };
+pub fn read_chunks<F: FnMut(Chunk)>(file_id: u32, path: &Path, send: F) -> Result<ReadOut> {
+    COUNTED.with(|c| c.set(0));
+    let r = read_file(file_id, path, send);
+    // the whole file counts as read for the status line, whatever was counted on the way (not
+    // when reading stopped at the memory limit: the share read tells what the scan would need)
+    if !crate::res::over() {
+        let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+        crate::progress::add(size.saturating_sub(COUNTED.with(|c| c.get())));
+    }
+    r
+}
+
+fn read_file<F: FnMut(Chunk)>(file_id: u32, path: &Path, send: F) -> Result<ReadOut> {
+    let f = File::open(path).with_context(|| format!("open {}", path.display()))?;
+    read_from(file_id, f, &path.display().to_string(), CHUNK, send)
+}
+
+/// For the fuzz targets: `data` read the way a file is read (a zip archive, a compressed log or a
+/// plain one), its chunks cut at about `chunk` bytes and handed to `send`.
+#[doc(hidden)]
+pub fn read_for_fuzz(data: &[u8], chunk: usize, send: impl FnMut(Chunk)) -> Result<ReadOut> {
+    read_from(0, std::io::Cursor::new(data), "input", chunk.max(1), send)
+}
+
+/// Reads one file's bytes from `r` (see `read_chunks`); `what` names the file in errors.
+fn read_from<R: Read + Seek, F: FnMut(Chunk)>(file_id: u32, mut r: R, what: &str, chunk: usize, mut send: F) -> Result<ReadOut> {
+    let mut m = Vec::with_capacity(6);
+    (&mut r).take(6).read_to_end(&mut m)?;
+    r.seek(SeekFrom::Start(0))?;
+    let mut c = Chunker { file: file_id, send: &mut send, carry: Vec::new(), line_no: 1, fields: None, total: 0, dropped: 0, buf: vec![0u8; chunk], chunk, clean: 0, at_start: true };
     let mut out = ReadOut::default();
-    if magic(path)?.starts_with(ZIP_MAGIC) {
-        let f = BufReader::with_capacity(1 << 20, File::open(path)?);
-        read_zip(&mut c, f, "", 0, &mut out).with_context(|| format!("{} is not a readable zip archive", path.display()))?;
+    if m.starts_with(ZIP_MAGIC) {
+        read_zip(&mut c, BufReader::with_capacity(1 << 20, r), "", 0, &mut out).with_context(|| format!("{what} is not a readable zip archive"))?;
     } else {
-        let mut r = open(path)?;
-        c.feed(&mut r)?;
+        let mut d = decoder(&m, BufReader::with_capacity(1 << 20, Counted::new(r, 1.0)))?;
+        c.feed(&mut d)?;
         c.end_stream();
     }
     if c.dropped > 0 {
@@ -349,9 +464,10 @@ fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, p
         }
         drop(z);
         for (hs, cs) in spans {
-            for at in [base + hs, hs] {
+            // offsets and sizes come from the file itself: a crafted zip can make the sums overflow
+            for at in [base.saturating_add(hs), hs] {
                 if let Some(h) = local_header(&mut r, at) {
-                    covered.push((at, h.data_start + cs));
+                    covered.push((at, h.data_start.saturating_add(cs)));
                     break;
                 }
             }
@@ -361,12 +477,15 @@ fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, p
     //    entry of the same name, or a zip appended to another. Tools that unzip such a file give one
     //    copy or another, depending on how they read it; IRTEX reads them all.
     let mut extras: Vec<Spooled> = Vec::new();
-    for at in find_local_headers(&mut r)? {
+    // only the bytes no listed entry covers can hold such a header (a signature inside an entry's
+    // data is part of that data): the gaps between entries, and before and after them
+    let len = r.seek(SeekFrom::End(0))?;
+    for at in find_local_headers(&mut r, &gaps(&covered, len))? {
         if covered.iter().any(|(s, e)| at >= *s && at < *e) {
             continue;
         }
         let Some(h) = local_header(&mut r, at) else { continue };
-        covered.push((at, if h.compressed > 0 { h.data_start + h.compressed } else { h.data_start }));
+        covered.push((at, h.data_start.saturating_add(h.compressed)));
         if h.name.ends_with('/') {
             continue;
         }
@@ -374,8 +493,16 @@ fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, p
             r.seek(SeekFrom::Start(at))?;
             let mut br = BufReader::new(&mut r);
             let Some(f) = zip::read::read_zipfile_from_stream(&mut br)? else { return Ok(None) };
-            let (file, size, sha256) = spool(f)?;
-            Ok(Some(Spooled { name: format!("{prefix}{}", h.name), file, size, sha256 }))
+            let (sc, size) = (member_scale(depth, f.compressed_size(), f.size()), f.size());
+            let name = format!("{prefix}{}", h.name);
+            if !room_for(size) {
+                // no room to keep a copy for comparing it with others of its name: read it now
+                out.notes.push(format!("{name} (entry at byte {at}, not in the zip's directory): read without comparing it with other copies of the same name, {}; the same requests may be counted twice", no_room(size)));
+                feed_member(c, Hashing::new(Counted::new(f, sc)), name, size, depth, out);
+                return Ok(None);
+            }
+            let (file, size, sha256) = spool(Counted::new(f, sc))?;
+            Ok(Some(Spooled { name, file, size, sha256 }))
         })();
         match res {
             Ok(Some(x)) => extras.push(x),
@@ -401,11 +528,20 @@ fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, p
     let mut z = zip::ZipArchive::new(&mut r)?;
     for l in listed.iter().filter(|l| !l.dir) {
         match z.by_index(l.idx) {
-            Ok(m) if count[&l.name] == 1 => feed_member(c, Hashing::new(m), l.name.clone(), depth, out),
-            Ok(m) => match spool(m) {
-                Ok((file, size, sha256)) => add(&mut groups, Spooled { name: l.name.clone(), file, size, sha256 }),
-                Err(e) => out.notes.push(format!("{}: not read: {}", l.name, io_reason(&e))),
-            },
+            Ok(m) => {
+                let (sc, size) = (member_scale(depth, m.compressed_size(), m.size()), m.size());
+                if count[&l.name] == 1 {
+                    feed_member(c, Hashing::new(Counted::new(m, sc)), l.name.clone(), size, depth, out);
+                } else if !room_for(size) {
+                    out.notes.push(format!("{}: read without comparing it with the other files of this name in the zip, {}; the same requests may be counted twice", l.name, no_room(size)));
+                    feed_member(c, Hashing::new(Counted::new(m, sc)), l.name.clone(), size, depth, out);
+                } else {
+                    match spool(Counted::new(m, sc)) {
+                        Ok((file, size, sha256)) => add(&mut groups, Spooled { name: l.name.clone(), file, size, sha256 }),
+                        Err(e) => out.notes.push(format!("{}: not read: {}", l.name, io_reason(&e))),
+                    }
+                }
+            }
             Err(e) => out.notes.push(format!("{}: not read: {}", l.name, zip_reason(&e))),
         }
     }
@@ -413,7 +549,7 @@ fn read_zip<R: Read + Seek, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut r: R, p
     for x in extras {
         if count[&x.name] == 1 {
             let name = x.name.clone();
-            feed_member(c, Hashing::new(x.file), name, depth, out);
+            feed_member(c, Hashing::new(x.file), name, x.size, depth, out);
         } else {
             add(&mut groups, x);
         }
@@ -487,7 +623,7 @@ fn read_copies<F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, name: &str, mut copies: 
     let k_all = chosen.len();
     for (k, mut ch) in chosen.into_iter().enumerate() {
         ch.file.seek(SeekFrom::Start(0))?;
-        feed_member(c, Hashing::new(ch.file), format!("{name} (copy {} of {n})", k + 1), depth, out);
+        feed_member(c, Hashing::new(ch.file), format!("{name} (copy {} of {n})", k + 1), ch.size, depth, out);
     }
     for (j, s) in skipped.into_iter().enumerate() {
         out.members.push(Member { name: format!("{name} (copy {} of {n}, not read: {})", k_all + j + 1, s.why), size: s.size, sha256: s.sha256 });
@@ -502,8 +638,9 @@ struct Skip {
     why: String,
 }
 
-/// Reads one zip member: a plain log, a compressed log (gz, bz2, xz, zst) or a zip archive.
-fn feed_member<Rd: Read, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut m: Hashing<Rd>, name: String, depth: u8, out: &mut ReadOut) {
+/// Reads one zip member of `size` bytes: a plain log, a compressed log (gz, bz2, xz, zst) or a zip
+/// archive.
+fn feed_member<Rd: Read, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut m: Hashing<Rd>, name: String, size: u64, depth: u8, out: &mut ReadOut) {
     let mut head = Vec::with_capacity(6);
     if let Err(e) = (&mut m).take(6).read_to_end(&mut head) {
         out.notes.push(format!("{name}: not read: {}", io_reason(&e)));
@@ -513,6 +650,10 @@ fn feed_member<Rd: Read, F: FnMut(Chunk)>(c: &mut Chunker<'_, F>, mut m: Hashing
     if head.starts_with(ZIP_MAGIC) {
         if depth + 1 >= MAX_NEST {
             out.notes.push(format!("{name}: a zip archive nested more than {MAX_NEST} deep, not read: unpack it first"));
+            return;
+        }
+        if !room_for(size) {
+            out.notes.push(format!("{name}: a zip archive inside the zip, not read: {}: unpack it first", no_room(size)));
             return;
         }
         // a zip needs to seek: copy the inner archive to a temporary file (deleted on drop)
@@ -564,33 +705,59 @@ fn local_header<R: Read + Seek>(r: &mut R, at: u64) -> Option<LocalHeader> {
     let compressed = u32::from_le_bytes([h[18], h[19], h[20], h[21]]);
     Some(LocalHeader {
         name: String::from_utf8_lossy(&name).into_owned(),
-        data_start: at + 30 + nlen as u64 + xlen,
+        data_start: at.saturating_add(30 + nlen as u64 + xlen),
         compressed: if compressed == u32::MAX { 0 } else { compressed as u64 },
     })
 }
 
-/// Every offset where a local file header signature appears.
-fn find_local_headers<R: Read + Seek>(r: &mut R) -> std::io::Result<Vec<u64>> {
-    r.seek(SeekFrom::Start(0))?;
+/// The parts of a file of `len` bytes outside the `covered` ranges (start, end).
+fn gaps(covered: &[(u64, u64)], len: u64) -> Vec<(u64, u64)> {
+    let mut c: Vec<(u64, u64)> = covered.iter().map(|&(s, e)| (s.min(len), e.min(len))).filter(|(s, e)| s < e).collect();
+    c.sort_unstable();
+    let mut out = Vec::new();
+    let mut at = 0u64;
+    for (s, e) in c {
+        if s > at {
+            out.push((at, s));
+        }
+        at = at.max(e);
+    }
+    if at < len {
+        out.push((at, len));
+    }
+    out
+}
+
+/// Offsets of local file header signatures that start inside one of the `gaps` (start, end).
+fn find_local_headers<R: Read + Seek>(r: &mut R, gaps: &[(u64, u64)]) -> std::io::Result<Vec<u64>> {
     let finder = memchr::memmem::Finder::new(ZIP_MAGIC);
     let mut buf = vec![0u8; 1 << 20];
-    let mut keep = 0usize; // bytes carried over from the last block
-    let mut base = 0u64; // file offset of buf[0]
     let mut out = Vec::new();
-    loop {
-        let n = r.read(&mut buf[keep..])?;
-        if n == 0 {
-            break;
+    for &(start, end) in gaps {
+        r.seek(SeekFrom::Start(start))?;
+        let mut keep = 0usize; // bytes carried over from the last block
+        let mut base = start; // file offset of buf[0]
+        // a signature that starts in the gap may end up to 3 bytes after it
+        let mut left = end - start + 3;
+        while left > 0 {
+            let want = (buf.len() - keep).min(left as usize);
+            let n = r.read(&mut buf[keep..keep + want])?;
+            if n == 0 || crate::res::over() {
+                break;
+            }
+            left -= n as u64;
+            let len = keep + n;
+            for i in finder.find_iter(&buf[..len]) {
+                if base + (i as u64) < end {
+                    out.push(base + i as u64);
+                }
+            }
+            // keep the last 3 bytes: a signature may straddle two blocks
+            let k = len.min(3);
+            buf.copy_within(len - k..len, 0);
+            base += (len - k) as u64;
+            keep = k;
         }
-        let len = keep + n;
-        for i in finder.find_iter(&buf[..len]) {
-            out.push(base + i as u64);
-        }
-        // keep the last 3 bytes: a signature may straddle two blocks
-        let k = len.min(3);
-        buf.copy_within(len - k..len, 0);
-        base += (len - k) as u64;
-        keep = k;
     }
     out.sort();
     out.dedup();
@@ -654,6 +821,45 @@ mod tests {
         let names: Vec<&str> = r.members.iter().map(|m| m.name.as_str()).collect();
         assert_eq!(names, ["a.log", "b.log.gz", "c.zip", "c.zip!deep.log"]);
         assert_eq!(r.members[0].size, 3 * 7);
+    }
+
+    #[test]
+    fn long_run_without_line_breaks_in_small_reads() {
+        // each read searches only the bytes it added for a line break: searching the whole run
+        // again after every read made this take minutes (found by fuzzing, with a bzip2 stream)
+        let data = vec![b'A'; 4 << 20];
+        let t = std::time::Instant::now();
+        let mut got = Vec::new();
+        read_for_fuzz(&data, 64, |c| got.extend_from_slice(&c.data)).unwrap();
+        assert_eq!(got.len(), data.len() + 1);
+        assert!(t.elapsed().as_secs() < 10, "took {:?}", t.elapsed());
+    }
+
+    #[test]
+    fn fuzz_regressions_read() {
+        // inputs of the zip_input fuzz target: the first byte sets the chunk size
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fuzz-regressions/read");
+        let mut n = 0;
+        for f in std::fs::read_dir(&dir).unwrap() {
+            let data = std::fs::read(f.unwrap().path()).unwrap();
+            let Some((&b, file)) = data.split_first() else { continue };
+            let mut line = 1u32;
+            let _ = read_for_fuzz(file, 8 + 4 * b as usize, |c| {
+                assert!(c.data.ends_with(b"\n"));
+                assert_eq!(c.first_line, line);
+                line += c.data.iter().filter(|&&x| x == b'\n').count() as u32;
+            });
+            n += 1;
+        }
+        assert!(n >= 1);
+    }
+
+    #[test]
+    fn gaps_between_ranges() {
+        assert_eq!(gaps(&[(10, 20), (15, 30), (40, 50)], 60), vec![(0, 10), (30, 40), (50, 60)]);
+        assert_eq!(gaps(&[], 5), vec![(0, 5)]);
+        assert_eq!(gaps(&[(0, 5)], 5), vec![]);
+        assert_eq!(gaps(&[(3, 99)], 10), vec![(0, 3)]);
     }
 
     #[test]

@@ -68,6 +68,32 @@ flowchart TD
     J --> K["11. Write outputs<br/>summary, timeline, tables, IP reports, JSON, audit log"]
 ```
 
+**Resources.** Before reading, `res.rs` works out what the scan may use from `--resources`: the
+worker threads, the CPU and disk priority (set before any worker starts, so every thread has it)
+and the memory limit (a share of the RAM free at start, or `--max-memory`; in a container, the
+container's limit counts). A guard thread reads the memory in use ten times a second. Readers stop
+taking new chunks when it is over the limit, and the later stages check it between steps; the scan
+then stops, writes audit.log and says what to do instead. The number of threads does not change
+the results: chunks are joined back in order, and every sort that can meet equal keys has a
+fixed tie-break.
+
+**Status line.** `progress.rs` draws one line on stderr: the stage, its counter, the memory in use
+and the time left. While reading, the time left is the rest of reading at its speed so far, plus
+the later stages estimated from what has been read (requests, distinct strings, URLs and IPs,
+projected to the whole input by how fast each has grown) and from what parsing one request costs
+one thread on this machine. Each later stage reports its steps as shares of its time, so its
+counter moves evenly. In a stage, the plan counts at first and the speed measured in the stage
+takes over as it goes on. The behaviour checks are planned again from how much faster or slower
+than planned the rules ran. With `IRTEX_TIMES=1` the scan also prints the time of each step.
+
+**Rules only.** With `--rules-only`, steps 2 and 5 run together. Each parser thread runs the rules
+on its chunk, with the chunk's own string table, and keeps only the requests that a rule or
+keyword matched or that come from a watched IP (`--ip`, or an exact IOC). Their strings move to the
+shared table; when no rule can bring a request to the timeline level, only its IP, method and host
+are kept. Counts over every request are kept while reading: per IP, per answer, and the sizes the
+soft-404 check needs. Steps 6 and 7 then run on the kept requests, step 8 is left out, and step 9
+covers every IP seen. Memory grows with the matches, not with the logs.
+
 ## 3. Detection engine
 
 Rules are compiled into **atoms**: one test on one field, such as "URL contains `/.git/config`" or
@@ -144,10 +170,11 @@ flowchart LR
     SH["SigmaHQ"] --> U["irtex_update.py"]
     TD["ThreatDefence<br/>agentic-attack-detections"] --> U
     CRS["OWASP Core Rule Set"] --> U
+    CS["CrowdSec hub<br/>appsec rules"] --> U
     KV["CISA KEV"] --> U
     DB["DB-IP ASN Lite"] --> U
     OA["offensive.agency<br/>public lists"] --> U
-    U --> RR["rules/sigmahq<br/>rules/threatdefence<br/>rules/crs<br/>rules/offensiveagency"]
+    U --> RR["rules/sigmahq<br/>rules/threatdefence<br/>rules/crs<br/>rules/crowdsec<br/>rules/offensiveagency"]
     U --> KK["kev/ + coverage report"]
     U --> II["iocs/ + iocs/asn"]
     RR --> V["irtex validate<br/>every rule must fire"]
@@ -179,8 +206,9 @@ flowchart LR
 | Module | Role |
 |---|---|
 | `main.rs` | Command line, wizard, the scan from start to end, `scan.json` |
+| `lib.rs` | The modules below as a library, for `main.rs` and the fuzz targets in `fuzz/` |
 | `input.rs` | Finding log files and reading them (plain or compressed) in chunks |
-| `load.rs` | Parallel reading: reader threads cut chunks, parser threads make events |
+| `load.rs` | Parallel reading: reader threads cut chunks, parser threads make events (with `--rules-only`, they also run the rules and keep only the matches) |
 | `parse.rs` | Log line parsers; every format becomes the same `Event` |
 | `event.rs` | The request record and the string interner |
 | `hunt.rs` | Time window, focus IPs, keywords |
@@ -195,6 +223,8 @@ flowchart LR
 | `report/json.rs` | JSON outputs |
 | `audit.rs` | audit.log and files.csv: what was read and written, with SHA-256 |
 | `validate.rs` | `irtex validate`: format samples and a triggering request per rule |
+| `res.rs` | Resource levels: threads, CPU and disk priority, the memory limit and its guard |
+| `progress.rs` | The status line and its estimate of the time left |
 | `util.rs` | Time, URL decoding, formatting |
 
 ```mermaid
@@ -209,6 +239,8 @@ flowchart TD
     main --> config
     main --> report --> json["report/json"]
     main --> audit
+    main --> res
+    main --> progress
     main --> validate
     validate --> parse
     validate --> engine
@@ -226,6 +258,9 @@ flowchart TD
   data taken.
 - **IPs, not only requests.** AI agents and exfiltration show over many requests: volume, rhythm,
   enumeration, retries after errors. The behaviour checks look at each IP's whole activity.
+- **Safe next to other services.** A scan often runs on the server whose logs it reads. By
+  default it uses half the cores at low priority and stops cleanly at a memory limit; slower is
+  fine, starving the server is not.
 - **Offline by default.** Nothing in a scan goes online unless you turn on the offensive.agency
   lookup. The audit log records what was read, with which settings and content, and what was
   written.

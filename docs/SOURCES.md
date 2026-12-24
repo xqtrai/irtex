@@ -11,6 +11,8 @@ These are loaded at scan time or downloaded by `tools/irtex_update.py`. Licences
 | Source | Link | Used for | Licence |
 |---|---|---|---|
 | ThreatDefence agentic-attack-detections | https://github.com/ThreatDefence/agentic-attack-detections | Sigma web and proxy rules, indicator rules, IOC IPs for ARTEX and other AI attack frameworks (`rules/threatdefence/`, `iocs/threatdefence.csv`) | MIT |
+| CrowdSec hub | https://github.com/crowdsecurity/hub | Appsec virtual patches for CVEs, converted for log lines where every condition is in the log (`rules/crowdsec/`) | MIT |
+| CrowdSec sec-lists | https://github.com/crowdsecurity/sec-lists | Webshell file names and sensitive file names in the IRTEX rules WEBSHELL-NAME-KNOWN, AI-TOOL-CREDS, AI-TOOL-CONFIG, CLOUD-CREDS-FILE and SENSITIVE-FILE | MIT |
 | SigmaHQ | https://github.com/SigmaHQ/sigma | Web server rules, emerging threats, threat hunting (`rules/sigmahq/`) | Detection Rule License 1.1 |
 | OWASP Core Rule Set | https://github.com/coreruleset/coreruleset | WAF rules converted for log lines, paranoia levels 1 and 2 (`rules/crs/`) | Apache 2.0 |
 | OWASP Top 10 | https://owasp.org/Top10/ | The `owasp` mapping of rules and the `owasp` profile | CC BY-SA 4.0 |
@@ -43,6 +45,7 @@ says what IRTEX took from each.
 | Wiz | Agentic attacks: ARTEX and offensive AI frameworks in the wild | https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks |
 | ThreatDefence | ARTEX agentic attack framework: detection and hunting | https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting |
 | Gabriel Abdelgawad | What my SIEM missed when I ran ARTEX | https://www.gabrielabdelgawad.com/p/what-my-siem-missed-when-i-ran-artex |
+| VulnCheck | Hunting for ARTEX: `artx` markers in canary traffic | https://www.vulncheck.com/blog/hunting-for-artex |
 | Palo Alto Networks Unit 42 | Autonomous AI agent threat campaigns | https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns/ |
 | InfraWatch | The autonomy of the autonomous intrusions | https://infrawatch.com/blog/the-autonomy-of-the-autonomous-intrusions |
 
@@ -59,6 +62,7 @@ says what IRTEX took from each.
 | NemesIIS, CVE-2026-142748 | Microsoft (Azure Network Security) | NemesIIS Azure WAF rule v4.0 (Unicode white space, line continuation, `&H` numbers, comments) | https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359 |
 | NemesIIS and CVE-2026-105519 | Microsoft Security | Exploitation, mitigation and Defender guidance, ARTEX post-breach activity, request-shape hunts | https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/ |
 | NemesIIS | Bitdefender | Technical advisory: campaign stages, 38.33.137.0/24 stagers, hunting guidance and IOC file | https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748 , https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis-iocs.csv |
+| NemesIIS | Huntress | Exploitation report and IOC list: keyed `_vti_` webshells, miner, C2 and agent hosts | https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet , https://github.com/huntresslabs/threat-intel/blob/main/2026/2026-12/20261210_IoC_NemesIIS.csv |
 | NemesIIS | Bitdefender | AI agents joined the edge exploitation playbook in four hours | https://businessinsights.bitdefender.com/nemesiis-ai-agents-join-edge-exploitation-playbook-in-four-hours |
 | NemesIIS and IIS2Bleed | Elastic Security Labs | Detecting NemesIIS and iis2bleed (404 short name, 206 with Win32 998) | https://www.elastic.co/security-labs/threat-command/nemesiis-iis2bleed-detection |
 | NemesIIS | Elastic Security Labs | Post-exploitation hunting on IIS: machine-key access-log hunt, markers, IOCs | https://www.elastic.co/security-labs/threat-command/nemesiis-post-exploitation-hunting-iis |
@@ -71,5 +75,11 @@ says what IRTEX took from each.
 | AI pentest frameworks | Raven-Gt | ai-agent-attack-signatures: signatures from 65 framework codebases, tiered by attributability (MIT part used) | https://github.com/Raven-Gt/ai-agent-attack-signatures |
 | ARTEX | ShanHolo | ARTEX detection engineering (IIS backup reads, POST volume, handlers under uploads; already covered) | https://github.com/ShanHolo/artex-detection-engineering |
 | Agentic attacks | Elastic Security Labs | Agentic attack endpoint telemetry (intent IDs, echo banners; endpoint side) | https://www.elastic.co/security-labs/threat-command/agentic-attack-endpoint-telemetry-detection |
+| OpenEMR, CVE-2026-124450 and others | VulnCheck | OpenEMR under siege: canary attacks, webshells, sources (2026-12-04) | https://www.vulncheck.com/blog/openemr-under-siege |
+| CVE-2026-157914 | Lucee | Admin.cfc fix | https://github.com/lucee/Lucee/commit/57dac7c08f9db024f5dd4be28be388b9db517a90 |
+| CVE-2026-125615, CVE-2026-144980 | Movable Type | Fixes in 9.3.2 and 9.3.3 | https://github.com/movabletype/movabletype/compare/mt9.3.1-1...mt9.3.3 |
+| CVE-2026-154269 | Drupal | SA-CORE-2026-020 | https://www.drupal.org/sa-core-2026-020 |
+| CVE-2018-1000861, CVE-2019-1003000 and others | Jenkins | Security advisories | https://www.jenkins.io/security/advisory/2018-12-05/ , https://www.jenkins.io/security/advisory/2019-01-08/ |
+| CVE-2017-16651 | Roundcube | Issue 6026 | https://github.com/roundcube/roundcubemail/issues/6026 |
 | Agentic frameworks | ThreatDefence | agentic-attack-detections 2.16.0 (CLPZ framework, new web rules) | https://github.com/ThreatDefence/agentic-attack-detections/releases/tag/v2.16.0 |
 

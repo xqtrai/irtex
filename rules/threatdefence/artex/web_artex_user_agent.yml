@@ -42,6 +42,7 @@ detection:
         - 'ArtEx/1.0'
         - 'scopeweaver'
         - 'spa-api-recon'
+        - 'artex-recon'
     condition: selection
 falsepositives:
     - Authorized penetration tests that use ARTEX

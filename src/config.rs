@@ -148,6 +148,9 @@ pub struct Profile {
     pub noisy: bool,
     /// write only the essential outputs (see --brief)
     pub brief: bool,
+    /// the rules only, without the behaviour checks: a fast enrichment timeline that needs
+    /// little memory (see --rules-only)
+    pub rules_only: bool,
 }
 
 pub struct Config {
@@ -265,6 +268,7 @@ pub fn builtin_profiles() -> Vec<(String, Profile)> {
         ("exfil".into(), p("data exfiltration and collection, webshells", &[], &["exfil", "collection", "webshell", "ioc"], 0)),
         ("owasp".into(), Profile { description: "rules mapped to the OWASP Top 10, with CRS paranoia level 1".into(), owasp_only: true, crs_paranoia: Some(1), ..Default::default() }),
         ("kev".into(), Profile { description: "exploits for CVEs in the CISA Known Exploited Vulnerabilities catalog".into(), kev_only: true, ..Default::default() }),
+        ("quick".into(), Profile { description: "fast enrichment: the core rules on every request, no behaviour checks; timeline, rule table and summary (little memory, see --rules-only)".into(), crs_paranoia: Some(0), rules_only: true, ..Default::default() }),
     ]
 }
 
@@ -278,17 +282,17 @@ impl Config {
                 struct F {
                     thresholds: Option<Thresholds>,
                 }
-                serde_yaml::from_str::<F>(&t).map_err(|e| eprintln!("config/irtex.yaml: {e}; using defaults")).ok()
+                yaml::<F>(&t).map_err(|e| eprintln!("config/irtex.yaml: {e}; using defaults")).ok()
             })
             .and_then(|f| f.thresholds)
             .unwrap_or_default();
         let mut profiles = builtin_profiles();
         if let Ok(t) = crate::util::read_text(&dir.join("profiles.yaml")) {
-            match serde_yaml::from_str::<serde_yaml::Mapping>(&t) {
+            match yaml::<serde_json::Map<String, serde_json::Value>>(&t) {
                 Ok(m) => {
-                    for (k, v) in m {
-                        let Some(name) = k.as_str() else { continue };
-                        match serde_yaml::from_value::<Profile>(v) {
+                    for (name, v) in m {
+                        let name = name.as_str();
+                        match serde_json::from_value::<Profile>(v) {
                             Ok(p) => {
                                 profiles.retain(|(n, _)| n != name);
                                 profiles.push((name.to_string(), p));
@@ -329,7 +333,7 @@ impl Config {
                     struct F {
                         formats: std::collections::BTreeMap<String, FormatDef>,
                     }
-                    serde_yaml::from_str::<F>(&t).map_err(|e| eprintln!("config/formats.yaml: {e}")).ok()
+                    yaml::<F>(&t).map_err(|e| eprintln!("config/formats.yaml: {e}")).ok()
                 })
                 .map(|f| f.formats.into_iter().collect())
                 .unwrap_or_default(),
@@ -414,4 +418,13 @@ impl Default for Level {
     fn default() -> Self {
         Level::Info
     }
+}
+
+/// One YAML document as `T`; a file with nothing but comments gives `T::default()`. The error is
+/// its first line, with control characters escaped.
+fn yaml<T: serde::de::DeserializeOwned + Default>(t: &str) -> Result<T, String> {
+    if t.lines().all(|l| l.trim().is_empty() || l.trim_start().starts_with('#')) {
+        return Ok(T::default());
+    }
+    serde_saphyr::from_str::<T>(t).map_err(|e| crate::util::printable(e.to_string().lines().next().unwrap_or_default()))
 }

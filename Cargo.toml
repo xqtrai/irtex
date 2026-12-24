@@ -1,6 +1,6 @@
 [package]
 name = "irtex"
-version = "0.2.0-alpha"
+version = "0.3.0-alpha"
 authors = ["Mario Krbot"]
 edition = "2021"
 description = "Incident response triage for web access logs: fast rule-based enrichment, agentic attack and data-exfiltration analytics"
@@ -15,7 +15,6 @@ fancy-regex = "0.14"
 aho-corasick = "1"
 sha2 = "0.10"
 serde = { version = "1", features = ["derive"] }
-serde_yaml = "0.9"
 serde_json = { version = "1", features = ["preserve_order"] }
 flate2 = "1"
 bzip2 = "0.4"
@@ -25,17 +24,27 @@ tempfile = "3"
 zstd = "0.14"
 csv = "1"
 dialoguer = { version = "0.11", default-features = false }
+# the terminal width for the status line (already used by dialoguer)
+console = { version = "0.15", default-features = false }
 walkdir = "2"
 lasso = { version = "0.7", features = ["multi-threaded"] }
 ahash = "0.8"
 memchr = "2"
 percent-encoding = "2"
 anyhow = "1"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+jiff = { version = "1.1", default-features = false, features = ["std"] }
 num_cpus = "1"
+serde-saphyr = { version = "3.1", default-features = false, features = ["deserialize"] }
+
+# CPU, disk and memory priority, the memory in use and the RAM free (src/res.rs)
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_ProcessStatus", "Win32_System_SystemInformation", "Win32_Storage_FileSystem"] }
 
 [profile.release]
 opt-level = 3
 lto = "fat"
 codegen-units = 1
-panic = "abort"
+panic = "unwind"  # a parser bug on one line is caught and the scan goes on (src/load.rs)

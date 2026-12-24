@@ -1,5 +1,48 @@
 CVE,Vendor,Product,Name,DateAdded,Ransomware,WebFacing,HasRule,Rules
-CVE-2026-140097,Vite,Vite,Vite Improper Encoding or Escaping of Output Vulnerability,2026-12-11,Unknown,yes,no,
+CVE-2026-156442,Quantum,CatDV,Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability,2026-12-23,Unknown,yes,no,
+CVE-2026-156441,Quantum,CatDV,Quantum CatDV Server Missing Authentication for Critical Function Vulnerability,2026-12-23,Unknown,yes,no,
+CVE-2026-125615,Six Apart,Movable Type,Six Apart Movable Type OS Command Injection Vulnerability,2026-12-23,Unknown,yes,yes,CVE-2026-125615
+CVE-2026-144980,Six Apart,Movable Type,Six Apart Movable Type Observable Discrepancy Vulnerability,2026-12-23,Unknown,yes,yes,CVE-2026-144980
+CVE-2026-138442,ServiceNow,ServiceNow AI Platform,ServiceNow AI Platform Unsafe Reflection Vulnerability,2026-12-22,Unknown,yes,no,
+CVE-2026-145459,Apple,iOS and iPadOS,Apple iOS and iPadOS SQL Injection Vulnerability,2026-12-22,Unknown,no,no,
+CVE-2026-152070,Acronis,Acronis Backup,Acronis Backup Improper Authorization Vulnerability,2026-12-18,Unknown,no,no,
+CVE-2026-152079,Acronis,Acronis Backup,Acronis Backup OS Command Injection Vulnerability,2026-12-18,Unknown,no,no,
+CVE-2026-146888,Mitel,MiCollab,Mitel MiCollab OS Command Injection Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-146879,Mitel,MiCollab,Mitel MiCollab Use of Hard-coded Credentials Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-146868,Mitel,MiCollab and MiVoice,Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-146859,Mitel,MiCollab,Mitel MiCollab OS Command Injection Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-146857,Mitel,MiCollab,Mitel MiCollab SQL Injection Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-155117,Mitel,MiCollab,Mitel MiCollab Untrusted Search Path Vulnerability,2026-12-18,Unknown,no,no,
+CVE-2026-155111,Mitel,MiCollab,Mitel MiCollab Initialization of a Resource with an Insecure Default Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-155112,Mitel,MiCollab,Mitel MiCollab OS Command Injection Vulnerability,2026-12-18,Unknown,yes,no,
+CVE-2026-151754,Barracuda Networks,Email Security Gateway (ESG),Barracuda Email Security Gateway OS Command Injection Vulnerability,2026-12-17,Unknown,yes,no,
+CVE-2026-154269,Drupal,Core,Drupal Core Missing Authorization Vulnerability,2026-12-17,Unknown,yes,yes,CVE-2026-154269
+CVE-2026-133146,Ping Identity,PingAM,Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability,2026-12-17,Unknown,no,no,
+CVE-2022-32793,Apple,Multiple Products,Apple Multiple Products Out-of-Bounds Write Vulnerability,2026-12-16,Unknown,no,no,
+CVE-2022-26771,Apple,Multiple Products,Apple Multiple Products Out-of-Bounds Write Vulnerability,2026-12-16,Unknown,no,no,
+CVE-2024-3157,Google,Chromium,Google Chromium Out-of-Bounds Write Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-120017,SAP,NetWeaver AS ABAP and ABAP Platform,SAP NetWeaver AS ABAP and ABAP Platform Improper Verification of Cryptographic Signature Vulnerability,2026-12-16,Unknown,no,no,
+CVE-2025-29927,Vercel,Next.js,Vercel Next.js Improper Authorization Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-86934,Claris,FileMaker Server,Claris FileMaker Server Authorization Bypass Through User-Controlled Key Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-58072,Veeam,Service Provider Console,Veeam Service Provider Console Path Traversal Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-58073,Veeam,Service Provider Console,Veeam Service Provider Console Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-41225,F5,BIG-IP,F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2025-54249,Adobe,Experience Manager,Adobe Experience Manager Server-Side Request Forgery Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2025-4576,Liferay,Portal and DXP,Liferay Portal and DXP Cross-Site Scripting Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2025-4123,Grafana,Grafana,Grafana Cross-Site Scripting and Open Redirect Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2025-4388,Liferay,Portal and DXP,Liferay Portal and DXP Cross-Site Scripting Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2025-46337,ADOdb,ADOdb,ADOdb SQL Injection Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2024-38474,Apache,HTTP Server,Apache HTTP Server Improper Encoding or Escaping of Output Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2024-25608,Liferay,Portal and DXP,Liferay Portal and DXP Open Redirect Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2024-37152,Argo Project,Argo CD,Argo Project Argo CD Improper Authentication Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2023-45648,Apache,Tomcat,Apache Tomcat Improper Input Validation Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2022-0342,Zyxel,Multiple Firewalls,Zyxel Multiple Firewalls Improper Authentication Vulnerability,2026-12-16,Unknown,yes,no,
+CVE-2026-142383,Fortinet,FortiWeb,Fortinet FortiWeb Path Traversal Vulnerability,2026-12-16,Unknown,yes,yes,CVE-2025-64446
+CVE-2026-131524,Cisco,Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software,Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software Heap-based Buffer Overflow Vulnerability,2026-12-16,Unknown,no,no,
+CVE-2026-145705,Microsoft,Windows,Microsoft Windows Out-of-bounds Read Vulnerability,2026-12-16,Unknown,yes,yes,IIS2BLEED-NOACCESS IIS2BLEED-SHORTNAME
+CVE-2026-142119,ONLYOFFICE,Workspace,ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability,2026-12-15,Unknown,yes,no,
+CVE-2026-123903,Broadcom,VMware vCenter Server,Broadcom VMware vCenter Server Improper Authentication Vulnerability,2026-12-15,Unknown,yes,no,
+CVE-2026-140097,Vite,Vite,Vite Improper Encoding or Escaping of Output Vulnerability,2026-12-11,Unknown,yes,yes,CVE-2026-140097
 CVE-2026-136858,JetBrains,TeamCity,JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability,2026-12-10,Unknown,yes,no,
 CVE-2026-147577,Fortinet,FortiAnalyzer and FortiManager,Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability,2026-12-10,Unknown,yes,no,
 CVE-2026-0342,Palo Alto Networks,PAN-OS,Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability,2026-12-10,Unknown,yes,no,
@@ -12,13 +55,11 @@ CVE-2026-144435,F5,AI Guardrails and Red Team,F5 AI Guardrails and Red Team Serv
 CVE-2026-131530,Cisco,Secure Email Gateway,Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability,2026-12-09,Unknown,yes,no,
 CVE-2026-145693,Microsoft,Exchange Server,Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability,2026-12-07,Unknown,yes,no,
 CVE-2026-139934,Microsoft,Azure API Management (APIM),Microsoft Azure API Management Incorrect Authorization Vulnerability,2026-12-04,Unknown,yes,no,
-CVE-2026-80325,Ping Identity,PingIDM,Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability,2026-12-04,Unknown,no,no,
-CVE-2026-80326,Ping Identity,PingIDM,Ping Identity PingIDM Improper Preservation of Permissions Vulnerability,2026-12-04,Unknown,no,no,
 CVE-2026-87887,Acronis,Acronis Backup,Acronis Acronis Backup Incorrect Authorization Vulnerability,2026-12-03,Unknown,yes,no,
 CVE-2026-125160,TYPO3,TYPO3 CMS,TYPO3 CMS Information Disclosure Vulnerability,2026-11-30,Unknown,yes,no,
 CVE-2026-61500,Rejetto,HTTP File Server (HFS),Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability,2026-11-30,Unknown,yes,no,
 CVE-2026-120705,OSGeo,GeoServer,OSGeo GeoServer XML Injection Vulnerability,2026-11-27,Unknown,yes,no,
-CVE-2026-129243,OSGeo,GeoServer,OSGeo GeoServer Incorrect Authorization Vulnerability,2026-11-27,Unknown,yes,no,
+CVE-2026-129243,OSGeo,GeoServer,OSGeo GeoServer Incorrect Authorization Vulnerability,2026-11-27,Unknown,yes,yes,CVE-2026-129243
 CVE-2026-136716,Drupal,Core,Drupal Core Improper Check for Unusual or Exceptional Conditions Vulnerability,2026-11-27,Unknown,yes,no,
 CVE-2026-103406,Hewlett Packard Enterprise (HPE),Juniper Session Smart Conductor and Session Smart Router,Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router OS Command Injection Vulnerability,2026-11-25,Unknown,yes,no,
 CVE-2026-133469,Vates,Xen Orchestra,Vates Xen Orchestra Improper Validation of Specified Type of Input Vulnerability,2026-11-25,Unknown,yes,no,
@@ -41,7 +82,7 @@ CVE-2025-42884,SAP,NetWeaver,SAP NetWeaver Improper Neutralization of Special El
 CVE-2026-76466,Cisco,Expressway Series,Cisco Expressway Series Use of Hard-coded Credentials Vulnerability,2026-11-20,Unknown,yes,no,
 CVE-2024-10441,Synology,DiskStation Manager (DSM),Synology DiskStation Manager (DSM) Improper Encoding or Escaping of Output Vulnerability,2026-11-18,Known,yes,no,
 CVE-2026-40217,BerriAI,LiteLLM,BerriAI LiteLLM Unprotected Alternate Channel Vulnerability,2026-11-18,Unknown,yes,no,
-CVE-2026-90817,Vanderbilt University,Research Electronic Data Capture (REDCap),Vanderbilt University Research Electronic Data Capture (REDCap) Code Injection Vulnerability,2026-11-18,Unknown,yes,no,
+CVE-2026-90817,Vanderbilt University,Research Electronic Data Capture (REDCap),Vanderbilt University Research Electronic Data Capture (REDCap) Code Injection Vulnerability,2026-11-18,Unknown,yes,yes,CVE-2026-90817
 CVE-2026-90436,Apache,Axis,Apache Axis Unsafe Reflection Vulnerability,2026-11-18,Unknown,yes,no,
 CVE-2026-115731,Perforce,Puppet Enterprise,Perforce Puppet Enterprise Deserialization of Untrusted Data Vulnerability,2026-11-17,Unknown,yes,no,
 CVE-2026-114713,UnrealIRCd,UnrealIRCd,UnrealIRCd Improper Neutralization of Delimiters Vulnerability,2026-11-13,Unknown,no,no,
@@ -67,19 +108,19 @@ CVE-2026-41709,Broadcom,VMware ESX,Broadcom VMWare ESX Insufficient Logging Vuln
 CVE-2026-46300,Linux,Kernel,Linux Kernel Missing Initialization of a Variable Vulnerability,2026-10-28,Unknown,no,no,
 CVE-2026-48356,Adobe,Commerce and Magento,Adobe Commerce and Magento Unrestricted Upload of File with Dangerous Type Vulnerability,2026-10-27,Unknown,yes,no,
 CVE-2026-111497,Google,Brotli,Google Brotli Unchecked Return Value Vulnerability,2026-10-27,Unknown,no,no,
-CVE-2026-109618,PHP Group,PHP,PHP Memory Corruption Vulnerability,2026-10-26,Unknown,yes,no,
-CVE-2026-109619,PHP Group,PHP,PHP Stale Internal Request-State Vulnerability,2026-10-26,Unknown,yes,no,
+CVE-2026-109618,PHP Group,PHP,PHP Memory Corruption Vulnerability,2026-10-26,Unknown,yes,yes,b06a77af-8470-40ab-b661-1bab468beadf
+CVE-2026-109619,PHP Group,PHP,PHP Stale Internal Request-State Vulnerability,2026-10-26,Unknown,yes,yes,b06a77af-8470-40ab-b661-1bab468beadf
 CVE-2026-114625,Arista,VeloCloud Orchestrator,Arista VeloCloud Orchestrator SQL Injection Vulnerability,2026-10-23,Unknown,yes,no,
-CVE-2026-110447,Collabora,Collabora Online – Built-in CODE Server,Collabora Online – Built-in CODE Server OS Command Injection Vulnerability,2026-10-23,Unknown,yes,no,
+CVE-2026-110447,Collabora,Collabora Online – Built-in CODE Server,Collabora Online – Built-in CODE Server OS Command Injection Vulnerability,2026-10-23,Unknown,yes,yes,CVE-2026-110447
 CVE-2026-106931,EG Secure Solutions,SiteGuard Server Edition,EG Secure Solutions SiteGuard Server Edition OS Command Injection Vulnerability,2026-10-20,Unknown,yes,no,
-CVE-2026-96656,Plex,Media Server,Plex Media Server External Control of File Name or Path Vulnerability,2026-10-20,Unknown,yes,no,
-CVE-2026-96655,Plex,Media Server,Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability,2026-10-20,Unknown,yes,no,
+CVE-2026-96656,Plex,Media Server,Plex Media Server External Control of File Name or Path Vulnerability,2026-10-20,Unknown,yes,yes,CS-CVE-2026-96656
+CVE-2026-96655,Plex,Media Server,Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability,2026-10-20,Unknown,yes,yes,CS-CVE-2026-96655
 CVE-2026-96654,Plex,Media Server,Plex Media Server Improper Neutralization of Encoded URI Schemes in a Web Page Vulnerability,2026-10-20,Unknown,yes,no,
-CVE-2026-96652,Plex,Media Server,Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability,2026-10-20,Unknown,yes,no,
+CVE-2026-96652,Plex,Media Server,Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability,2026-10-20,Unknown,yes,yes,CS-CVE-2026-96652
 CVE-2026-110936,Siemens,Software Center,Siemens Software Center Uncontrolled Search Path Element Vulnerability,2026-10-20,Unknown,no,no,
 CVE-2026-102764,BeyondTrust,Remote Support,BeyondTrust Remote Support Authentication Bypass by Spoofing Vulnerability,2026-10-16,Unknown,yes,no,
 CVE-2025-61624,Fortinet,Multiple Products,Fortinet Multiple Products Path Traversal Vulnerability,2026-10-16,Unknown,yes,no,
-CVE-2026-21589,Atlassian,Multiple Products,Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability,2026-10-15,Unknown,yes,no,
+CVE-2026-21589,Atlassian,Multiple Products,Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability,2026-10-15,Unknown,yes,yes,CS-CVE-2026-21589
 CVE-2026-105134,Ahsay,AhsayCBS,Ahsay AhsayCBS Command Injection Vulnerability,2026-10-14,Unknown,yes,no,
 CVE-2026-76519,Cisco,Secure Email Gateway,Cisco Secure Email Gateway Relative Path Traversal Vulnerability,2026-10-14,Unknown,yes,no,
 CVE-2026-105133,Ahsay,AhsayCBS,Ahsay AhsayCBS Improper Authentication Vulnerability,2026-10-14,Unknown,yes,no,
@@ -87,7 +128,7 @@ CVE-2026-0322,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Code Injection
 CVE-2026-104935,Ivanti,Connect Secure,Ivanti Connect Secure Authentication Bypass by Spoofing Vulnerability,2026-10-13,Unknown,yes,no,
 CVE-2026-96951,Microsoft,Windows,Microsoft Windows Command Injection Vulnerability,2026-10-13,Unknown,yes,no,
 CVE-2015-5477,ISC,BIND,ISC BIND Data Processing Errors Vulnerability,2026-10-08,Unknown,no,no,
-CVE-2016-3081,Apache,Struts,Apache Struts Command Injection Vulnerability,2026-10-08,Unknown,yes,no,
+CVE-2016-3081,Apache,Struts,Apache Struts Command Injection Vulnerability,2026-10-08,Unknown,yes,yes,CVE-2016-3081
 CVE-2023-22894,Strapi,Strapi,Strapi Cleartext Storage of Sensitive Information Vulnerability,2026-10-08,Unknown,no,no,
 CVE-2021-3199,ONLYOFFICE,Docs,ONLYOFFICE Docs Server Path Traversal Vulnerability,2026-10-08,Unknown,yes,no,
 CVE-2015-3306,ProFTPD,ProFTPD,ProFTPD Improper Access Control Vulnerability,2026-10-08,Unknown,yes,no,
@@ -101,7 +142,7 @@ CVE-2026-88772,Citrix,NetScaler,Citrix NetScaler Improper Restriction of Operati
 CVE-2026-88771,Citrix,NetScaler,Citrix NetScaler Improper Input Validation Vulnerability,2026-09-27,Unknown,yes,no,
 CVE-2026-67279,MikroTik,RouterOS,Mikrotik RouterOS Improper Enforcement of Behavioral Workflow Vulnerability,2026-09-25,Unknown,yes,no,
 CVE-2026-65660,Microsoft,SharePoint,Microsoft SharePoint Code Injection Vulnerability,2026-09-25,Unknown,yes,no,
-CVE-2026-87902,WordPress,Core,WordPress Core Remote File Inclusion Vulnerability,2026-09-25,Unknown,yes,no,
+CVE-2026-87902,WordPress,Core,WordPress Core Remote File Inclusion Vulnerability,2026-09-25,Unknown,yes,yes,CS-CVE-2026-87902
 CVE-2026-5430,WSO2,Multiple Products,WSO2 Multiple Products Path Traversal Vulnerability,2026-09-24,Unknown,yes,no,
 CVE-2026-71362,Adobe,Commerce and Magento,Adobe Commerce and Magento Incorrect Authorization Vulnerability,2026-09-24,Unknown,yes,no,
 CVE-2026-93952,Arista,VeloCloud Orchestrator,Arista VeloCloud Orchestrator Improper Input Validation Vulnerability,2026-09-22,Unknown,no,no,
@@ -117,16 +158,16 @@ CVE-2026-76460,Cisco,Identity Services Engine,Cisco Identity Services Engine Inc
 CVE-2026-87886,Acronis,Backup,Acronis Backup Incorrect Default Permissions Vulnerability,2026-09-16,Unknown,yes,no,
 CVE-2026-76461,Cisco,Secure Email Gateway,Cisco Secure Email Gateway SQL Injection Vulnerability,2026-09-14,Unknown,yes,no,
 CVE-2026-84869,ConnectWise,ScreenConnect,ConnectWise ScreenConnect Improper Privilege Management and Missing Authorization Vulnerability,2026-09-11,Unknown,yes,no,
-CVE-2026-42016,JFrog,Artifactory,JFrog Artifactory Incorrect Authorization Vulnerability,2026-09-11,Unknown,yes,no,
-CVE-2026-42018,JFrog,Artifactory,JFrog Artifactory Improper Authentication Vulnerability,2026-09-11,Unknown,yes,no,
-CVE-2026-85706,GitLab,Community Edition and Enterprise Edition,GitLab Community Edition and Enterprise Edition Path Traversal Vulnerability,2026-09-11,Unknown,yes,no,
+CVE-2026-42016,JFrog,Artifactory,JFrog Artifactory Incorrect Authorization Vulnerability,2026-09-11,Unknown,yes,yes,CVE-2026-42018
+CVE-2026-42018,JFrog,Artifactory,JFrog Artifactory Improper Authentication Vulnerability,2026-09-11,Unknown,yes,yes,CVE-2026-42018
+CVE-2026-85706,GitLab,Community Edition and Enterprise Edition,GitLab Community Edition and Enterprise Edition Path Traversal Vulnerability,2026-09-11,Unknown,yes,yes,CS-CVE-2026-85706
 CVE-2026-86060,MikroTik,RouterOS,MikroTik RouterOS Improper Neutralization of Argument Delimiters in a Command Vulnerability,2026-09-10,Unknown,yes,no,
 CVE-2026-67277,MikroTik,RouterOS,MikroTik RouterOS Missing Authentication for Critical Function Vulnerability,2026-09-10,Unknown,no,no,
 CVE-2026-19490,Citrix,NetScaler,Citrix NetScaler Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-09-09,Unknown,yes,no,
 CVE-2025-25249,Fortinet,Multiple Products,Fortinet Multiple Products Heap-based Buffer Overflow Vulnerability,2026-09-09,Unknown,yes,no,
 CVE-2026-87491,Google,Chromium V8,Google Chromium V8 Out of Bounds Write Vulnerability,2026-09-09,Unknown,yes,no,
 CVE-2026-20079,Cisco,Secure Firewall Management Center (FMC) and Security Cloud Control (SCC) Firewall Management,Cisco Firewall Management Center Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-09-09,Unknown,yes,no,
-CVE-2026-75650,Adobe,Commerce and Magento,Adobe Commerce and Magento Improper Neutralization of Special Elements Used in a Template Engine Vulnerability,2026-09-08,Unknown,yes,no,
+CVE-2026-75650,Adobe,Commerce and Magento,Adobe Commerce and Magento Improper Neutralization of Special Elements Used in a Template Engine Vulnerability,2026-09-08,Unknown,yes,yes,CS-CVE-2026-75650
 CVE-2026-81963,Microsoft,Windows,Microsoft Windows Link Following Vulnerability,2026-09-08,Unknown,yes,no,
 CVE-2026-86218,N-able,N-central,N-able N-central Static Code Injection Vulnerability,2026-09-08,Unknown,yes,no,
 CVE-2026-85880,Microsoft,Windows,Microsoft Windows Heap-Based Buffer Overflow Vulnerability,2026-09-08,Unknown,no,no,
@@ -138,8 +179,8 @@ CVE-2026-82329,JFrog,Artifactory,JFrog Artifactory Improper Authentication Vulne
 CVE-2026-9586,Sangoma,Switchvox,Sangoma Switchvox SQL Injection Vulnerability,2026-09-02,Unknown,yes,no,
 CVE-2026-83548,SonicWall,SMA1000 Appliances,SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability,2026-09-02,Unknown,yes,no,
 CVE-2026-83549,SonicWall,SMA1000 Appliances,SonicWall SMA1000 Appliances OS Command Injection Vulnerability,2026-09-02,Unknown,yes,no,
-CVE-2026-82078,PaperCut,NG/MF,PaperCut NG/MF Unsafe Reflection Vulnerability,2026-08-31,Unknown,yes,no,
-CVE-2026-81578,PaperCut,NG/MF,PaperCut NG/MF Missing Authentication for Critical Function Vulnerability,2026-08-31,Unknown,yes,no,
+CVE-2026-82078,PaperCut,NG/MF,PaperCut NG/MF Unsafe Reflection Vulnerability,2026-08-31,Unknown,yes,yes,CVE-2026-81578
+CVE-2026-81578,PaperCut,NG/MF,PaperCut NG/MF Missing Authentication for Critical Function Vulnerability,2026-08-31,Unknown,yes,yes,CVE-2026-81578
 CVE-2023-49105,ownCloud,ownCloud,ownCloud Improper Authentication Vulnerability,2026-08-27,Unknown,yes,no,
 CVE-2026-53362,Linux,Kernel,Linux Kernel Unspecified Vulnerability,2026-08-27,Unknown,no,no,
 CVE-2026-66384,JFrog,Artifactory,JFrog Artifactory Improper Limitation of a Pathname to a Restricted Directory Vulnerability,2026-08-27,Unknown,yes,no,
@@ -164,10 +205,10 @@ CVE-2026-20349,Cisco,Secure Firewall Adaptive Security Appliance (ASA) and Secur
 CVE-2026-68820,Microsoft,Windows Ancillary Function Driver for WinSock,Microsoft Windows Ancillary Function Driver for WinSock Use-After-Free Vulnerability,2026-08-11,Unknown,no,no,
 CVE-2026-72898,Metabase,Metabase,Metabase SQL Injection Vulnerability,2026-08-11,Known,yes,no,
 CVE-2026-8037,Progress,LoadMaster,Progress LoadMaster Command Injection Vulnerability,2026-08-07,Unknown,yes,no,
-CVE-2026-63077,JetBrains,TeamCity,JetBrains TeamCity Deserialization of Untrusted Data Vulnerability,2026-08-05,Known,yes,no,
+CVE-2026-63077,JetBrains,TeamCity,JetBrains TeamCity Deserialization of Untrusted Data Vulnerability,2026-08-05,Known,yes,yes,CVE-2026-63077
 CVE-2026-18556,N-able,N-central,N-able N-central Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-08-04,Unknown,yes,no,
 CVE-2026-34486,Apache,Tomcat,Apache Tomcat Missing Encryption of Sensitive Data Vulnerability,2026-08-04,Unknown,yes,no,
-CVE-2026-9198,IBM,Langflow,IBM Langflow Code Injection Vulnerability,2026-08-04,Unknown,yes,no,
+CVE-2026-9198,IBM,Langflow,IBM Langflow Code Injection Vulnerability,2026-08-04,Unknown,yes,yes,CVE-2025-3248
 CVE-2026-18577,N-able,N-central,N-able N-central Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-08-03,Unknown,yes,no,
 CVE-2026-20316,Cisco,Secure Firewall Management Center (FMC),Cisco Secure Firewall Management Center Use of Hard-coded Password Vulnerability,2026-07-29,Known,no,no,
 CVE-2025-68686,Fortinet,FortiOS,Fortinet FortiOS Exposure of Sensitive Information to an Unauthorized Actor Vulnerability,2026-07-27,Unknown,yes,no,
@@ -176,7 +217,7 @@ CVE-2026-16232,Check Point,SmartConsole,Check Point SmartConsole Improper Authen
 CVE-2026-50522,Microsoft,SharePoint,Microsoft SharePoint Deserialization of Untrusted Data Vulnerability,2026-07-22,Unknown,yes,no,
 CVE-2026-60137,WordPress,Core,WordPress Core SQL Injection Vulnerability,2026-07-21,Unknown,yes,yes,a7c4e2f9-1b38-4d5c-9e72-3f4a5b6c7d8e b8d5f301-2c49-4e6d-af83-4a5b6c7d8e9f c9e6f412-3d50-4f7e-bf94-5b6c7d8e9f0a
 CVE-2026-63030,WordPress,Core,WordPress Core Interpretation Conflict Vulnerability,2026-07-21,Unknown,yes,yes,CVE-2026-63030 a7c4e2f9-1b38-4d5c-9e72-3f4a5b6c7d8e b8d5f301-2c49-4e6d-af83-4a5b6c7d8e9f c9e6f412-3d50-4f7e-bf94-5b6c7d8e9f0a
-CVE-2026-0770,Langflow,Langflow,Langflow Inclusion of Functionality from Untrusted Control Sphere Vulnerability,2026-07-21,Unknown,yes,no,
+CVE-2026-0770,Langflow,Langflow,Langflow Inclusion of Functionality from Untrusted Control Sphere Vulnerability,2026-07-21,Unknown,yes,yes,CVE-2025-3248
 CVE-2021-27137,DD-WRT,DD-WRT,DD-WRT Stack-Based Buffer Overflow Vulnerability,2026-07-21,Unknown,no,no,
 CVE-2026-58644,Microsoft,SharePoint,Microsoft SharePoint Deserialization of Untrusted Data Vulnerability,2026-07-16,Unknown,yes,no,
 CVE-2026-25089,Fortinet,FortiSandbox,Fortinet FortiSandbox OS Command Injection Vulnerability,2026-07-16,Unknown,yes,no,
@@ -193,16 +234,16 @@ CVE-2026-48939,iCagenda,iCagenda,iCagenda Unrestricted Upload of File with Dange
 CVE-2026-48908,JoomShaper,SP Page Builder,JoomShaper SP Page Builder Unrestricted Upload of File with Dangerous Type Vulnerability,2026-07-07,Unknown,yes,no,
 CVE-2026-55255,Langflow,Langflow,Langflow Authorization Bypass Through User-Controlled Key Vulnerability,2026-07-07,Unknown,yes,no,
 CVE-2026-56290,Joomlack,Page Builder,Joomlack Page Builder Improper Access Control Vulnerability,2026-07-07,Unknown,yes,no,
-CVE-2026-48282,Adobe,ColdFusion,Adobe ColdFusion Path Traversal Vulnerability,2026-07-07,Unknown,yes,no,
+CVE-2026-48282,Adobe,ColdFusion,Adobe ColdFusion Path Traversal Vulnerability,2026-07-07,Unknown,yes,yes,CVE-2026-48282
 CVE-2026-45659,Microsoft,SharePoint Server,Microsoft SharePoint Server Deserialization of Untrusted Data Vulnerability,2026-07-01,Known,yes,no,
 CVE-2026-48558,SimpleHelp,SimpleHelp,SimpleHelp Authentication Bypass Vulnerability,2026-06-29,Unknown,yes,no,
 CVE-2026-12569,PTC,Windchill and FlexPLM,PTC Windchill and FlexPLM Improper Input Validation Vulnerability,2026-06-25,Known,yes,no,
 CVE-2026-20230,Cisco,Unified Communications Manager,Cisco Unified Communications Manager Server-Side Request Forgery (SSRF) Vulnerability,2026-06-25,Unknown,yes,no,
 CVE-2025-67038,Lantronix,EDS5000,Lantronix EDS5000 Code Injection Vulnerability,2026-06-23,Unknown,yes,no,
-CVE-2026-34910,Ubiquiti,UniFi OS,Ubiquiti UniFi OS Improper Input Validation Vulnerability,2026-06-23,Unknown,yes,no,
+CVE-2026-34910,Ubiquiti,UniFi OS,Ubiquiti UniFi OS Improper Input Validation Vulnerability,2026-06-23,Unknown,yes,yes,CS-CVE-2026-34910
 CVE-2026-34909,Ubiquiti,UniFi OS,Ubiquiti UniFi OS Path Traversal Vulnerability,2026-06-23,Unknown,yes,no,
 CVE-2026-34908,Ubiquiti,UniFi OS,Ubiquiti UniFi OS Improper Access Control Vulnerability,2026-06-23,Unknown,yes,no,
-CVE-2026-20253,Splunk,Enterprise,Splunk Enterprise Missing Authentication for Critical Function Vulnerability,2026-06-18,Unknown,yes,no,
+CVE-2026-20253,Splunk,Enterprise,Splunk Enterprise Missing Authentication for Critical Function Vulnerability,2026-06-18,Unknown,yes,yes,CVE-2026-20253
 CVE-2026-48907,Widget Factory,Joomla Content Editor,Widget Factory Joomla Content Editor Improper Access Control Vulnerability,2026-06-16,Unknown,yes,no,
 CVE-2026-54420,LiteSpeed,cPanel Plugin,LiteSpeed cPanel Plugin UNIX Symbolic Link (Symlink) Following Vulnerability,2026-06-15,Unknown,yes,no,
 CVE-2026-20262,Cisco,Catalyst SD-WAN Manager,Cisco Catalyst SD-WAN Manager Directory or Path Traversal Vulnerability,2026-06-15,Unknown,yes,no,
@@ -223,7 +264,7 @@ CVE-2026-48027,Nx,Nx Console,Nx Console Embedded Malicious Code Vulnerability,20
 CVE-2026-45321,TanStack,TanStack,TanStack Unspecified Vulnerability,2026-05-27,Known,no,no,
 CVE-2026-8398,Daemon,Daemon Tools Lite,Daemon Tools Lite Embedded Malicious Code Vulnerability,2026-05-27,Unknown,no,no,
 CVE-2026-48172,LiteSpeed,cPanel Plugin,LiteSpeed cPanel Plugin Privilege Escalation Vulnerability,2026-05-26,Unknown,yes,no,
-CVE-2026-9082,Drupal,Core,Drupal Core SQL Injection Vulnerability,2026-05-22,Unknown,yes,no,
+CVE-2026-9082,Drupal,Core,Drupal Core SQL Injection Vulnerability,2026-05-22,Unknown,yes,yes,CS-CVE-2026-9082
 CVE-2025-34291,Langflow,Langflow,Langflow Origin Validation Error Vulnerability,2026-05-21,Unknown,yes,no,
 CVE-2026-34926,Trend Micro,Apex One,Trend Micro Apex One (On-Premise) Directory Traversal Vulnerability,2026-05-21,Unknown,yes,no,
 CVE-2008-4250,Microsoft,Windows,Microsoft Windows Buffer Overflow Vulnerability,2026-05-20,Unknown,yes,no,
@@ -248,7 +289,7 @@ CVE-2024-57728,SimpleHelp,SimpleHelp,SimpleHelp Path Traversal Vulnerability,202
 CVE-2024-57726,SimpleHelp,SimpleHelp,SimpleHelp Missing Authorization Vulnerability,2026-04-24,Known,yes,no,
 CVE-2026-39987,Marimo,Marimo,Marimo Remote Code Execution Vulnerability,2026-04-23,Unknown,yes,no,
 CVE-2026-33825,Microsoft,Defender,Microsoft Defender Insufficient Granularity of Access Control Vulnerability,2026-04-22,Known,no,no,
-CVE-2026-20122,Cisco,Catalyst SD-WAN Manger,Cisco Catalyst SD-WAN Manager Incorrect Use of Privileged APIs Vulnerability,2026-04-20,Unknown,yes,no,
+CVE-2026-20122,Cisco,Catalyst SD-WAN Manager,Cisco Catalyst SD-WAN Manager Incorrect Use of Privileged APIs Vulnerability,2026-04-20,Unknown,yes,no,
 CVE-2026-20133,Cisco,Catalyst SD-WAN Manager,Cisco Catalyst SD-WAN Manager Exposure of Sensitive Information to an Unauthorized Actor Vulnerability,2026-04-20,Unknown,yes,no,
 CVE-2025-2749,Kentico,Kentico Xperience,Kentico Xperience Path Traversal Vulnerability,2026-04-20,Unknown,yes,no,
 CVE-2023-27351,PaperCut,NG/MF,PaperCut NG/MF Improper Authentication Vulnerability,2026-04-20,Known,yes,no,
@@ -266,7 +307,7 @@ CVE-2023-36424,Microsoft,Windows,Microsoft Windows Out-of-Bounds Read Vulnerabil
 CVE-2020-9715,Adobe,Acrobat,Adobe Acrobat Use-After-Free Vulnerability,2026-04-13,Unknown,no,no,
 CVE-2026-21643,Fortinet,FortiClient EMS,Fortinet FortiClient EMS SQL Injection Vulnerability,2026-04-13,Unknown,yes,no,
 CVE-2026-34621,Adobe,Acrobat and Reader,Adobe Acrobat and Reader Prototype Pollution Vulnerability,2026-04-13,Unknown,yes,no,
-CVE-2026-1340,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Code Injection Vulnerability,2026-04-08,Unknown,yes,no,
+CVE-2026-1340,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Code Injection Vulnerability,2026-04-08,Unknown,yes,yes,CS-CVE-2026-1281
 CVE-2026-35616,Fortinet,FortiClient EMS,Fortinet FortiClient EMS Improper Access Control Vulnerability,2026-04-06,Unknown,yes,no,
 CVE-2026-3502,TrueConf,Client,TrueConf Client Download of Code Without Integrity Check Vulnerability,2026-04-02,Unknown,no,no,
 CVE-2026-5281,Google,Dawn,Google Dawn Use-After-Free Vulnerability,2026-04-01,Unknown,no,no,
@@ -297,9 +338,9 @@ CVE-2023-41974,Apple,iOS and iPadOS,Apple iOS and iPadOS Use-After-Free Vulnerab
 CVE-2026-22719,Broadcom,VMware Aria Operations,Broadcom VMware Aria Operations Command Injection Vulnerability,2026-03-03,Unknown,yes,no,
 CVE-2026-21385,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Memory Corruption Vulnerability,2026-03-03,Unknown,no,no,
 CVE-2022-20775,Cisco,SD-WAN,Cisco SD-WAN Path Traversal Vulnerability,2026-02-25,Unknown,yes,no,
-CVE-2026-20127,Cisco,Catalyst SD-WAN Controller and Manager,Cisco Catalyst SD-WAN Controller and Manager Authentication Bypass Vulnerability,2026-02-25,Unknown,yes,no,
+CVE-2026-20127,Cisco,Catalyst SD-WAN Controller and Manager,Cisco Catalyst SD-WAN Controller and Manager Authentication Bypass Vulnerability,2026-02-25,Unknown,yes,yes,CS-CVE-2026-20127-DCA-DISCLOSURE
 CVE-2026-25108,Soliton Systems K.K,FileZen,Soliton Systems K.K FileZen OS Command Injection Vulnerability,2026-02-24,Unknown,yes,no,
-CVE-2025-49113,Roundcube,Webmail,RoundCube Webmail Deserialization of Untrusted Data Vulnerability,2026-02-20,Unknown,yes,no,
+CVE-2025-49113,Roundcube,Webmail,RoundCube Webmail Deserialization of Untrusted Data Vulnerability,2026-02-20,Unknown,yes,yes,CS-CVE-2025-49113
 CVE-2025-68461,Roundcube,Webmail,RoundCube Webmail Cross-site Scripting Vulnerability,2026-02-20,Unknown,yes,no,
 CVE-2021-22175,GitLab,GitLab,GitLab Server-Side Request Forgery (SSRF) Vulnerability,2026-02-18,Unknown,yes,no,
 CVE-2026-22769,Dell,RecoverPoint for Virtual Machines (RP4VMs),Dell RecoverPoint for Virtual Machines (RP4VMs) Use of Hard-coded Credentials Vulnerability,2026-02-18,Unknown,yes,no,
@@ -324,7 +365,7 @@ CVE-2021-39935,GitLab,Community and Enterprise Editions,GitLab Community and Ent
 CVE-2025-64328,Sangoma,FreePBX,Sangoma FreePBX OS Command Injection Vulnerability,2026-02-03,Unknown,yes,no,
 CVE-2019-19006,Sangoma,FreePBX,Sangoma FreePBX Improper Authentication Vulnerability,2026-02-03,Unknown,yes,no,
 CVE-2025-40551,SolarWinds,Web Help Desk,SolarWinds Web Help Desk Deserialization of Untrusted Data Vulnerability,2026-02-03,Unknown,yes,no,
-CVE-2026-1281,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Code Injection Vulnerability,2026-01-29,Unknown,yes,no,
+CVE-2026-1281,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Code Injection Vulnerability,2026-01-29,Unknown,yes,yes,CS-CVE-2026-1281
 CVE-2026-24858,Fortinet,Multiple Products,Fortinet Multiple Products Authentication Bypass Using an Alternate Path or Channel Vulnerability,2026-01-27,Unknown,yes,no,
 CVE-2018-14634,Linux,Kernel,Linux Kernel Integer Overflow Vulnerability,2026-01-26,Unknown,no,no,
 CVE-2025-52691,SmarterTools,SmarterMail,SmarterTools SmarterMail Unrestricted Upload of File with Dangerous Type Vulnerability,2026-01-26,Known,yes,no,
@@ -338,7 +379,7 @@ CVE-2025-31125,Vite,Vitejs,Vite Vitejs Improper Access Control Vulnerability,202
 CVE-2025-54313,Prettier,eslint-config-prettier,Prettier eslint-config-prettier Embedded Malicious Code Vulnerability,2026-01-22,Unknown,no,no,
 CVE-2026-20045,Cisco,Unified Communications Manager,Cisco Unified Communications Products Code Injection Vulnerability,2026-01-21,Unknown,yes,no,
 CVE-2026-20805,Microsoft,Windows,Microsoft Windows Information Disclosure Vulnerability,2026-01-13,Unknown,yes,no,
-CVE-2025-8110,Gogs,Gogs,Gogs Path Traversal Vulnerability,2026-01-12,Unknown,yes,no,
+CVE-2025-8110,Gogs,Gogs,Gogs Path Traversal Vulnerability,2026-01-12,Unknown,yes,yes,CS-CVE-2025-8110
 CVE-2009-0556,Microsoft,Office,Microsoft Office PowerPoint Code Injection Vulnerability,2026-01-07,Unknown,no,no,
 CVE-2025-37164,Hewlett Packard Enterprise (HPE),OneView,Hewlett Packard Enterprise (HPE) OneView Code Injection Vulnerability,2026-01-07,Unknown,yes,no,
 CVE-2025-14847,MongoDB,MongoDB and MongoDB Server,MongoDB and MongoDB Server Improper Handling of Length Parameter Inconsistency Vulnerability,2025-12-29,Unknown,no,no,
@@ -373,10 +414,10 @@ CVE-2025-21042,Samsung,Mobile Devices,Samsung Mobile Devices Out-of-Bounds Write
 CVE-2025-48703,CWP,Control Web Panel,CWP Control Web Panel OS Command Injection Vulnerability,2025-11-04,Unknown,yes,no,
 CVE-2025-11371,Gladinet,CentreStack and Triofox,Gladinet CentreStack and Triofox Files or Directories Accessible to External Parties Vulnerability,2025-11-04,Unknown,yes,no,
 CVE-2025-41244,Broadcom,VMware Aria Operations and VMware Tools,Broadcom VMware Aria Operations and VMware Tools Privilege Defined with Unsafe Actions Vulnerability,2025-10-30,Unknown,no,no,
-CVE-2025-24893,XWiki,Platform,XWiki Platform Eval Injection Vulnerability,2025-10-30,Unknown,yes,no,
+CVE-2025-24893,XWiki,Platform,XWiki Platform Eval Injection Vulnerability,2025-10-30,Unknown,yes,yes,CS-CVE-2025-24893
 CVE-2025-6204,Dassault Systèmes,DELMIA Apriso,Dassault Systèmes DELMIA Apriso Code Injection Vulnerability,2025-10-28,Unknown,yes,no,
 CVE-2025-6205,Dassault Systèmes,DELMIA Apriso,Dassault Systèmes DELMIA Apriso Missing Authorization Vulnerability,2025-10-28,Unknown,yes,no,
-CVE-2025-54236,Adobe,Commerce and Magento,Adobe Commerce and Magento Improper Input Validation Vulnerability,2025-10-24,Unknown,yes,no,
+CVE-2025-54236,Adobe,Commerce and Magento,Adobe Commerce and Magento Improper Input Validation Vulnerability,2025-10-24,Unknown,yes,no,
 CVE-2025-59287,Microsoft,Windows,Microsoft Windows Server Update Service (WSUS) Deserialization of Untrusted Data Vulnerability,2025-10-24,Unknown,yes,no,
 CVE-2025-61932,Motex,LANSCOPE Endpoint Manager,Motex LANSCOPE Endpoint Manager Improper Verification of Source of a Communication Channel Vulnerability,2025-10-22,Unknown,yes,no,
 CVE-2022-48503,Apple,Multiple Products,Apple Multiple Products Unspecified Vulnerability,2025-10-20,Unknown,no,no,
@@ -419,19 +460,19 @@ CVE-2023-50224,TP-Link,TL-WR841N,TP-Link TL-WR841N Authentication Bypass by Spoo
 CVE-2025-9377,TP-Link,Multiple Routers,TP-Link Archer C7(EU) and TL-WR841N/ND(MS) OS Command Injection Vulnerability,2025-09-03,Unknown,yes,no,
 CVE-2020-24363,TP-Link,TL-WA855RE,TP-link TL-WA855RE Missing Authentication for Critical Function Vulnerability,2025-09-02,Unknown,yes,no,
 CVE-2025-55177,Meta Platforms,WhatsApp,Meta Platforms WhatsApp Incorrect Authorization Vulnerability,2025-09-02,Unknown,yes,no,
-CVE-2025-57819,Sangoma,FreePBX,Sangoma FreePBX Authentication Bypass Vulnerability,2025-08-29,Unknown,yes,no,
+CVE-2025-57819,Sangoma,FreePBX,Sangoma FreePBX Authentication Bypass Vulnerability,2025-08-29,Unknown,yes,yes,CS-CVE-2025-57819
 CVE-2025-7775,Citrix,NetScaler,Citrix NetScaler Memory Overflow Vulnerability,2025-08-26,Unknown,yes,no,
 CVE-2025-48384,Git,Git,Git Link Following Vulnerability,2025-08-25,Unknown,no,no,
 CVE-2024-8068,Citrix,Session Recording,Citrix Session Recording Improper Privilege Management Vulnerability,2025-08-25,Unknown,yes,no,
 CVE-2024-8069,Citrix,Session Recording,Citrix Session Recording Deserialization of Untrusted Data Vulnerability,2025-08-25,Unknown,yes,no,
 CVE-2025-43300,Apple,"iOS, iPadOS, and macOS","Apple iOS, iPadOS, and macOS Out-of-Bounds Write Vulnerability",2025-08-21,Unknown,no,no,
 CVE-2025-54948,Trend Micro,Apex One,Trend Micro Apex One OS Command Injection Vulnerability,2025-08-18,Unknown,yes,no,
-CVE-2025-8876,N-able,N-Central,N-able N-Central Command Injection Vulnerability,2025-08-13,Unknown,yes,no,
-CVE-2025-8875,N-able,N-Central,N-able N-Central Insecure Deserialization Vulnerability,2025-08-13,Unknown,yes,no,
+CVE-2025-8876,N-able,N-central,N-able N-central Command Injection Vulnerability,2025-08-13,Unknown,yes,no,
+CVE-2025-8875,N-able,N-central,N-able N-central Insecure Deserialization Vulnerability,2025-08-13,Unknown,yes,no,
 CVE-2025-8088,RARLAB,WinRAR,RARLAB WinRAR Path Traversal Vulnerability,2025-08-12,Known,yes,no,
 CVE-2007-0671,Microsoft,Office,Microsoft Office Excel Remote Code Execution Vulnerability,2025-08-12,Unknown,no,no,
 CVE-2013-3893,Microsoft,Internet Explorer,Microsoft Internet Explorer Resource Management Errors Vulnerability,2025-08-12,Unknown,no,no,
-CVE-2020-25078,D-Link,DCS-2530L and DCS-2670L Devices,D-Link DCS-2530L and DCS-2670L Devices Unspecified Vulnerability,2025-08-05,Unknown,no,no,
+CVE-2020-25078,D-Link,DCS-2530L and DCS-2670L Devices,D-Link DCS-2530L and DCS-2670L Devices Unspecified Vulnerability,2025-08-05,Unknown,no,yes,CS-CVE-2020-25078
 CVE-2020-25079,D-Link,DCS-2530L and DCS-2670L Devices,D-Link DCS-2530L and DCS-2670L Command Injection Vulnerability,2025-08-05,Unknown,yes,no,
 CVE-2022-40799,D-Link,DNR-322L,D-Link DNR-322L Download of Code Without Integrity Check Vulnerability,2025-08-05,Unknown,no,no,
 CVE-2023-2533,PaperCut,NG/MF,PaperCut NG/MF Cross-Site Request Forgery (CSRF) Vulnerability,2025-07-28,Unknown,yes,no,
@@ -440,7 +481,7 @@ CVE-2025-20281,Cisco,Identity Services Engine,Cisco Identity Services Engine Inj
 CVE-2025-2775,SysAid,SysAid On-Prem,SysAid On-Prem Improper Restriction of XML External Entity Reference Vulnerability,2025-07-22,Unknown,yes,no,
 CVE-2025-2776,SysAid,SysAid On-Prem,SysAid On-Prem Improper Restriction of XML External Entity Reference Vulnerability,2025-07-22,Unknown,yes,no,
 CVE-2025-6558,Google,Chromium,Google Chromium ANGLE and GPU Improper Input Validation Vulnerability,2025-07-22,Unknown,yes,no,
-CVE-2025-54309,CrushFTP,CrushFTP,CrushFTP Unprotected Alternate Channel Vulnerability,2025-07-22,Unknown,yes,no,
+CVE-2025-54309,CrushFTP,CrushFTP,CrushFTP Unprotected Alternate Channel Vulnerability,2025-07-22,Known,yes,no,
 CVE-2025-49704,Microsoft,SharePoint,Microsoft SharePoint Code Injection Vulnerability,2025-07-22,Known,yes,no,
 CVE-2025-49706,Microsoft,SharePoint,Microsoft SharePoint Improper Authentication Vulnerability,2025-07-22,Known,yes,no,
 CVE-2025-53770,Microsoft,SharePoint,Microsoft SharePoint Deserialization of Untrusted Data Vulnerability,2025-07-20,Known,yes,yes,48d053db-6a56-4866-b60d-0975647050ed SP-SPINSTALL SP-TOOLSHELL
@@ -554,7 +595,7 @@ CVE-2025-0111,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS File Read Vuln
 CVE-2025-23209,Craft CMS,Craft CMS,Craft CMS Code Injection Vulnerability,2025-02-20,Unknown,yes,no,
 CVE-2025-0108,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Authentication Bypass Vulnerability,2025-02-18,Unknown,yes,yes,CVE-2025-0108
 CVE-2024-53704,SonicWall,SonicOS,SonicWall SonicOS SSLVPN Improper Authentication Vulnerability,2025-02-18,Known,yes,no,
-CVE-2024-57727,SimpleHelp,SimpleHelp,SimpleHelp Path Traversal Vulnerability,2025-02-13,Known,yes,no,
+CVE-2024-57727,SimpleHelp,SimpleHelp,SimpleHelp Path Traversal Vulnerability,2025-02-13,Known,yes,yes,CS-CVE-2024-57727
 CVE-2025-24200,Apple,iOS and iPadOS,Apple iOS and iPadOS Incorrect Authorization Vulnerability,2025-02-12,Unknown,no,no,
 CVE-2024-41710,Mitel,SIP Phones,Mitel SIP Phones Argument Injection Vulnerability,2025-02-12,Unknown,yes,no,
 CVE-2024-40891,Zyxel,DSL CPE Devices,Zyxel DSL CPE OS Command Injection Vulnerability,2025-02-11,Unknown,yes,no,
@@ -585,7 +626,7 @@ CVE-2024-12686,BeyondTrust,Privileged Remote Access (PRA) and Remote Support (RS
 CVE-2025-0282,Ivanti,"Connect Secure, Policy Secure, and ZTA Gateways","Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability",2025-01-08,Known,yes,no,
 CVE-2020-2883,Oracle,WebLogic Server,Oracle WebLogic Server Unspecified Vulnerability,2025-01-07,Unknown,yes,no,
 CVE-2024-55550,Mitel,MiCollab,Mitel MiCollab Path Traversal Vulnerability,2025-01-07,Known,yes,no,
-CVE-2024-41713,Mitel,MiCollab,Mitel MiCollab Path Traversal Vulnerability,2025-01-07,Known,yes,no,
+CVE-2024-41713,Mitel,MiCollab,Mitel MiCollab Path Traversal Vulnerability,2025-01-07,Known,yes,yes,CS-CVE-2024-41713
 CVE-2024-3393,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Malicious DNS Packet Vulnerability,2024-12-30,Unknown,yes,no,
 CVE-2021-44207,Acclaim Systems,USAHERDS,Acclaim Systems USAHERDS Use of Hard-Coded Credentials Vulnerability,2024-12-23,Unknown,yes,no,
 CVE-2024-12356,BeyondTrust,Privileged Remote Access (PRA) and Remote Support (RS),BeyondTrust Privileged Remote Access (PRA) and Remote Support (RS) Command Injection Vulnerability,2024-12-19,Unknown,yes,no,
@@ -613,7 +654,7 @@ CVE-2024-0012,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Management Int
 CVE-2024-1212,Progress,Kemp LoadMaster,Progress Kemp LoadMaster OS Command Injection Vulnerability,2024-11-18,Unknown,yes,yes,CVE-2024-1212 eafb8bd5-7605-4bfe-a9ec-0442bc151f15
 CVE-2024-9465,Palo Alto Networks,Expedition,Palo Alto Networks Expedition SQL Injection Vulnerability,2024-11-14,Unknown,yes,no,
 CVE-2024-9463,Palo Alto Networks,Expedition,Palo Alto Networks Expedition OS Command Injection Vulnerability,2024-11-14,Unknown,yes,no,
-CVE-2021-26086,Atlassian,Jira Server and Data Center,Atlassian Jira Server and Data Center Path Traversal Vulnerability,2024-11-12,Unknown,yes,no,
+CVE-2021-26086,Atlassian,Jira Server and Data Center,Atlassian Jira Server and Data Center Path Traversal Vulnerability,2024-11-12,Unknown,yes,yes,CS-CVE-2021-26086
 CVE-2014-2120,Cisco,Adaptive Security Appliance (ASA),Cisco Adaptive Security Appliance (ASA) Cross-Site Scripting (XSS) Vulnerability,2024-11-12,Unknown,yes,no,
 CVE-2021-41277,Metabase,Metabase,Metabase GeoJSON API Local File Inclusion Vulnerability,2024-11-12,Unknown,yes,no,
 CVE-2024-43451,Microsoft,Windows,Microsoft Windows NTLMv2 Hash Disclosure Spoofing Vulnerability,2024-11-12,Unknown,yes,no,
@@ -650,10 +691,10 @@ CVE-2020-14644,Oracle,WebLogic Server,Oracle WebLogic Server Remote Code Executi
 CVE-2022-21445,Oracle,ADF Faces,Oracle ADF Faces Deserialization of Untrusted Data Vulnerability,2024-09-18,Unknown,yes,no,
 CVE-2020-0618,Microsoft,SQL Server,Microsoft SQL Server Reporting Services Remote Code Execution Vulnerability,2024-09-18,Known,yes,no,
 CVE-2024-27348,Apache,HugeGraph-Server,Apache HugeGraph-Server Improper Access Control Vulnerability,2024-09-18,Unknown,yes,no,
-CVE-2014-0502,Adobe,Flash Player,Adobe Flash Player Double Free Vulnerablity,2024-09-17,Unknown,no,no,
+CVE-2014-0502,Adobe,Flash Player,Adobe Flash Player Double Free Vulnerability,2024-09-17,Unknown,no,no,
 CVE-2013-0648,Adobe,Flash Player,Adobe Flash Player Code Execution Vulnerability,2024-09-17,Unknown,no,no,
 CVE-2013-0643,Adobe,Flash Player,Adobe Flash Player Incorrect Default Permissions Vulnerability,2024-09-17,Unknown,no,no,
-CVE-2014-0497,Adobe,Flash Player,Adobe Flash Player Integer Underflow Vulnerablity,2024-09-17,Unknown,no,no,
+CVE-2014-0497,Adobe,Flash Player,Adobe Flash Player Integer Underflow Vulnerability,2024-09-17,Unknown,no,no,
 CVE-2024-6670,Progress,WhatsUp Gold,Progress WhatsUp Gold SQL Injection Vulnerability,2024-09-16,Known,yes,no,
 CVE-2024-43461,Microsoft,Windows,Microsoft Windows MSHTML Platform Spoofing Vulnerability,2024-09-16,Unknown,yes,no,
 CVE-2024-8190,Ivanti,Cloud Services Appliance,Ivanti Cloud Services Appliance OS Command Injection Vulnerability,2024-09-13,Unknown,yes,yes,CVE-2024-8963
@@ -682,7 +723,7 @@ CVE-2024-38193,Microsoft,Windows,Microsoft Windows Ancillary Function Driver for
 CVE-2024-38213,Microsoft,Windows,Microsoft Windows SmartScreen Security Feature Bypass Vulnerability,2024-08-13,Unknown,no,no,
 CVE-2024-38178,Microsoft,Windows,Microsoft Windows Scripting Engine Memory Corruption Vulnerability,2024-08-13,Unknown,yes,no,
 CVE-2024-38189,Microsoft,Project,Microsoft Project Remote Code Execution Vulnerability,2024-08-13,Unknown,no,no,
-CVE-2024-32113,Apache,OFBiz,Apache OFBiz Path Traversal Vulnerability,2024-08-07,Unknown,yes,no,
+CVE-2024-32113,Apache,OFBiz,Apache OFBiz Path Traversal Vulnerability,2024-08-07,Unknown,yes,yes,CS-CVE-2024-32113
 CVE-2024-36971,Android,Kernel,Android Kernel Remote Code Execution Vulnerability,2024-08-07,Unknown,no,no,
 CVE-2018-0824,Microsoft,Windows,Microsoft COM for Windows Deserialization of Untrusted Data Vulnerability,2024-08-05,Unknown,yes,no,
 CVE-2024-37085,VMware,ESXi,VMware ESXi Authentication Bypass Vulnerability,2024-07-30,Known,yes,no,
@@ -728,8 +769,8 @@ CVE-2024-20359,Cisco,Adaptive Security Appliance (ASA) and Firepower Threat Defe
 CVE-2024-20353,Cisco,Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD),Cisco ASA and FTD Denial of Service Vulnerability,2024-04-24,Unknown,no,no,
 CVE-2022-38028,Microsoft,Windows,Microsoft Windows Print Spooler Privilege Escalation Vulnerability,2024-04-23,Unknown,no,no,
 CVE-2024-3400,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Command Injection Vulnerability,2024-04-12,Known,yes,yes,CVE-2024-3400
-CVE-2024-3273,D-Link,Multiple NAS Devices,D-Link Multiple NAS Devices Command Injection Vulnerability,2024-04-11,Unknown,yes,no,
-CVE-2024-3272,D-Link,Multiple NAS Devices,D-Link Multiple NAS Devices Use of Hard-Coded Credentials Vulnerability,2024-04-11,Unknown,yes,no,
+CVE-2024-3273,D-Link,Multiple NAS Devices,D-Link Multiple NAS Devices Command Injection Vulnerability,2024-04-11,Unknown,yes,yes,CS-CVE-2024-3273
+CVE-2024-3272,D-Link,Multiple NAS Devices,D-Link Multiple NAS Devices Use of Hard-Coded Credentials Vulnerability,2024-04-11,Unknown,yes,yes,CS-CVE-2024-3272
 CVE-2024-29748,Android,Pixel,Android Pixel Privilege Escalation Vulnerability,2024-04-04,Unknown,no,no,
 CVE-2024-29745,Android,Pixel,Android Pixel Information Disclosure Vulnerability,2024-04-04,Unknown,no,no,
 CVE-2023-24955,Microsoft,SharePoint Server,Microsoft SharePoint Server Code Injection Vulnerability,2024-03-26,Known,yes,no,
@@ -740,7 +781,7 @@ CVE-2024-27198,JetBrains,TeamCity,JetBrains TeamCity Authentication Bypass Vulne
 CVE-2024-23225,Apple,Multiple Products,Apple Multiple Products Memory Corruption Vulnerability,2024-03-06,Unknown,no,no,
 CVE-2024-23296,Apple,Multiple Products,Apple Multiple Products Memory Corruption Vulnerability,2024-03-06,Unknown,no,no,
 CVE-2023-21237,Android,Pixel,Android Pixel Information Disclosure Vulnerability,2024-03-05,Unknown,no,no,
-CVE-2021-36380,Sunhillo,SureLine,Sunhillo SureLine OS Command Injection Vulnerablity,2024-03-05,Unknown,yes,no,
+CVE-2021-36380,Sunhillo,SureLine,Sunhillo SureLine OS Command Injection Vulnerability,2024-03-05,Unknown,yes,no,
 CVE-2024-21338,Microsoft,Windows,Microsoft Windows Kernel Exposed IOCTL with Insufficient Access Control Vulnerability,2024-03-04,Known,no,no,
 CVE-2023-29360,Microsoft,Streaming Service,Microsoft Streaming Service Untrusted Pointer Dereference Vulnerability,2024-02-29,Unknown,yes,no,
 CVE-2024-1709,ConnectWise,ScreenConnect,ConnectWise ScreenConnect Authentication Bypass Vulnerability,2024-02-22,Known,yes,yes,CVE-2024-1709 d27eabad-9068-401a-b0d6-9eac744d6e67
@@ -851,7 +892,7 @@ CVE-2023-37580,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collabora
 CVE-2023-38606,Apple,Multiple Products,Apple Multiple Products Kernel Unspecified Vulnerability,2023-07-26,Unknown,no,no,
 CVE-2023-35078,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile Authentication Bypass Vulnerability,2023-07-25,Known,yes,yes,CVE-2023-35078
 CVE-2023-29298,Adobe,ColdFusion,Adobe ColdFusion Improper Access Control Vulnerability,2023-07-20,Unknown,yes,no,
-CVE-2023-38205,Adobe,ColdFusion,Adobe ColdFusion Improper Access Control Vulnerability,2023-07-20,Unknown,yes,no,
+CVE-2023-38205,Adobe,ColdFusion,Adobe ColdFusion Improper Access Control Vulnerability,2023-07-20,Unknown,yes,yes,CS-CVE-2023-38205
 CVE-2023-3519,Citrix,NetScaler ADC and NetScaler Gateway,Citrix NetScaler ADC and NetScaler Gateway Code Injection Vulnerability,2023-07-19,Known,yes,yes,CVE-2023-3519
 CVE-2023-36884,Microsoft,Windows,Microsoft Windows Search Remote Code Execution Vulnerability,2023-07-17,Known,yes,yes,0066d244-c277-4c3e-88ec-9e7b777cc8bc 6af1617f-c179-47e3-bd66-b28034a1052d d9365e39-febd-4a4b-8441-3ca91bb9d333 e59f71ff-c042-4f7a-8a82-8f53beea817e
 CVE-2022-29303,SolarView,Compact,SolarView Compact Command Injection Vulnerability,2023-07-13,Unknown,yes,no,
@@ -873,7 +914,7 @@ CVE-2021-25372,Samsung,Mobile Devices,Samsung Mobile Devices Improper Boundary C
 CVE-2023-32434,Apple,Multiple Products,Apple Multiple Products Integer Overflow Vulnerability,2023-06-23,Unknown,no,no,
 CVE-2023-32435,Apple,Multiple Products,Apple Multiple Products WebKit Memory Corruption Vulnerability,2023-06-23,Unknown,no,no,
 CVE-2023-32439,Apple,Multiple Products,Apple Multiple Products WebKit Type Confusion Vulnerability,2023-06-23,Unknown,no,no,
-CVE-2023-20867,VMware,Tools,VMware Tools Authentication Bypass Vulnerability,2023-06-23,Unknown,yes,no,
+CVE-2023-20867,VMware,Tools,VMware Tools Authentication Bypass Vulnerability,2023-06-23,Known,yes,no,
 CVE-2023-27992,Zyxel,Multiple Network-Attached Storage (NAS) Devices,Zyxel Multiple NAS Devices Command Injection Vulnerability,2023-06-23,Unknown,yes,no,
 CVE-2023-20887,VMware,Aria Operations for Networks,Vmware Aria Operations for Networks Command Injection Vulnerability,2023-06-22,Unknown,yes,no,
 CVE-2020-35730,Roundcube,Roundcube Webmail,Roundcube Webmail Cross-Site Scripting (XSS) Vulnerability,2023-06-22,Unknown,yes,no,
@@ -902,7 +943,7 @@ CVE-2015-5317,Jenkins,Jenkins User Interface (UI),Jenkins User Interface (UI) In
 CVE-2016-3427,Oracle,Java SE and JRockit,Oracle Java SE and JRockit Unspecified Vulnerability,2023-05-12,Unknown,yes,no,
 CVE-2016-8735,Apache,Tomcat,Apache Tomcat Remote Code Execution Vulnerability,2023-05-12,Unknown,yes,no,
 CVE-2023-29336,Microsoft,Win32k,Microsoft Win32K Privilege Escalation Vulnerability,2023-05-09,Unknown,no,no,
-CVE-2023-1389,TP-Link,Archer AX21,TP-Link Archer AX-21 Command Injection Vulnerability,2023-05-01,Unknown,yes,yes,6c7defa9-69f8-4c34-b815-41fce3931754
+CVE-2023-1389,TP-Link,Archer AX21,TP-Link Archer AX-21 Command Injection Vulnerability,2023-05-01,Unknown,yes,yes,6c7defa9-69f8-4c34-b815-41fce3931754 CS-CVE-2023-1389
 CVE-2021-45046,Apache,Log4j2,Apache Log4j2 Deserialization of Untrusted Data Vulnerability,2023-05-01,Known,yes,yes,LOG4SHELL
 CVE-2023-21839,Oracle,WebLogic Server,Oracle WebLogic Server Unspecified Vulnerability,2023-05-01,Unknown,yes,no,
 CVE-2023-28432,MinIO,MinIO,MinIO Information Disclosure Vulnerability,2023-04-21,Unknown,yes,no,
@@ -939,7 +980,7 @@ CVE-2021-39144,XStream,XStream,XStream Remote Code Execution Vulnerability,2023-
 CVE-2020-5741,Plex,Media Server,Plex Media Server Remote Code Execution Vulnerability,2023-03-10,Unknown,yes,no,
 CVE-2022-28810,Zoho,ManageEngine,Zoho ManageEngine ADSelfService Plus Remote Code Execution Vulnerability,2023-03-07,Unknown,yes,no,
 CVE-2022-33891,Apache,Spark,Apache Spark Command Injection Vulnerability,2023-03-07,Unknown,yes,yes,1a9a04fd-02d1-465c-abad-d733fd409f9c CVE-2022-33891
-CVE-2022-35914,Teclib,GLPI,Teclib GLPI Remote Code Execution Vulnerability,2023-03-07,Unknown,yes,no,
+CVE-2022-35914,Teclib,GLPI,Teclib GLPI Remote Code Execution Vulnerability,2023-03-07,Unknown,yes,yes,CS-CVE-2022-35914
 CVE-2022-36537,ZK Framework,AuUploader,ZK Framework AuUploader Unspecified Vulnerability,2023-02-27,Known,yes,no,
 CVE-2022-47986,IBM,Aspera Faspex,IBM Aspera Faspex Code Execution Vulnerability,2023-02-21,Known,yes,no,
 CVE-2022-41223,Mitel,MiVoice Connect,Mitel MiVoice Connect Code Injection Vulnerability,2023-02-21,Known,yes,no,
@@ -990,7 +1031,7 @@ CVE-2022-41352,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collabora
 CVE-2021-3493,Linux,Kernel,Linux Kernel Privilege Escalation Vulnerability,2022-10-20,Unknown,no,no,
 CVE-2022-40684,Fortinet,Multiple Products,Fortinet Multiple Products Authentication Bypass Vulnerability,2022-10-11,Known,yes,no,
 CVE-2022-41033,Microsoft,Windows COM+ Event System Service,Microsoft Windows COM+ Event System Service Privilege Escalation Vulnerability,2022-10-11,Unknown,no,no,
-CVE-2022-41082,Microsoft,Exchange Server,Microsoft Exchange Server Remote Code Execution Vulnerability,2022-09-30,Known,yes,yes,181f49fa-0b21-4665-a98c-a57025ebb8c7 1ddf4596-1908-43c9-add2-1d2c2fcc4797 92d78c63-5a5c-4c40-9b60-463810ffb082 fdd7e904-7304-4616-a46a-e32f917c4be4
+CVE-2022-41082,Microsoft,Exchange Server,Microsoft Exchange Server Remote Code Execution Vulnerability,2022-09-30,Known,yes,yes,181f49fa-0b21-4665-a98c-a57025ebb8c7 1ddf4596-1908-43c9-add2-1d2c2fcc4797 92d78c63-5a5c-4c40-9b60-463810ffb082 CS-CVE-2022-41082 fdd7e904-7304-4616-a46a-e32f917c4be4
 CVE-2022-41040,Microsoft,Exchange Server,Microsoft Exchange Server Server-Side Request Forgery Vulnerability,2022-09-30,Known,yes,yes,EXCH-PROXYSHELL
 CVE-2022-36804,Atlassian,Bitbucket Server and Data Center,Atlassian Bitbucket Server and Data Center Command Injection Vulnerability,2022-09-30,Unknown,yes,yes,181f49fa-0b21-4665-a98c-a57025ebb8c7 1ddf4596-1908-43c9-add2-1d2c2fcc4797 65c0a0ab-d675-4441-bd6b-d3db226a2685 92d78c63-5a5c-4c40-9b60-463810ffb082 fdd7e904-7304-4616-a46a-e32f917c4be4
 CVE-2022-3236,Sophos,Firewall,Sophos Firewall Code Injection Vulnerability,2022-09-23,Unknown,yes,no,
@@ -1177,7 +1218,7 @@ CVE-2022-21919,Microsoft,Windows,Microsoft Windows User Profile Service Privileg
 CVE-2022-0847,Linux,Kernel,Linux Kernel Privilege Escalation Vulnerability,2022-04-25,Unknown,no,no,
 CVE-2021-41357,Microsoft,Win32k,Microsoft Win32k Privilege Escalation Vulnerability,2022-04-25,Unknown,no,no,
 CVE-2021-40450,Microsoft,Win32k,Microsoft Win32k Privilege Escalation Vulnerability,2022-04-25,Unknown,no,no,
-CVE-2019-1003029,Jenkins,Script Security Plugin,Jenkins Script Security Plugin Sandbox Bypass Vulnerability,2022-04-25,Unknown,yes,no,
+CVE-2019-1003029,Jenkins,Script Security Plugin,Jenkins Script Security Plugin Sandbox Bypass Vulnerability,2022-04-25,Unknown,yes,yes,CVE-2018-1000861
 CVE-2018-6882,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collaboration Suite (ZCS) Cross-Site Scripting (XSS) Vulnerability,2022-04-19,Known,yes,no,
 CVE-2019-3568,Meta Platforms,WhatsApp,WhatsApp VOIP Stack Buffer Overflow Vulnerability,2022-04-19,Unknown,no,no,
 CVE-2022-22718,Microsoft,Windows,Microsoft Windows Print Spooler Privilege Escalation Vulnerability,2022-04-19,Unknown,no,no,
@@ -1190,7 +1231,7 @@ CVE-2016-4523,Trihedral,VTScada (formerly VTS),Trihedral VTScada (formerly VTS) 
 CVE-2014-0780,InduSoft,Web Studio,InduSoft Web Studio NTWebServer Directory Traversal Vulnerability,2022-04-15,Unknown,yes,no,
 CVE-2010-5330,Ubiquiti,AirOS,Ubiquiti AirOS Command Injection Vulnerability,2022-04-15,Unknown,yes,no,
 CVE-2007-3010,Alcatel,OmniPCX Enterprise,Alcatel OmniPCX Enterprise Remote Code Execution Vulnerability,2022-04-15,Unknown,no,no,
-CVE-2022-22954,VMware,Workspace ONE Access and Identity Manager,VMware Workspace ONE Access and Identity Manager Server-Side Template Injection Vulnerability,2022-04-14,Known,yes,no,
+CVE-2022-22954,VMware,Workspace ONE Access and Identity Manager,VMware Workspace ONE Access and Identity Manager Server-Side Template Injection Vulnerability,2022-04-14,Known,yes,yes,CS-CVE-2022-22954
 CVE-2022-24521,Microsoft,Windows,Microsoft Windows CLFS Driver Privilege Escalation Vulnerability,2022-04-13,Known,no,no,
 CVE-2018-7602,Drupal,Core,Drupal Core Remote Code Execution Vulnerability,2022-04-13,Known,yes,no,
 CVE-2018-20753,Kaseya,Virtual System/Server Administrator (VSA),Kaseya VSA Remote Code Execution Vulnerability,2022-04-13,Known,no,no,
@@ -1259,9 +1300,9 @@ CVE-2022-26318,WatchGuard,Firebox and XTM Appliances,WatchGuard Firebox and XTM 
 CVE-2022-26143,Mitel,"MiCollab, MiVoice Business Express","MiCollab, MiVoice Business Express Access Control Vulnerability",2022-03-25,Unknown,yes,no,
 CVE-2022-21999,Microsoft,Windows,Microsoft Windows Print Spooler Privilege Escalation Vulnerability,2022-03-25,Known,no,no,
 CVE-2021-42237,Sitecore,XP,Sitecore XP Remote Command Execution Vulnerability,2022-03-25,Known,yes,yes,20c6ed1c-f7f0-4ea3-aa65-4f198e6acb0f CVE-2021-42237
-CVE-2021-22941,Citrix,ShareFile,Citrix ShareFile Improper Access Control Vulnerability,2022-03-25,Known,yes,no,
+CVE-2021-22941,Citrix,ShareFile,Citrix ShareFile Improper Access Control Vulnerability,2022-03-25,Known,yes,yes,CS-CVE-2021-22941
 CVE-2020-9377,D-Link,DIR-610 Devices,D-Link DIR-610 Devices Remote Command Execution,2022-03-25,Unknown,yes,no,
-CVE-2020-9054,Zyxel,Multiple Network-Attached Storage (NAS) Devices,Zyxel Multiple NAS Devices OS Command Injection Vulnerability,2022-03-25,Unknown,yes,no,
+CVE-2020-9054,Zyxel,Multiple Network-Attached Storage (NAS) Devices,Zyxel Multiple NAS Devices OS Command Injection Vulnerability,2022-03-25,Unknown,yes,yes,CS-CVE-2020-9054
 CVE-2020-7247,OpenBSD,OpenSMTPD,OpenSMTPD Remote Code Execution Vulnerability,2022-03-25,Unknown,yes,no,
 CVE-2020-5410,VMware Tanzu,Spring Cloud Configuration (Config) Server,VMware Tanzu Spring Cloud Config Directory Traversal Vulnerability,2022-03-25,Unknown,yes,no,
 CVE-2020-25223,Sophos,SG UTM,Sophos SG UTM Remote Code Execution Vulnerability,2022-03-25,Unknown,yes,no,
@@ -1277,7 +1318,7 @@ CVE-2019-12991,Citrix,SD-WAN and NetScaler,Citrix SD-WAN and NetScaler Command I
 CVE-2019-12989,Citrix,SD-WAN and NetScaler,Citrix SD-WAN and NetScaler SQL Injection Vulnerability,2022-03-25,Unknown,yes,no,
 CVE-2019-11043,PHP,FastCGI Process Manager (FPM),PHP FastCGI Process Manager (FPM) Buffer Overflow Vulnerability,2022-03-25,Known,yes,no,
 CVE-2019-10068,Kentico,Xperience,Kentico Xperience Deserialization of Untrusted Data Vulnerability,2022-03-25,Unknown,yes,no,
-CVE-2019-1003030,Jenkins,Matrix Project Plugin,Jenkins Matrix Project Plugin Remote Code Execution Vulnerability,2022-03-25,Unknown,yes,no,
+CVE-2019-1003030,Jenkins,Matrix Project Plugin,Jenkins Matrix Project Plugin Remote Code Execution Vulnerability,2022-03-25,Unknown,yes,yes,CVE-2018-1000861
 CVE-2019-0903,Microsoft,Graphics Device Interface (GDI),Microsoft GDI Remote Code Execution Vulnerability,2022-03-25,Unknown,no,no,
 CVE-2018-8414,Microsoft,Windows,Microsoft Windows Shell Remote Code Execution Vulnerability,2022-03-25,Unknown,no,no,
 CVE-2018-8373,Microsoft,Internet Explorer Scripting Engine,Microsoft Scripting Engine Memory Corruption Vulnerability,2022-03-25,Unknown,no,no,
@@ -1375,7 +1416,7 @@ CVE-2018-0155,Cisco,Catalyst 4500 Series Switches and Cisco Catalyst 4500-X Seri
 CVE-2018-0154,Cisco,IOS Software,Cisco IOS Software Integrated Services Module for VPN Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2018-0151,Cisco,IOS and IOS XE Software,Cisco IOS Software and Cisco IOS XE Software Quality of Service Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-8540,Microsoft,Malware Protection Engine,Microsoft Malware Protection Engine Improper Restriction of Operations Vulnerability,2022-03-03,Unknown,yes,no,
-CVE-2017-6744,Cisco,IOS software,Cisco IOS Software SNMP Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
+CVE-2017-6744,Cisco,IOS Software,Cisco IOS Software SNMP Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-6743,Cisco,IOS and IOS XE Software,Cisco IOS and IOS XE Software SNMP Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-6740,Cisco,IOS and IOS XE Software,Cisco IOS and IOS XE Software SNMP Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-6739,Cisco,IOS and IOS XE Software,Cisco IOS and IOS XE Software SNMP Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
@@ -1392,7 +1433,7 @@ CVE-2017-12235,Cisco,IOS software,Cisco IOS Software for Cisco Industrial Ethern
 CVE-2017-12234,Cisco,IOS software,Cisco IOS Software Common Industrial Protocol Request Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-12233,Cisco,IOS software,Cisco IOS Software Common Industrial Protocol Request Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-12232,Cisco,IOS software,Cisco IOS Software for Cisco Integrated Services Routers Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
-CVE-2017-12231,Cisco,IOS software,Cisco IOS Software Network Address Translation Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
+CVE-2017-12231,Cisco,IOS Software,Cisco IOS Software Network Address Translation Denial-of-Service Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-11826,Microsoft,Office,Microsoft Office Remote Code Execution Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-11292,Adobe,Flash Player,Adobe Flash Player Type Confusion Vulnerability,2022-03-03,Unknown,no,no,
 CVE-2017-0261,Microsoft,Office,Microsoft Office Use-After-Free Vulnerability,2022-03-03,Unknown,no,no,
@@ -1454,13 +1495,13 @@ CVE-2019-0752,Microsoft,Internet Explorer,Microsoft Internet Explorer Type Confu
 CVE-2018-8174,Microsoft,Windows,Microsoft Windows VBScript Engine Out-of-Bounds Write Vulnerability,2022-02-15,Known,no,no,
 CVE-2018-20250,RARLAB,WinRAR,WinRAR Absolute Path Traversal Vulnerability,2022-02-15,Known,yes,no,
 CVE-2018-15982,Adobe,Flash Player,Adobe Flash Player Use-After-Free Vulnerability,2022-02-15,Known,no,no,
-CVE-2017-9841,PHPUnit,PHPUnit,PHPUnit Command Injection Vulnerability,2022-02-15,Unknown,yes,no,
+CVE-2017-9841,PHPUnit,PHPUnit,PHPUnit Command Injection Vulnerability,2022-02-15,Unknown,yes,yes,CS-CVE-2017-9841
 CVE-2014-1761,Microsoft,Word,Microsoft Word Memory Corruption Vulnerability,2022-02-15,Unknown,no,no,
 CVE-2013-3906,Microsoft,Graphics Component,Microsoft Graphics Component Memory Corruption Vulnerability,2022-02-15,Unknown,yes,no,
 CVE-2022-22620,Apple,"iOS, iPadOS, and macOS","Apple iOS, iPadOS, and macOS Webkit Use-After-Free Vulnerability",2022-02-11,Unknown,no,no,
 CVE-2021-36934,Microsoft,Windows,Microsoft Windows SAM Local Privilege Escalation Vulnerability,2022-02-10,Unknown,no,no,
 CVE-2020-0796,Microsoft,SMBv3,Microsoft SMBv3 Remote Code Execution Vulnerability,2022-02-10,Known,no,no,
-CVE-2018-1000861,Jenkins,Jenkins Stapler Web Framework,Jenkins Stapler Web Framework Deserialization of Untrusted Data Vulnerability,2022-02-10,Unknown,yes,no,
+CVE-2018-1000861,Jenkins,Jenkins Stapler Web Framework,Jenkins Stapler Web Framework Deserialization of Untrusted Data Vulnerability,2022-02-10,Unknown,yes,yes,CVE-2018-1000861
 CVE-2017-9791,Apache,Struts 1,Apache Struts 1 Improper Input Validation Vulnerability,2022-02-10,Unknown,yes,no,
 CVE-2017-8464,Microsoft,Windows,Microsoft Windows Shell (.lnk) Remote Code Execution Vulnerability,2022-02-10,Unknown,no,no,
 CVE-2017-10271,Oracle,WebLogic Server,Oracle Corporation WebLogic Server Remote Code Execution Vulnerability,2022-02-10,Known,yes,no,
@@ -1475,7 +1516,7 @@ CVE-2015-1130,Apple,OS X,Apple OS X Authentication Bypass Vulnerability,2022-02-
 CVE-2014-4404,Apple,OS X,Apple OS X Heap-Based Buffer Overflow Vulnerability,2022-02-10,Unknown,no,no,
 CVE-2022-21882,Microsoft,Win32k,Microsoft Win32k Privilege Escalation Vulnerability,2022-02-04,Known,no,no,
 CVE-2022-22587,Apple,iOS and macOS,Apple Memory Corruption Vulnerability,2022-01-28,Unknown,no,no,
-CVE-2021-20038,SonicWall,SMA 100 Appliances,SonicWall SMA 100 Appliances Stack-Based Buffer Overflow Vulnerability,2022-01-28,Known,yes,no,
+CVE-2021-20038,SonicWall,SMA100 Appliances,SonicWall SMA100 Appliances Stack-Based Buffer Overflow Vulnerability,2022-01-28,Known,yes,no,
 CVE-2020-5722,Grandstream,UCM6200,Grandstream Networks UCM6200 Series SQL Injection Vulnerability,2022-01-28,Unknown,yes,no,
 CVE-2020-0787,Microsoft,Windows,Microsoft Windows Background Intelligent Transfer Service (BITS) Improper Privilege Management Vulnerability,2022-01-28,Known,no,no,
 CVE-2017-5689,Intel,"Active Management Technology (AMT), Small Business Technology (SBT), and Standard Manageability","Intel Active Management Technology (AMT), Small Business Technology (SBT), and Standard Manageability Privilege Escalation Vulnerability",2022-01-28,Unknown,no,no,
@@ -1616,7 +1657,7 @@ CVE-2018-18325,DotNetNuke (DNN),DotNetNuke (DNN),DotNetNuke (DNN) Inadequate Enc
 CVE-2017-9822,DotNetNuke (DNN),DotNetNuke (DNN),DotNetNuke (DNN) Remote Code Execution Vulnerability,2021-11-03,Known,yes,no,
 CVE-2019-15752,Docker,Desktop Community Edition,Docker Desktop Community Edition Privilege Escalation Vulnerability,2021-11-03,Unknown,no,no,
 CVE-2020-8515,DrayTek,Multiple Vigor Routers,Multiple DrayTek Vigor Routers Web Management Page Vulnerability,2021-11-03,Unknown,yes,no,
-CVE-2018-7600,Drupal,Drupal Core,Drupal Core Remote Code Execution Vulnerability,2021-11-03,Known,yes,no,
+CVE-2018-7600,Drupal,Drupal core,Drupal core Remote Code Execution Vulnerability,2021-11-03,Known,yes,no,
 CVE-2021-22205,GitLab,Community and Enterprise Editions,GitLab Community and Enterprise Editions Remote Code Execution Vulnerability,2021-11-03,Known,yes,no,
 CVE-2018-6789,Exim,Exim,Exim Buffer Overflow Vulnerability,2021-11-03,Known,no,no,
 CVE-2020-8657,EyesOfNetwork,EyesOfNetwork,EyesOfNetwork Use of Hard-Coded Credentials Vulnerability,2021-11-03,Unknown,yes,no,
@@ -1626,7 +1667,7 @@ CVE-2021-22986,F5,BIG-IP and BIG-IQ Centralized Management,F5 BIG-IP and BIG-IQ 
 CVE-2021-35464,ForgeRock,Access Management (AM),ForgeRock Access Management (AM) Core Server Remote Code Execution Vulnerability,2021-11-03,Known,yes,no,
 CVE-2019-5591,Fortinet,FortiOS,Fortinet FortiOS Default Configuration Vulnerability,2021-11-03,Known,yes,no,
 CVE-2020-12812,Fortinet,FortiOS,Fortinet FortiOS SSL VPN Improper Authentication Vulnerability,2021-11-03,Known,yes,no,
-CVE-2018-13379,Fortinet,FortiOS,Fortinet FortiOS SSL VPN Path Traversal Vulnerability,2021-11-03,Known,yes,yes,a2e97350-4285-43f2-a63f-d0daff291738
+CVE-2018-13379,Fortinet,FortiOS,Fortinet FortiOS SSL VPN Path Traversal Vulnerability,2021-11-03,Known,yes,yes,CS-CVE-2018-13379 a2e97350-4285-43f2-a63f-d0daff291738
 CVE-2020-16010,Google,Chrome for Android UI,Google Chrome for Android UI Heap Buffer Overflow Vulnerability,2021-11-03,Unknown,no,no,
 CVE-2020-15999,Google,Chrome FreeType,Google Chrome FreeType Heap Buffer Overflow Vulnerability,2021-11-03,Unknown,no,no,
 CVE-2021-21166,Google,Chromium,Google Chromium Race Condition Vulnerability,2021-11-03,Unknown,yes,no,
@@ -1634,7 +1675,7 @@ CVE-2020-16017,Google,Chrome,Google Chrome Use-After-Free Vulnerability,2021-11-
 CVE-2021-37976,Google,Chromium,Google Chromium Information Disclosure Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-16009,Google,Chromium V8,Google Chromium V8 Type Confusion Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-30632,Google,Chromium V8,Google Chromium V8 Out-of-Bounds Write Vulnerability,2021-11-03,Unknown,yes,no,
-CVE-2020-16013,Google,Chromium V8,Google Chromium V8 Incorrect Implementation Vulnerabililty,2021-11-03,Unknown,yes,no,
+CVE-2020-16013,Google,Chromium V8,Google Chromium V8 Incorrect Implementation Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-30633,Google,Chromium Indexed DB API,Google Chromium Indexed DB API Use-After-Free Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-21148,Google,Chromium V8,Google Chromium V8 Heap Buffer Overflow Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-37973,Google,Chromium Portals,Google Chromium Portals Use-After-Free Vulnerability,2021-11-03,Unknown,yes,no,
@@ -1767,7 +1808,7 @@ CVE-2021-1906,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Detection of
 CVE-2021-1905,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Use-After-Free Vulnerability,2021-11-03,Unknown,no,no,
 CVE-2020-10221,rConfig,rConfig,rConfig OS Command Injection Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-35395,Realtek,AP-Router SDK,Realtek AP-Router SDK Buffer Overflow Vulnerability,2021-11-03,Unknown,yes,no,
-CVE-2017-16651,Roundcube,Roundcube Webmail,Roundcube Webmail File Disclosure Vulnerability,2021-11-03,Unknown,yes,no,
+CVE-2017-16651,Roundcube,Roundcube Webmail,Roundcube Webmail File Disclosure Vulnerability,2021-11-03,Unknown,yes,yes,CVE-2017-16651
 CVE-2020-11652,SaltStack,Salt,SaltStack Salt Path Traversal Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-11651,SaltStack,Salt,SaltStack Salt Authentication Bypass Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-16846,SaltStack,Salt,SaltStack Salt Shell Injection Vulnerability,2021-11-03,Unknown,yes,no,
@@ -1795,7 +1836,7 @@ CVE-2017-9248,Progress,ASP.NET AJAX and Sitefinity,Progress Telerik UI for ASP.N
 CVE-2021-31755,Tenda,AC11 Router,Tenda AC11 Router Stack Buffer Overflow Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-10987,Tenda,AC1900 Router AC15 Model,Tenda AC1900 Router AC15 Model Remote Code Execution Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2018-14558,Tenda,"AC7, AC9, and AC10 Routers","Tenda AC7, AC9, and AC10 Routers Command Injection Vulnerability",2021-11-03,Unknown,yes,no,
-CVE-2018-20062,ThinkPHP,noneCms,"ThinkPHP ""noneCms"" Remote Code Execution Vulnerability",2021-11-03,Unknown,no,no,
+CVE-2018-20062,ThinkPHP,noneCms,"ThinkPHP ""noneCms"" Remote Code Execution Vulnerability",2021-11-03,Unknown,no,yes,CS-CVE-2018-20062
 CVE-2019-9082,ThinkPHP,ThinkPHP,ThinkPHP Remote Code Execution Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2019-18187,Trend Micro,OfficeScan,Trend Micro OfficeScan Directory Traversal Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-8467,Trend Micro,Apex One and OfficeScan,Trend Micro Apex One and OfficeScan Remote Code Execution Vulnerability,2021-11-03,Unknown,no,no,
@@ -1818,7 +1859,7 @@ CVE-2021-21972,VMware,vCenter Server,VMware vCenter Server Remote Code Execution
 CVE-2021-21985,VMware,vCenter Server,VMware vCenter Server Improper Input Validation Vulnerability,2021-11-03,Known,yes,no,
 CVE-2020-4006,VMware,Multiple Products,Multiple VMware Products Command Injection Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2020-25213,WordPress,File Manager Plugin,WordPress File Manager Plugin Remote Code Execution Vulnerability,2021-11-03,Unknown,yes,no,
-CVE-2020-11738,WordPress,Snap Creek Duplicator Plugin,WordPress Snap Creek Duplicator Plugin File Download Vulnerability,2021-11-03,Unknown,yes,no,
+CVE-2020-11738,WordPress,Snap Creek Duplicator Plugin,WordPress Snap Creek Duplicator Plugin File Download Vulnerability,2021-11-03,Unknown,yes,yes,CS-CVE-2020-11738
 CVE-2019-9978,WordPress,Social Warfare Plugin,WordPress Social Warfare Plugin Cross-Site Scripting (XSS) Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-27561,Yealink,Device Management,Yealink Device Management Server-Side Request Forgery (SSRF) Vulnerability,2021-11-03,Unknown,yes,no,
 CVE-2021-40539,Zoho,ManageEngine,Zoho ManageEngine ADSelfService Plus Authentication Bypass Vulnerability,2021-11-03,Known,yes,yes,6702b13c-e421-44cc-ab33-42cc25570f11 CVE-2021-40539 fcbb4a77-f368-4945-b046-4499a1da69d1
