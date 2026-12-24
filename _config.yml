@@ -8,6 +8,7 @@ minima:
   social_links:
     github: xqtrai
 header_pages:
+  - docs.md
   - about.md
 plugins:
   - jekyll-feed
