@@ -100,6 +100,9 @@ irtex scan /cases/web01/logs -w --json       # also JSON for a SIEM or a noteboo
 irtex scan /cases/web01/logs -w --rules-only # a very big case: rule matches only, little memory
 ```
 
+The [documentation]({{ site.baseurl }}/docs/) covers the rest: how to install it, every option, every
+output, and how to work through a case step by step.
+
 No logs at hand? IRTEX ships a generator for synthetic logs with planted ARTEX-style attacks (see
 [TESTING.md](https://github.com/xqtrai/irtex/blob/main/docs/TESTING.md)).
 
