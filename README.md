@@ -7,6 +7,8 @@
 ![platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 ![language](https://img.shields.io/badge/built%20with-Rust-b7410e)
 
+**[Documentation](https://xqtrai.github.io/irtex/docs/)** · [Releases](https://github.com/xqtrai/irtex/releases) · [Blog](https://xqtrai.github.io/irtex/)
+
 > **0.3.0-alpha "Light Footprint".** An early release: scans that are safe on live servers and big cases, and rule updates between releases. Formats, rules and outputs work and are
 > tested (`irtex validate`), but option names and output columns can still change before 1.0.
 > Confirm findings on the affected hosts. Issues and rule contributions are welcome.
