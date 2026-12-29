@@ -37,6 +37,9 @@ python3 tests/gen_logs.py demo/logs
 > **This is an alpha release (0.3.0).** Option names and output columns can still change before 1.0.
 > Confirm findings on the affected hosts.
 
+**Used IRTEX on a case?** [Tell me what worked and what didn't](https://github.com/xqtrai/irtex/issues),
+without case details. If it helped you, a star helps others find it.
+
 ## Quick start
 
 ```
@@ -702,9 +705,6 @@ that:
 
 Suggestions and pull requests are welcome, especially rules (`irtex validate` must pass) and log
 format samples.
-
-**Used IRTEX on a case?** [Tell me what worked and what didn't](https://github.com/xqtrai/irtex/issues),
-without case details. If it helped you, a star helps others find it.
 
 ## Sources
 
