@@ -1,6 +1,6 @@
 # IRTEX
 
-**Incident response triage for web access logs, built for AI agent attacks.**
+**Incident response triage for web access logs, built for AI agent attacks such as ARTEX.**
 
 ![version](https://img.shields.io/badge/version-0.3.0--alpha-orange)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -9,27 +9,33 @@
 
 **[Documentation](https://xqtrai.github.io/irtex/docs/)** · [Releases](https://github.com/xqtrai/irtex/releases) · [Blog](https://xqtrai.github.io/irtex/)
 
-> **0.3.0-alpha "Light Footprint".** An early release: scans that are safe on live servers and big cases, and rule updates between releases. Formats, rules and outputs work and are
-> tested (`irtex validate`), but option names and output columns can still change before 1.0.
-> Confirm findings on the affected hosts. Issues and rule contributions are welcome.
-
 IRTEX reads web server and proxy access logs and points you to the requests and IPs worth your
-time. It focuses on AI agent attack frameworks such as ARTEX: their reconnaissance,
-exploitation, account abuse and, above all, the data they take.
+time: what was tried, whether it worked, and what data left. You get a summary, a timeline, a report
+for each of the worst IPs, CSV tables and JSON.
 
-- **Fast.** Rules run once per distinct value and files are read in parallel: millions of
-  requests in seconds.
-- **One clear label per request**, rated by what the server answered, not only by what was asked.
-- **Behaviour per IP.** 38 checks for exfiltration, scraping, enumeration, agent patterns, password
-  spraying and scanning.
-- **Threat intelligence.** IOC IPs, networks and ASNs, including offensive.agency's lists of hosts
-  that run attack agents.
-- **Rules apart from the engine**, in Sigma format: IRTEX, ThreatDefence, CrowdSec, SigmaHQ and OWASP
-  CRS rules, with CISA KEV flags, updated on their own.
-- **Outputs for people and machines.** A summary, a timeline and per-IP reports for analysts;
-  CSV for spreadsheets; JSON for a SIEM, Elastic or a notebook.
-- **Evidence-safe.** Read-only on logs and offline by default. An audit log records every file
-  read and every output written, with SHA-256.
+![IRTEX scans a folder of demo logs, ranks the worst IPs, and shows why one of them is critical and which webshells it used](docs/img/demo.gif)
+
+**Try it** on synthetic logs with planted attacks. Unpack a
+[release](https://github.com/xqtrai/irtex/releases), then in its folder:
+
+```
+python3 tests/gen_logs.py demo/logs
+./irtex scan demo/logs -w -o demo/out        # Windows: .\irtex.exe
+```
+
+- **Rated by the answer.** One clear label per request, based on what was asked and on how the server
+  answered.
+- **Behaviour per IP.** 38 checks for data theft, enumeration, password spraying, webshells and AI
+  agent patterns.
+- **Open rules.** Sigma format, from IRTEX, ThreatDefence, CrowdSec, SigmaHQ and OWASP CRS, with CISA
+  KEV flags and offensive.agency's list of hosts that run attack agents.
+- **Fast and light.** Millions of requests in seconds, within a memory limit, so it can run next to
+  other work.
+- **Safe for evidence.** Read-only on logs, offline by default, and an audit log with SHA-256 of every
+  file read and written.
+
+> **This is an alpha release (0.3.0).** Option names and output columns can still change before 1.0.
+> Confirm findings on the affected hosts.
 
 ## Quick start
 
@@ -54,6 +60,7 @@ scan. The updater (`tools/irtex_update.py`) needs Python 3.8+ and PyYAML.
 
 | Document | What |
 |---|---|
+| [Documentation page](https://xqtrai.github.io/irtex/docs/) | How to use IRTEX: installation, every option, every output, working through a case |
 | This README | Features, outputs, rules, intelligence, options |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, pipeline, detection engine, rating, diagrams |
 | [docs/SOURCES.md](docs/SOURCES.md) | Rule and intelligence sources, and the reporting behind the detections |
@@ -695,6 +702,9 @@ that:
 
 Suggestions and pull requests are welcome, especially rules (`irtex validate` must pass) and log
 format samples.
+
+**Used IRTEX on a case?** [Tell me what worked and what didn't](https://github.com/xqtrai/irtex/issues),
+without case details. If it helped you, a star helps others find it.
 
 ## Sources
 
